@@ -1,20 +1,20 @@
 import React from 'react';
-import { Search, Grid, FileText, Settings, User } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Breadcrumb, { BreadcrumbItem } from '../Breadcrumb/Breadcrumb';
 import './Header.scss';
 
 interface HeaderProps {
   title: string;
+  isSidebarOpen: boolean;
   onMenuToggle: () => void;
-  showSearch?: boolean;
   breadcrumbItems?: BreadcrumbItem[];
   onBreadcrumbNavigate?: (path: string) => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ 
   title, 
+  isSidebarOpen,
   onMenuToggle, 
-  showSearch = true,
   breadcrumbItems = [],
   onBreadcrumbNavigate
 }) => {
@@ -22,8 +22,9 @@ const Header: React.FC<HeaderProps> = ({
     <header className="header">
       <div className="header__left">
         <button className="header__menu-toggle" onClick={onMenuToggle}>
-          <Grid size={20} />
+          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
+        <h1 className="header__title">{title}</h1>
         {breadcrumbItems.length > 0 && (
           <div className="header__breadcrumb">
             <Breadcrumb 

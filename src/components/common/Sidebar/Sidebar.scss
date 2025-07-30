@@ -18,12 +18,14 @@
 .sidebar {
   position: fixed;
   top: 0;
-  left: -300px;
+  left: 0;
   width: 300px;
+  max-width: 100%;
   height: 100vh;
   background: $white;
   border-right: 1px solid $gray-200;
-  @include transition(left);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
   z-index: 1000;
   overflow-y: auto;
   display: flex;
@@ -36,8 +38,8 @@
     border-right: 1px solid $gray-200;
   }
   
-  &--open {
-    left: 0;
+  &.is-open {
+    transform: translateX(0);
   }
   
   &__header {
@@ -237,4 +239,40 @@
       background: $error-color;
     }
   }
+
+
+  &__submenu {
+    display: flex;
+    flex-direction: column;
+    background: $gray-50;
+    border-left: 3px solid $primary-light;
+    margin-left: $spacing-4;
+    padding: $spacing-2 0;
+    gap: $spacing-1; // add spacing between submenu items
+  }
+
+  &__submenu-item {
+    width: 100%;
+    padding: $spacing-2 $spacing-4;
+    border: none;
+    background: transparent;
+    color: $gray-600;
+    font-size: $font-size-sm;
+    text-align: left;
+    cursor: pointer;
+    border-radius: $border-radius;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: $gray-100;
+      color: $gray-800;
+    }
+
+    &.active {
+      background: $primary-color;
+      color: $white;
+      font-weight: 500;
+    }
+  }
+
 }

@@ -1,0 +1,1259 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import axiosInstance from '../../../Service/api/axios';
+import CommonSelect from '../CommonSelect';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+const tabs = [
+    { id: 'workInformation', label: 'Work Information' },
+    { id: 'personalInformation', label: 'Personal Information' },
+    { id: 'hrSettings', label: 'HR Settings' },
+];
+
+const EmployeeDetails = () => {
+    const { employeeId } = useParams();
+    const navigate = useNavigate();
+    const [form, setForm] = useState({
+        name: '',
+        job_id: '',
+        department_id: '',
+        parent_id: '',
+        coach_id: '',
+        work_email: '',
+        work_phone: '',
+        mobile_phone: '',
+        work_location_id: '',
+        address_id: '',
+        resource_calendar_id: '',
+        company_id: '',
+        // Personal Information
+        gender: '',
+        marital: '',
+        country_id: '',
+        birthday: '',
+        // Private Address
+        private_street: '',
+        private_street2: '',
+        private_city: '',
+        private_zip: '',
+        // Contact Information
+        private_email: '',
+        private_phone: '',
+        bank_account_id: '',
+        lang: '',
+        km_home_work: '',
+        // Emergency
+        emergency_contact: '',
+        emergency_phone: '',
+        // Citizenship
+        identification_no: '',
+    
+        // Family Status
+        spouse_complete_name: '',
+        spouse_birthdate: '',
+        children: '',
+        // Education
+        certificate: '',
+        study_field: '',
+        study_school: '',
+        // Work Permit
+        visa_no: '',
+        permit_no: '',
+        visa_expire: '',
+        work_permit_expiration_date: '',
+        // HR Settings
+        employee_type: '',
+        pin: '',
+        barcode: '',
+        user_id: '',
+        sg_residency_status: '',
+        pr_start_date: '',
+        // Tags
+        category_ids: [],
+    });
+    const [activeTab, setActiveTab] = useState('workInformation');
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [dropdownOptions, setDropdownOptions] = useState({
+        departments: [], jobs: [], managers: [], coaches: [], workLocations: [], addresses: [], calendars: [], companies: [], countries: [], users: [], citizenshipCountries: [], tags: [],
+    });
+    const [workPermitFile, setWorkPermitFile] = useState(null);
+    const [workPermitFileName, setWorkPermitFileName] = useState('');
+    const [workPermitFileBase64, setWorkPermitFileBase64] = useState('');
+    const [existingWorkPermitDoc, setExistingWorkPermitDoc] = useState(null);
+    const workPermitFileInputRef = useRef(null);
+    const [fetchError, setFetchError] = useState(null);
+
+    useEffect(() => {
+        fetchDropdownOptions();
+        fetchEmployeeData();
+        // eslint-disable-next-line
+    }, [employeeId]);
+
+    const fetchDropdownOptions = async () => {
+        try {
+            const deptResponse = await axiosInstance.post('/web/dataset/call_kw/hr.department', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'hr.department', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const jobsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.job', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'hr.job', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const managersResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'hr.employee', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const locationsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.work.location', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'hr.work.location', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const addressesResponse = await axiosInstance.post('/web/dataset/call_kw/res.partner', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'res.partner', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const calendarsResponse = await axiosInstance.post('/web/dataset/call_kw/resource.calendar', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'resource.calendar', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const companiesResponse = await axiosInstance.post('/web/dataset/call_kw/res.company', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'res.company', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const usersResponse = await axiosInstance.post('/web/dataset/call_kw/res.users', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'res.users', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const countryRes = await axiosInstance.post('/web/dataset/call_kw/res.country', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'res.country', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            const tagsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee.category', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'hr.employee.category', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
+            setDropdownOptions(prev => ({
+                ...prev,
+                departments: deptResponse.data.result || [],
+                jobs: jobsResponse.data.result || [],
+                managers: managersResponse.data.result || [],
+                coaches: managersResponse.data.result || [],
+                workLocations: locationsResponse.data.result || [],
+                addresses: addressesResponse.data.result || [],
+                calendars: calendarsResponse.data.result || [],
+                companies: companiesResponse.data.result || [],
+                countries: countryRes.data.result || [],
+                users: usersResponse.data.result || [],
+                citizenshipCountries: countryRes.data.result || [],
+                tags: tagsResponse.data.result || [],
+            }));
+        } catch (error) {
+            toast.error('Error loading dropdown options');
+        }
+    };
+
+    const fetchEmployeeData = async () => {
+        setLoading(true);
+        try {
+            const fields = [
+                'name', 'job_id', 'department_id', 'parent_id', 'coach_id', 'work_email', 'work_phone', 'mobile_phone', 'work_location_id', 'address_id', 'resource_calendar_id', 'company_id',
+                'gender', 'marital', 'country_id', 'birthday', 'private_street', 'private_street2', 'private_city', 'private_state_id', 'private_zip', 'private_email', 'private_phone', 'bank_account_id', 'lang', 'km_home_work',
+                'emergency_contact', 'emergency_phone', 'identification_id', 'ssnid', 'passport_id', 'place_of_birth', 'country_of_birth', 'sg_residency_status', 'pr_start_date',
+                'spouse_complete_name', 'spouse_birthdate', 'children', 'certificate', 'study_field', 'study_school', 'visa_no', 'permit_no', 'visa_expire', 'work_permit_expiration_date',
+                'employee_type', 'pin', 'barcode', 'user_id', 'image_1920', 'category_ids', 'leave_manager_id', 'attendance_manager_id', 'company_id', 'has_work_permit', 'work_permit_name',
+                // add any other fields you use in the form
+            ];
+            const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                    model: 'hr.employee',
+                    method: 'read',
+                    args: [[parseInt(employeeId)]],
+                    kwargs: { fields: fields }
+                }
+            });
+            if (response.data.result && response.data.result.length > 0) {
+                setForm(prev => ({
+                  ...response.data.result[0],
+                  nationality: response.data.result[0].country_id,
+                  category_ids: response.data.result[0].category_ids || [],
+                }));
+                // Set existing work permit document if available
+                if (response.data.result[0].has_work_permit) {
+                    setExistingWorkPermitDoc(response.data.result[0].has_work_permit);
+                    // Since base64 doesn't contain filename, use a default name
+                    setWorkPermitFileName('Work Permit Document');
+                }
+            }
+        } catch (error) {
+            setFetchError('Failed to fetch employee details. Please try again or contact support.');
+            setLoading(false);
+            return;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleInputChange = (field, value) => {
+        setForm(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleWorkPermitUploadClick = () => {
+        if (workPermitFileInputRef.current) workPermitFileInputRef.current.click();
+    };
+
+    const handleWorkPermitFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setWorkPermitFile(file);
+            setWorkPermitFileName(file.name);
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setWorkPermitFileBase64(event.target.result.split(',')[1]);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleDeleteWorkPermit = () => {
+        setWorkPermitFile(null);
+        setWorkPermitFileName('');
+        setWorkPermitFileBase64('');
+        setExistingWorkPermitDoc(null);
+        if (workPermitFileInputRef.current) {
+            workPermitFileInputRef.current.value = '';
+        }
+    };
+
+    const handleDownloadWorkPermit = () => {
+        if (existingWorkPermitDoc) {
+            const link = document.createElement('a');
+            link.href = `data:application/octet-stream;base64,${existingWorkPermitDoc}`;
+            link.download = 'work_permit_document';
+            link.click();
+        }
+    };
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        try {
+            const dataToUpdate = {
+                name: form.name,
+                job_id: Array.isArray(form.job_id) ? form.job_id[0] : (form.job_id || false),
+                department_id: Array.isArray(form.department_id) ? form.department_id[0] : (form.department_id || false),
+                parent_id: Array.isArray(form.parent_id) ? form.parent_id[0] : (form.parent_id || false),
+                coach_id: Array.isArray(form.coach_id) ? form.coach_id[0] : (form.coach_id || false),
+                work_email: form.work_email,
+                work_phone: form.work_phone,
+                mobile_phone: form.mobile_phone,
+                work_location_id: Array.isArray(form.work_location_id) ? form.work_location_id[0] : (form.work_location_id || false),
+                address_id: Array.isArray(form.address_id) ? form.address_id[0] : (form.address_id || false),
+                resource_calendar_id: Array.isArray(form.resource_calendar_id) ? form.resource_calendar_id[0] : (form.resource_calendar_id || false),
+                company_id: Array.isArray(form.company_id) ? form.company_id[0] : (form.company_id || false),
+                leave_manager_id: Array.isArray(form.leave_manager_id) ? form.leave_manager_id[0] : (form.leave_manager_id || false),
+                attendance_manager_id: Array.isArray(form.attendance_manager_id) ? form.attendance_manager_id[0] : (form.attendance_manager_id || false),
+                birthday: form.birthday,
+                gender: form.gender,
+                marital: form.marital,
+                // Private Address
+                private_street: form.private_street,
+                private_street2: form.private_street2,
+                private_city: form.private_city,
+                private_zip: form.private_zip,
+                // Contact Information
+                private_email: form.private_email,
+                private_phone: form.private_phone,
+                bank_account_id: form.bank_account_id,
+                lang: form.lang,
+                km_home_work: form.km_home_work,
+                // Emergency
+                emergency_contact: form.emergency_contact,
+                emergency_phone: form.emergency_phone,
+                // Citizenship
+                identification_id: form.identification_no,
+        
+                // Family Status
+                spouse_complete_name: form.spouse_complete_name,
+                spouse_birthdate: form.spouse_birthdate,
+                children: form.children,
+                // Education
+                certificate: form.certificate,
+                study_field: form.study_field,
+                study_school: form.study_school,
+                // Work Permit
+                visa_no: form.visa_no,
+                permit_no: form.permit_no,
+                visa_expire: form.visa_expire,
+                work_permit_expiration_date: form.work_permit_expiration_date,
+                // HR Settings
+                employee_type: form.employee_type,
+                pin: form.pin,
+                barcode: form.barcode,
+                user_id: Array.isArray(form.user_id) ? form.user_id[0] : (form.user_id || false),
+                country_id: Array.isArray(form.nationality) ? form.nationality[0] : (form.nationality || false),
+                identification_id: form.identification_id,
+                ssnid: form.ssnid,
+                passport_id: form.passport_id,
+                place_of_birth: form.place_of_birth,
+                country_of_birth: Array.isArray(form.country_of_birth) ? form.country_of_birth[0] : (form.country_of_birth || false),
+                has_work_permit: workPermitFileBase64 || '',
+                work_permit_name: workPermitFileName || '',
+                sg_residency_status: form.sg_residency_status,
+                pr_start_date: form.pr_start_date,
+                // Tags
+                category_ids: [[6, 0, form.category_ids && form.category_ids.length ? form.category_ids : []]],
+            };
+            if (isSingapore && form.sg_residency_status === 'spr' && !form.pr_start_date) {
+                toast.error('PR Granted Date is required for Singapore Permanent Resident.');
+                setActiveTab('personalInformation');
+                return;
+            }
+            const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                    model: 'hr.employee',
+                    method: 'write',
+                    args: [[parseInt(employeeId)], dataToUpdate],
+                    kwargs: {}
+                }
+            });
+            if (response.data.error) {
+                throw new Error(response.data.error.message);
+            }
+            toast.success('Employee updated successfully!');
+            fetchEmployeeData();
+        } catch (error) {
+            toast.error(error.message || 'Failed to save employee');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (fetchError) {
+        return (
+            <div className="p-8 text-center text-red-600">
+                <p>{fetchError}</p>
+                <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded" onClick={() => navigate(-1)}>Back</button>
+            </div>
+        );
+    }
+
+    if (loading || !form) return (
+        <div className="flex justify-center items-center h-screen bg-[#F0F4F8] text-gray-700">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-[#3A6CB1]"></div>
+            <span className="ml-4 text-xl">Loading Employee Details...</span>
+        </div>
+    );
+
+    const singaporeCountry = dropdownOptions.citizenshipCountries?.find(c => c.name.toLowerCase().includes('singapore'));
+    const isSingapore = singaporeCountry && form.nationality && (Array.isArray(form.nationality) ? form.nationality[0] : form.nationality) == singaporeCountry.id;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent backdrop-blur-sm">
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
+                {/* Header */}
+                <div className="flex items-center justify-between p-3 border-b border-gray-200">
+                    <div className="flex items-center gap-4">
+                        {/* Employee Image/Avatar */}
+                        <div className="w-6 h-2 flex items-center justify-center text-blue-700 text-1xl font-bold overflow-hidden relative">
+                            {/* {form && form.image_1920 ? (
+                                <img
+                                    src={`data:image/png;base64,${form.image_1920}`}
+                                    alt={form.name || 'Employee'}
+                                    className="w-full h-full object-cover rounded-full"
+                                /> 
+                            ) : (
+                                <span>{form && form.name ? form.name.charAt(0) : 'E'}</span>
+                            )} */}
+                            {/* Optional: Upload button overlay */}
+                            {/* <label className="absolute bottom-0 right-0 bg-white rounded-full p-1 shadow cursor-pointer border border-gray-200 hover:bg-gray-100">
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={async (e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                            const reader = new FileReader();
+                                            reader.onloadend = async () => {
+                                                const base64String = reader.result.split(',')[1];
+                                                setForm(prev => ({ ...prev, image_1920: base64String }));
+                                                // Optionally, auto-save image change
+                                                try {
+                                                    await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                                                        jsonrpc: '2.0',
+                                                        method: 'call',
+                                                        params: {
+                                                            model: 'hr.employee',
+                                                            method: 'write',
+                                                            args: [[parseInt(employeeId)], { image_1920: base64String }],
+                                                            kwargs: {}
+                                                        }
+                                                    });
+                                                    toast.success('Image updated!');
+                                                } catch (err) {
+                                                    toast.error('Failed to update image');
+                                                }
+                                            };
+                                            reader.readAsDataURL(file);
+                                        }
+                                    }}
+                                />
+                                <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5zm6 2a2 2 0 110 4 2 2 0 010-4z" />
+                                </svg>
+                            </label> */}
+                        </div>
+                        <h2 className="text-xl font-semibold text-gray-800">Employee Details</h2>
+                    </div>
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="text-gray-400 hover:text-gray-600 text-xl font-bold"
+                    >
+                        ×
+                    </button>
+                </div>
+                {/* Breadcrumb */}
+                <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
+                    <Breadcrumb items={[
+                        { label: 'Employee', to: '/employees' },
+                        { label: form.name || 'Details' }
+                    ]} />
+                </div>
+                <form onSubmit={handleSave} className="overflow-y-auto max-h-[calc(90vh-200px)]">
+                    {/* Basic Employee Details */}
+                    <div className="p-4 sm:p-6 border-b border-gray-200 relative">
+                        {/* Avatar positioned absolutely in the top-right corner */}
+                        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
+                            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 text-2xl font-bold border border-blue-200 overflow-hidden relative">
+                                {form && form.image_1920 ? (
+                                    <img
+                                        src={`data:image/png;base64,${form.image_1920}`}
+                                        alt={form.name || 'Employee'}
+                                        className="w-full h-full object-cover rounded-full"
+                                    />
+                                ) : (
+                                    <span>{form && form.name ? form.name.charAt(0) : 'E'}</span>
+                                )}
+                                {/* Upload button overlay */}
+                                <label className="absolute bottom-0 right-0 bg-white rounded-full p-1 shadow cursor-pointer border border-gray-200 hover:bg-gray-100">
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={async (e) => {
+                                            const file = e.target.files[0];
+                                            if (file) {
+                                                const reader = new FileReader();
+                                                reader.onloadend = async () => {
+                                                    const base64String = reader.result.split(',')[1];
+                                                    setForm(prev => ({ ...prev, image_1920: base64String }));
+                                                    try {
+                                                        await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                                                            jsonrpc: '2.0',
+                                                            method: 'call',
+                                                            params: {
+                                                                model: 'hr.employee',
+                                                                method: 'write',
+                                                                args: [[parseInt(employeeId)], { image_1920: base64String }],
+                                                                kwargs: {}
+                                                            }
+                                                        });
+                                                        toast.success('Image updated!');
+                                                    } catch (err) {
+                                                        toast.error('Failed to update image');
+                                                    }
+                                                };
+                                                reader.readAsDataURL(file);
+                                            }
+                                        }}
+                                    />
+                                    <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5zm6 2a2 2 0 110 4 2 2 0 010-4z" />
+                                    </svg>
+                                </label>
+                            </div>
+                        </div>
+
+                        {/* First row: Name, Job Position, Department (with right padding for image) */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center pr-20 sm:pr-24">
+                            <div className="col-span-1">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Employee's Name</label>
+                                <input
+                                    type="text"
+                                    value={form.name || ''}
+                                    onChange={e => handleInputChange('name', e.target.value)}
+                                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    placeholder="Enter"
+                                    required
+                                />
+                            </div>
+                            <div className="col-span-1">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Job Position</label>
+                                <CommonSelect
+                                    fieldKey="job_id"
+                                    label="Job Position"
+                                    value={form.job_id}
+                                    options={dropdownOptions.jobs}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div className="col-span-1">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                                <CommonSelect
+                                    fieldKey="department_id"
+                                    label="Department"
+                                    value={form.department_id}
+                                    options={dropdownOptions.departments}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Second row: Tags, Manager, Coach (with right padding for image) */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pr-20 sm:pr-24">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Company</label>
+                                <CommonSelect
+                                    fieldKey="company_id"
+                                    label="Company"
+                                    value={form.company_id}
+                                    options={dropdownOptions.companies}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Manager</label>
+                                <CommonSelect
+                                    fieldKey="parent_id"
+                                    label="Manager"
+                                    value={form.parent_id}
+                                    options={dropdownOptions.managers}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Coach ?</label>
+                                <CommonSelect
+                                    fieldKey="coach_id"
+                                    label="Coach"
+                                    value={form.coach_id}
+                                    options={dropdownOptions.coaches}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Third row: Tags (with right padding for image) */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pr-20 sm:pr-24">
+                            <div className="col-span-1">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+                                <CommonSelect
+                                    fieldKey="category_ids"
+                                    label="Tags"
+                                    value={form.category_ids && form.category_ids.length ? form.category_ids[0] : ''}
+                                    options={dropdownOptions.tags}
+                                    onChange={(key, val) => setForm(prev => ({ ...prev, [key]: val ? [val] : [] }))}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    {/* Tabs */}
+                    <div className="border-b border-gray-200">
+                        <nav className="flex space-x-8 px-6">
+                            {tabs.map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                                        activeTab === tab.id
+                                            ? 'border-blue-500 text-blue-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+                    {/* Tab Content */}
+                    <div className="p-6">
+                        {activeTab === 'workInformation' && (
+                            <div className="space-y-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <h3 className="text-lg font-semibold text-gray-800">Work Information</h3>
+                                </div>
+                                {/* Location Section */}
+                                <div className="space-y-4">
+                                    <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Location</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Work Address</label>
+                                            <CommonSelect
+                                                fieldKey="address_id"
+                                                label="Work Address"
+                                                value={form.address_id}
+                                                options={dropdownOptions.companies}
+                                                onChange={handleInputChange}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Work Location</label>
+                                            <CommonSelect
+                                                fieldKey="work_location_id"
+                                                label="Work Location"
+                                                value={form.work_location_id}
+                                                options={dropdownOptions.workLocations}
+                                                onChange={handleInputChange}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Approvers Section */}
+                                <div className="space-y-4">
+                                    <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Approvers</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Time Off</label>
+                                            <CommonSelect
+                                                fieldKey="leave_manager_id"
+                                                label="Time Off Approver"
+                                                value={form.leave_manager_id}
+                                                options={dropdownOptions.users}
+                                                onChange={handleInputChange}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Attendance</label>
+                                            <CommonSelect
+                                                fieldKey="attendance_manager_id"
+                                                label="Attendance Approver"
+                                                value={form.attendance_manager_id}
+                                                options={dropdownOptions.users}
+                                                onChange={handleInputChange}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Schedule Section */}
+                                <div className="space-y-4">
+                                    <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Schedule</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Working Hour</label>
+                                            <CommonSelect
+                                                fieldKey="resource_calendar_id"
+                                                label="Working Hours"
+                                                value={form.resource_calendar_id}
+                                                options={dropdownOptions.calendars}
+                                                onChange={handleInputChange}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+                                            <input
+                                                type="text"
+                                                className="w-full border border-gray-300 rounded-md px-3 py-2 pr-8 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                placeholder="Enter"
+                                                disabled
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        {activeTab === 'personalInformation' && (
+                            <div className="space-y-6">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <h3 className="text-lg font-semibold text-gray-800">Personal Information</h3>
+                                    <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 6H8v4H4v2h4v4h2v-4h4v-2h-4V6zm9-1.5v14a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 010 18.5v-14A1.5 1.5 0 011.5 3h15A1.5 1.5 0 0120 4.5z" />
+                                    </svg>
+                                </div>
+
+                                {/* Birthday Field */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Birthday *</label>
+                                        <input
+                                            type="date"
+                                            value={form.birthday || ''}
+                                            onChange={e => handleInputChange('birthday', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                        <select
+                                            value={form.gender || ''}
+                                            onChange={e => handleInputChange('gender', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        >
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Two Column Layout for Desktop */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    {/* Left Column */}
+                                    <div className="space-y-6">
+                                        {/* Private Address Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                                                </svg>
+                                                Private Address
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Street 1</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.private_street || ''}
+                                                        onChange={e => handleInputChange('private_street', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Street 2</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.private_street2 || ''}
+                                                        onChange={e => handleInputChange('private_street2', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.private_city || ''}
+                                                        onChange={e => handleInputChange('private_city', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.private_state_id || ''}
+                                                        onChange={e => handleInputChange('private_state_id', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Zip</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.private_zip || ''}
+                                                        onChange={e => handleInputChange('private_zip', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Contact Information Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                                                </svg>
+                                                Contact Information
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                                    <input
+                                                        type="email"
+                                                        value={form.private_email || ''}
+                                                        onChange={e => handleInputChange('private_email', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                                    <input
+                                                        type="tel"
+                                                        value={form.private_phone || ''}
+                                                        onChange={e => handleInputChange('private_phone', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Bank Account Number</label>
+                                                    <div className="relative">
+                                                        <input
+                                                            type="text"
+                                                            value={form.bank_account_id || ''}
+                                                            onChange={e => handleInputChange('bank_account_id', e.target.value)}
+                                                            className="w-full border border-gray-300 rounded-md px-3 py-2 pr-8 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                            placeholder="Enter"
+                                                        />
+                                                        <svg className="absolute right-2 top-2.5 w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Language</label>
+                                                    <CommonSelect
+                                                        fieldKey="lang"
+                                                        label="Language"
+                                                        value={form.lang}
+                                                        options={dropdownOptions.languages || []}
+                                                        onChange={handleInputChange}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Home-Work Distance</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.km_home_work || ''}
+                                                        onChange={e => handleInputChange('km_home_work', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Emergency Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                Emergency
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Contact Name</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.emergency_contact || ''}
+                                                        onChange={e => handleInputChange('emergency_contact', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Contact Phone</label>
+                                                    <input
+                                                        type="tel"
+                                                        value={form.emergency_phone || ''}
+                                                        onChange={e => handleInputChange('emergency_phone', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Citizenship Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                                                </svg>
+                                                Citizenship
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Nationality (Country)</label>
+                                                    <CommonSelect
+                                                        fieldKey="nationality"
+                                                        label="Nationality (Country)"
+                                                        value={form.nationality}
+                                                        options={dropdownOptions.citizenshipCountries}
+                                                        onChange={handleInputChange}
+                                                    />
+                                                     {isSingapore && (
+                                                <div className="flex items-center gap-6 mt-2">
+                                                    <label className="flex items-center gap-2">
+                                                        <input
+                                                            type="radio"
+                                                            name="sg_residency_status"
+                                                            value="sc"
+                                                            checked={form.sg_residency_status === 'sc'}
+                                                            onChange={() => setForm(prev => ({ ...prev, sg_residency_status: 'sc' }))}
+                                                        />
+                                                        <span>Singapore Citizen (SC)</span>
+                                                    </label>
+                                                    <label className="flex items-center gap-2">
+                                                        <input
+                                                            type="radio"
+                                                            name="sg_residency_status"
+                                                            value="spr"
+                                                            checked={form.sg_residency_status === 'spr'}
+                                                            onChange={() => setForm(prev => ({ ...prev, sg_residency_status: 'spr' }))}
+                                                        />
+                                                        <span>Singapore Permanent Resident (SPR)</span>
+                                                    </label>
+                                                </div>
+                                            )}
+                                            {isSingapore && form.sg_residency_status === 'spr' && (
+                                                <div className="mt-2">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">PR Granted Date</label>
+                                                    <input
+                                                        type="date"
+                                                        value={form.pr_start_date || ''}
+                                                        onChange={e => setForm(prev => ({ ...prev, pr_start_date: e.target.value }))}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    />
+                                                </div>
+                                            )}
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Identification No</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.identification_id || ''}
+                                                        onChange={e => handleInputChange('identification_id', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">SSN No</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.ssnid || ''}
+                                                        onChange={e => handleInputChange('ssnid', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Passport No</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.passport_id || ''}
+                                                        onChange={e => handleInputChange('passport_id', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Place of Birth</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.place_of_birth || ''}
+                                                        onChange={e => handleInputChange('place_of_birth', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Country of Birth</label>
+                                                    <CommonSelect
+                                                        fieldKey="country_of_birth"
+                                                        label="Country of Birth"
+                                                        value={form.country_of_birth}
+                                                        options={dropdownOptions.citizenshipCountries}
+                                                        onChange={handleInputChange}
+                                                    />
+                                                </div>
+                                            </div>
+                                           
+                                        </div>
+                                    </div>
+
+                                    {/* Right Column */}
+                                    <div className="space-y-6">
+                                        {/* Family Status Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z" />
+                                                </svg>
+                                                Family Status
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                                                    <select
+                                                        value={form.marital || ''}
+                                                        onChange={e => handleInputChange('marital', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    >
+                                                        <option value="single">Single</option>
+                                                        <option value="married">Married</option>
+                                                        <option value="divorced">Divorced</option>
+                                                        <option value="widowed">Widowed</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Spouse Complete Name</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.spouse_complete_name || ''}
+                                                        onChange={e => handleInputChange('spouse_complete_name', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Spouse Birthdate</label>
+                                                    <input
+                                                        type="date"
+                                                        value={form.spouse_birthdate || ''}
+                                                        onChange={e => handleInputChange('spouse_birthdate', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">No. of Dependent Children</label>
+                                                    <input
+                                                        type="number"
+                                                        value={form.children || ''}
+                                                        onChange={e => handleInputChange('children', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Education Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838l-2.727 1.17 1.94.831a1 1 0 00.788 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                                                </svg>
+                                                Education
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Level</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.certificate || ''}
+                                                        onChange={e => handleInputChange('certificate', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Field of Study</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.study_field || ''}
+                                                        onChange={e => handleInputChange('study_field', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">study_school</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.study_school || ''}
+                                                        onChange={e => handleInputChange('study_school', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Work Permit Section */}
+                                        <div className="space-y-4">
+                                            <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
+                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                </svg>
+                                                Work Permit
+                                            </h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Visa</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.visa_no || ''}
+                                                        onChange={e => handleInputChange('visa_no', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Work Permit</label>
+                                                    <input
+                                                        type="text"
+                                                        value={form.permit_no || ''}
+                                                        onChange={e => handleInputChange('permit_no', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        placeholder="Enter"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Visa Expiration Date</label>
+                                                    <input
+                                                        type="date"
+                                                        value={form.visa_expire || ''}
+                                                        onChange={e => handleInputChange('visa_expire', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Work Permit Expiration Date</label>
+                                                    <input
+                                                        type="date"
+                                                        value={form.work_permit_expiration_date || ''}
+                                                        onChange={e => handleInputChange('work_permit_expiration_date', e.target.value)}
+                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    />
+                                                </div>
+                                                <div className="md:col-span-2">
+                                                    <label className="block text-sm font-medium text-gray-700 mb-1">Work Permit Doc.</label>
+                                                    <input
+                                                        type="file"
+                                                        ref={workPermitFileInputRef}
+                                                        style={{ display: 'none' }}
+                                                        onChange={handleWorkPermitFileChange}
+                                                        accept="application/pdf,image/*"
+                                                    />
+                                                    
+                                                    {/* Show existing file or upload area */}
+                                                    {existingWorkPermitDoc || workPermitFileName ? (
+                                                        <div className="border border-gray-300 rounded-md p-4">
+                                                            <div className="flex items-center justify-between">
+                                                                <div className="flex items-center gap-3">
+                                                                    <svg className="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                                                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                                                                    </svg>
+                                                                    <div>
+                                                                        <p className="text-sm font-medium text-gray-900">{workPermitFileName}</p>
+                                                                        <p className="text-xs text-gray-500">Document uploaded</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex items-center gap-2">
+                                                                    {existingWorkPermitDoc && ( 
+                                                                        <></>
+                                                                        // <button
+                                                                        //     type="button"
+                                                                        //     onClick={handleDownloadWorkPermit}
+                                                                        //     className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
+                                                                        //     title="Download"
+                                                                        // >
+                                                                        //     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        //         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                                        //     </svg>
+                                                                        // </button>
+                                                                    )}
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={handleWorkPermitUploadClick}
+                                                                        className="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
+                                                                        title="Edit"
+                                                                    >
+                                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                                        </svg>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={handleDeleteWorkPermit}
+                                                                        className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
+                                                                        title="Delete"
+                                                                    >
+                                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                        </svg>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div
+                                                            className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors"
+                                                            onClick={handleWorkPermitUploadClick}
+                                                        >
+                                                            <svg className="mx-auto h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                                            </svg>
+                                                            <p className="mt-2 text-sm text-gray-600">Upload Your File</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        {activeTab === 'hrSettings' && (
+                            <div className="space-y-6">
+                                <h3 className="text-lg font-semibold text-gray-800 mb-4">HR Settings</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Employee Type</label>
+                                        <select
+                                            value={form.employee_type || ''}
+                                            onChange={e => handleInputChange('employee_type', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        >
+                                            <option value="">Select Type</option>
+                                            <option value="employee">Employee</option>
+                                            <option value="student">Student</option>
+                                            <option value="trainee">Trainee</option>
+                                            <option value="contractor">Contractor</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">PIN</label>
+                                        <input
+                                            type="text"
+                                            value={form.pin || ''}
+                                            onChange={e => handleInputChange('pin', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                            placeholder="Enter PIN"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Barcode</label>
+                                        <input
+                                            type="text"
+                                            value={form.barcode || ''}
+                                            onChange={e => handleInputChange('barcode', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                            placeholder="Enter Barcode"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    {/* Footer */}
+                    <div className="flex items-center justify-end gap-4 p-6 border-t border-gray-200 bg-gray-50">
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {saving ? 'Saving...' : 'Save Changes'}
+                        </button>
+                    </div>
+                </form>
+                <ToastContainer position="top-right" />
+            </div>
+        </div>
+    );
+};
+
+export default EmployeeDetails;

@@ -1,0 +1,72 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.employee-form-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+}
+
+.employee-form-container {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-lg;
+  padding: $spacing-6;
+  min-width: 340px;
+  max-width: 95vw;
+  width: 100%;
+  @include mobile { padding: $spacing-3; min-width: 90vw; }
+}
+
+.employee-form-container form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.employee-form-container input,
+.employee-form-container select {
+  padding: $spacing-2 $spacing-3;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius-md;
+  font-size: $font-size-md;
+  color: $gray-800;
+  &:focus { border-color: $primary-600; outline: none; }
+}
+
+.employee-form-container button[type='submit'] {
+  background: $primary-600;
+  color: $white;
+  border: none;
+  border-radius: $border-radius-md;
+  padding: $spacing-2 $spacing-4;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: $spacing-2;
+  transition: background 0.2s;
+  &:hover { background: $primary-700; }
+}
+
+.employee-form-container button[type='button'] {
+  background: $gray-200;
+  color: $gray-800;
+  border: none;
+  border-radius: $border-radius-md;
+  padding: $spacing-2 $spacing-4;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: $spacing-2;
+  margin-left: $spacing-2;
+  transition: background 0.2s;
+  &:hover { background: $gray-300; }
+}
+
+.employee-form-error {
+  color: #dc2626;
+  margin-top: $spacing-2;
+  font-size: $font-size-sm;
+}

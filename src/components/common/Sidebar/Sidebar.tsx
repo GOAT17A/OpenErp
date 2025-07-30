@@ -33,7 +33,8 @@ const menuItems = [
       { id: 'work-location', label: 'Work Location' },
       { id: 'management', label: 'Management', count: 20 },
       { id: 'og-chart', label: 'OG Chart' },
-      { id: 'contracts', label: 'Contracts' }
+      { id: 'contracts', label: 'Contracts' },
+      { id: 'department', label: 'Department' }
     ]
   },
   {
@@ -63,12 +64,6 @@ const menuItems = [
     ]
   },
   {
-    id: 'department',
-    label: 'Department',
-    icon: Building,
-    hasSubmenu: true
-  },
-  {
     id: 'reporting',
     label: 'Reporting',
     icon: BarChart3,
@@ -94,28 +89,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
     );
   };
 
-  const handleItemClick = (itemId: string, hasSubmenu: boolean) => {
-    if (hasSubmenu) {
-      toggleExpanded(itemId);
-    } else {
-      onSectionChange(itemId);
-      if (window.innerWidth < 768) {
-        onClose();
-      }
-    }
-  };
 
-  const handleSubmenuClick = (submenuId: string) => {
-    onSectionChange(submenuId);
-    if (window.innerWidth < 768) {
-      onClose();
-    }
-  };
+
+  const sidebarClasses = `sidebar ${isOpen ? 'is-open' : ''}`;
 
   return (
     <>
-      {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
-      <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
+      {isOpen && <div className="sidebar-overlay" onClick={onClose}></div>}
+      <aside className={sidebarClasses}>
         <div className="sidebar__header">
           <h2 className="sidebar__title">Main Menu</h2>
         </div>
@@ -124,8 +105,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
           {menuItems.map(item => (
             <div key={item.id} className="sidebar__item">
               <button
-                className={`sidebar__link ${activeSection === item.id ? 'sidebar__link--active' : ''}`}
-                onClick={() => handleItemClick(item.id, item.hasSubmenu)}
+                className={`sidebar__menu-item ${activeSection === item.id ? 'active' : ''}`}
+                onClick={() => {
+                  if (item.hasSubmenu) {
+                    toggleExpanded(item.id);
+                  } else {
+                    onSectionChange(item.id);
+                  }
+                }}
               >
                 <item.icon size={20} />
                 <span>{item.label}</span>
@@ -141,8 +128,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                   {item.submenu.map(subItem => (
                     <button
                       key={subItem.id}
-                      className={`sidebar__sublink ${activeSection === subItem.id ? 'sidebar__sublink--active' : ''}`}
-                      onClick={() => handleSubmenuClick(subItem.id)}
+                      className={`sidebar__submenu-item ${activeSection === subItem.id ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent parent onClick from firing
+                        onSectionChange(subItem.id);
+                      }}
                     >
                       <span>{subItem.label}</span>
                       {subItem.count && (

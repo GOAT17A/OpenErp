@@ -1,0 +1,173 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.employee-page {
+  min-height: 100vh;
+  background: $gray-50;
+  padding: $spacing-6;
+
+  @include mobile {
+    padding: $spacing-2;
+  }
+}
+
+.employee-list {
+  display: grid;
+  gap: $spacing-6;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: $spacing-3;
+  }
+  @include tablet {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+.employee-card {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-sm;
+  border: 1px solid $gray-200;
+  padding: $spacing-6;
+  position: relative;
+  transition: box-shadow 0.2s, transform 0.2s;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-3px) scale(1.01);
+    border-color: $primary-600;
+  }
+}
+
+.employee-card__edit-btn {
+  position: absolute;
+  top: $spacing-3;
+  right: $spacing-3;
+  opacity: 0;
+  background: $primary-600;
+  color: $white;
+  padding: $spacing-1;
+  border-radius: 50%;
+  z-index: 2;
+  transition: opacity 0.2s, background 0.2s;
+  .employee-card:hover & {
+    opacity: 1;
+    background: $primary-700;
+  }
+}
+
+.employee-card__main {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-4;
+}
+
+.employee-card__avatar {
+  width: 64px;
+  height: 64px;
+  background: $gray-200;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-xl;
+  color: $gray-500;
+  font-weight: 700;
+  overflow: hidden;
+  position: relative;
+}
+
+.employee-card__status {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid $white;
+  &.online { background: $green-400; }
+  &.away { background: $yellow-400; }
+  &.offline { background: $gray-400; }
+}
+
+.employee-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.employee-card__name {
+  font-size: $font-size-lg;
+  font-weight: 600;
+  color: $gray-900;
+  margin-bottom: $spacing-1;
+  display: flex;
+  align-items: center;
+  gap: $spacing-1;
+  .clock-icon {
+    color: $gray-400;
+    font-size: $font-size-md;
+  }
+}
+
+.employee-card__job {
+  font-size: $font-size-sm;
+  color: $gray-600;
+  margin-bottom: $spacing-2;
+}
+
+.employee-card__contact {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  margin-bottom: $spacing-2;
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-1;
+    font-size: $font-size-sm;
+    color: $gray-600;
+    .icon { color: $gray-400; }
+    .truncate { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+}
+
+.employee-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  .tag {
+    padding: $spacing-1 $spacing-3;
+    font-size: $font-size-xs;
+    font-weight: 500;
+    border-radius: $border-radius-md;
+    background: $gray-100;
+    color: $gray-700;
+    &.sales { background: #fee2e2; color: #b91c1c; }
+    &.trainee { background: #fef9c3; color: #a16207; }
+    &.employee { background: #fce7f3; color: #be185d; }
+    &.consultant { background: #dbeafe; color: #1e40af; }
+    &.management { background: #ede9fe; color: #6d28d9; }
+  }
+}
+
+.employee-loading, .employee-error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  font-size: $font-size-lg;
+  color: $gray-600;
+}
+
+.employee-error {
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: $border-radius-md;
+  padding: $spacing-3;
+  font-size: $font-size-sm;
+  margin: $spacing-3 0;
+}

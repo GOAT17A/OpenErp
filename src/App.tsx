@@ -4,13 +4,18 @@ import { ToastProvider } from './contexts/ToastContext';
 import LoginPage from './components/auth/LoginPage/LoginPage';
 import Dashboard from './components/dashboard/Dashboard';
 import './styles/global.scss';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is already logged in
     const checkAuth = async () => {
       try {
         const isLoggedIn = authService.isLoggedIn();
@@ -21,14 +26,10 @@ function App() {
         setIsLoading(false);
       }
     };
-
     checkAuth();
   }, []);
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
-  };
-
+  const handleLogin = () => setIsAuthenticated(true);
   const handleLogout = () => {
     authService.logout();
     setIsAuthenticated(false);
@@ -46,15 +47,24 @@ function App() {
   }
 
   return (
-    <ToastProvider>
-      <div className="app">
-        {isAuthenticated ? (
-          <Dashboard />
-        ) : (
-          <LoginPage onLogin={handleLogin} />
-        )}
-      </div>
-    </ToastProvider>
+    <BrowserRouter>
+      <ToastProvider>
+        <div className="app">
+          <Routes>
+            {!isAuthenticated ? (
+              <>
+                <Route path="*" element={<LoginPage onLogin={handleLogin} />} />
+              </>
+            ) : (
+              <>
+                <Route path="/*" element={<Dashboard />} />
+                {/* You could also add a logout route if needed */}
+              </>
+            )}
+          </Routes>
+        </div>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }
 
