@@ -9,12 +9,20 @@ import Department from '../employee/Department/Department';
 import Employee from '../employee/employees/Employee';
 import PayslipTable from '../common/PayslipTable/PayslipTable';
 import { fetchPayslips, Payslip } from '../../services/payslipApiService';
+import SalaryRuleCategoryTable from '../common/SalaryRuleCategoryTable/SalaryRuleCategoryTable';
+import { fetchSalaryRuleCategories, SalaryRuleCategory } from '../../services/salaryRuleCategoryApiService';
+import SalaryRuleTable from '../common/SalaryRuleTable/SalaryRuleTable';
+import { fetchSalaryRules, SalaryRule } from '../../services/salaryRuleApiService';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [activeSection, setActiveSection] = useState('employee-list');
   const [payslips, setPayslips] = useState<Payslip[]>([]);
   const [loadingPayslips, setLoadingPayslips] = useState(false);
+  const [salaryRuleCategories, setSalaryRuleCategories] = useState<SalaryRuleCategory[]>([]);
+  const [loadingSalaryRuleCategories, setLoadingSalaryRuleCategories] = useState(false);
+  const [salaryRules, setSalaryRules] = useState<SalaryRule[]>([]);
+  const [loadingSalaryRules, setLoadingSalaryRules] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
 
   React.useEffect(() => {
@@ -23,6 +31,16 @@ const Dashboard: React.FC = () => {
       fetchPayslips()
         .then(data => setPayslips(data))
         .finally(() => setLoadingPayslips(false));
+    } else if (activeSection === 'salary-rule-categories') {
+      setLoadingSalaryRuleCategories(true);
+      fetchSalaryRuleCategories()
+        .then(data => setSalaryRuleCategories(data))
+        .finally(() => setLoadingSalaryRuleCategories(false));
+    } else if (activeSection === 'salary-rules') {
+      setLoadingSalaryRules(true);
+      fetchSalaryRules()
+        .then(data => setSalaryRules(data))
+        .finally(() => setLoadingSalaryRules(false));
     }
   }, [activeSection]);
 
@@ -63,6 +81,20 @@ const Dashboard: React.FC = () => {
           <div>
             <h3>Payslips</h3>
             <PayslipTable data={payslips} loading={loadingPayslips} />
+          </div>
+        );
+      case 'salary-rule-categories':
+        return (
+          <div>
+            <h3>Salary Rule Categories</h3>
+            <SalaryRuleCategoryTable data={salaryRuleCategories} loading={loadingSalaryRuleCategories} />
+          </div>
+        );
+      case 'salary-rules':
+        return (
+          <div>
+            <h3>Salary Rules</h3>
+            <SalaryRuleTable data={salaryRules} loading={loadingSalaryRules} />
           </div>
         );
       default:

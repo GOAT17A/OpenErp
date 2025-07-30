@@ -52,7 +52,10 @@ const menuItems = [
     hasSubmenu: true,
     submenu: [
       { id: 'salary-structure', label: 'Salary Structure' },
-      { id: 'pay-slip', label: 'Pay Slip' }
+      { id: 'salary-structures', label: 'Salary Structures' },
+      { id: 'pay-slip', label: 'Pay Slip' },
+      { id: 'salary-rule-categories', label: 'Salary Rule Categories' },
+      { id: 'salary-rules', label: 'Salary Rules' }
     ]
   },
   {

@@ -20,6 +20,8 @@ const breadcrumbConfig: BreadcrumbConfig = {
   'payroll': { label: 'Payroll' },
   'salary-structure': { label: 'Salary Structure', parent: 'payroll' },
   'pay-slip': { label: 'Pay Slip', parent: 'payroll' },
+  'salary-rule-categories': { label: 'Salary Rule Categories', parent: 'payroll' },
+  'salary-rules': { label: 'Salary Rules', parent: 'payroll' },
   'cpf': { label: 'CPF' },
   'configuration': { label: 'Configuration', parent: 'cpf' },
   'reporting': { label: 'Reporting', parent: 'cpf' },
