@@ -6,7 +6,7 @@ import Table from '../../common/Table/Table';
 import './CPFConfiguration.scss';
 
 const CPFConfiguration: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('SC/SPR (3rd year onwards)');
+  const [activeTab, setActiveTab] = useState('sc');
   const [configurations, setConfigurations] = useState<ICPFConfiguration[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +66,7 @@ const CPFConfiguration: React.FC = () => {
   return (
     <div className="cpf-config">
       <div className="cpf-config__tabs">
-        {residencyTabs.map(tab => (
+        {residencyTabs.map((tab, i) => (
           <button
             key={tab}
             className={`cpf-config__tab ${activeTab === tab ? 'cpf-config__tab--active' : ''}`}
@@ -79,36 +79,21 @@ const CPFConfiguration: React.FC = () => {
 
       <div className="cpf-config__content">
         <div className="cpf-config__rates">
-          <div className="table-responsive">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Age Min</th>
-                  <th>Age Max</th>
-                  <th>Wage Min</th>
-                  <th>Wage Max</th>
-                  <th>Contribution Type</th>
-                  <th>Percentage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cpfRates
-                  .filter(rate => rate.residency_status === activeTab)
-                  .map((rate, index) => (
-                    <tr key={index}>
-                      <td>{rate.age_min}</td>
-                      <td>{rate.age_max}</td>
-                      <td>{rate.wage_min}</td>
-                      <td>{rate.wage_max === 1e19 ? 'max' : rate.wage_max}</td>
-                      <td>{rate.contribution_type}</td>
-                      <td className="cpf-config__percentage">
-                        {rate.percentage === 0.0 ? rate.python_expression==false ? "-": rate.python_expression : rate.percentage + '%'}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={[
+              { key: 'age_min', title: 'Age Min', sortable: true },
+              { key: 'age_max', title: 'Age Max', sortable: true },
+              { key: 'wage_min', title: 'Wage Min', sortable: true },
+              { key: 'wage_max', title: 'Wage Max', sortable: true, render: (row) => row.wage_max === 1e19 ? 'max' : row.wage_max },
+              { key: 'contribution_type', title: 'Contribution Type', sortable: true },
+              { key: 'percentage', title: 'Percentage', sortable: true, render: (row) => row.percentage === 0.0 ? (row.python_expression ? row.python_expression : '-') : row.percentage + '%' },
+            ]}
+            data={cpfRates.filter(rate => rate.residency_status === activeTab)}
+            rowKey={(row) => `${row.residency_status}-${row.age_min}-${row.age_max}-${row.wage_min}-${row.wage_max}-${row.contribution_type}`}
+            withMultiSelect={true}
+            withExport={false}
+            className="cpf-config__table"
+          />
         </div>
       </div>
     </div>

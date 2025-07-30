@@ -34,7 +34,7 @@ const Header: React.FC<HeaderProps> = ({
         )}
       </div>
       
-      <div className="header__right">
+      {/* <div className="header__right">
         {showSearch && (
           <div className="header__search">
             <select className="header__search-filter">
@@ -45,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({
           </div>
         )}
         
-      </div>
+      </div> */}
     </header>
   );
 };
