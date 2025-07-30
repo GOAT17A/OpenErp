@@ -148,7 +148,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 <input
                   id="email"
                   name="email"
-                  type="email"
+                  type="text"
                   value={credentials.email}
                   onChange={handleInputChange}
                   placeholder="Enter"
@@ -205,7 +205,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 <input
                   id="email"
                   name="email"
-                  type="email"
+                  type="text"
                   value={credentials.email}
                   onChange={handleInputChange}
                   placeholder="Enter"

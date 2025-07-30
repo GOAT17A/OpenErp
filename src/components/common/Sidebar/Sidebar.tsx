@@ -185,6 +185,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                 <span>Progress</span>
                 <span className="sidebar__badge sidebar__badge--error">3</span>
               </button>
+              <button
+                className="sidebar__action sidebar__action--logout"
+                onClick={() => {
+                  authService.logout();
+                  window.location.href = '/login';
+                }}
+              >
+                <span role="img" aria-label="Logout">🚪</span>
+                <span>Logout</span>
+              </button>
             </div>
           </div>
         )}

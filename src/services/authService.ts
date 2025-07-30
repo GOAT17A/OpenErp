@@ -15,24 +15,38 @@ class AuthService {
   private currentUser: User | null = null;
   private isAuthenticated = false;
 
-  async login(credentials: LoginCredentials): Promise<User> {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    if (credentials.email && credentials.password) {
-      this.currentUser = {
-        id: '1',
-        email: credentials.email,
-        name: 'Abigail Peterson',
-        role: 'Chief Technical Officer',
-        avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=2'
-      };
-      this.isAuthenticated = true;
-      localStorage.setItem('user', JSON.stringify(this.currentUser));
-      return this.currentUser;
+  async login(credentials: LoginCredentials & { db?: string }): Promise<User> {
+    // credentials: { email, password, db }
+    const db = credentials.db || 'myodoo17_6';
+    const login = credentials.email;
+    const password = credentials.password;
+    try {
+      const response = await (await import('./axiosInstance')).default.post('/web/session/authenticate', {
+        jsonrpc: '2.0',
+        method: 'call',
+        params: {
+          db,
+          login,
+          password
+        }
+      });
+      if (response.data && response.data.result && response.data.result.uid) {
+        // You may want to extract more user info from response.data.result
+        this.currentUser = {
+          id: String(response.data.result.uid),
+          email: login,
+          name: response.data.result.name || login,
+          role: '',
+          avatar: ''
+        };
+        this.isAuthenticated = true;
+        localStorage.setItem('user', JSON.stringify(this.currentUser));
+        return this.currentUser;
+      }
+      throw new Error('Login failed: Invalid credentials or server error');
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error?.message || error.message || 'Login failed');
     }
-    
-    throw new Error('Invalid credentials');
   }
 
   logout(): void {
