@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { dataService, CPFEmployeeData, CPFMonthlyData } from '../../../services/dataService';
 import { Trash2, Printer, FileDown } from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
+import Table from '../../common/Table/Table';
 import './CPFReporting.scss';
 
 const CPFReporting: React.FC = () => {
@@ -90,64 +91,48 @@ const CPFReporting: React.FC = () => {
 
       {activeTab === 'employee' ? (
         <div className="cpf-reporting__content">
-          <div className="table-responsive">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Employee Name</th>
-                  <th>Employee ID</th>
-                  <th>Employee Contribution</th>
-                  <th>Employer Contribution</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {employeeData.map((employee, index) => (
-                  <tr key={index}>
-                    <td>
-                      <div className="cpf-reporting__employee">
-                        <img 
-                          src={employee.avatar} 
-                          alt={employee.employeeName}
-                          className="cpf-reporting__avatar"
-                        />
-                        <span>{employee.employeeName}</span>
-                      </div>
-                    </td>
-                    <td className="cpf-reporting__employee-id">{employee.employeeId}</td>
-                    <td className="cpf-reporting__amount">{employee.employeeContribution}</td>
-                    <td className="cpf-reporting__amount">{employee.employerContribution}</td>
-                    <td className="cpf-reporting__total">{employee.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={[
+              {
+                key: 'avatar',
+                title: '',
+                render: (row) => (
+                  <div className="common-table__employee">
+                    <img src={row.avatar} alt={row.employeeName} className="common-table__avatar" />
+                    <span>{row.employeeName}</span>
+                  </div>
+                ),
+                width: 180,
+              },
+              { key: 'employeeId', title: 'Employee ID', sortable: true },
+              { key: 'employeeContribution', title: 'Employee Contribution', sortable: true },
+              { key: 'employerContribution', title: 'Employer Contribution', sortable: true },
+              { key: 'total', title: 'Total', sortable: true },
+            ]}
+            data={employeeData}
+            rowKey={(row) => row.employeeId}
+            withMultiSelect={true}
+            withExport={false}
+            exportFileName="Employee-CPF-Report"
+            className="cpf-reporting__table"
+          />
         </div>
       ) : (
         <div className="cpf-reporting__content">
-          <div className="table-responsive">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Employee Contribution</th>
-                  <th>Employer Contribution</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {monthlyData.map((month, index) => (
-                  <tr key={index}>
-                    <td className="cpf-reporting__month">{month.month}</td>
-                    <td className="cpf-reporting__amount">{month.employeeContribution}</td>
-                    <td className="cpf-reporting__amount">{month.employerContribution}</td>
-                    <td className="cpf-reporting__total">{month.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={[
+              { key: 'month', title: 'Month', sortable: true },
+              { key: 'employeeContribution', title: 'Employee Contribution', sortable: true },
+              { key: 'employerContribution', title: 'Employer Contribution', sortable: true },
+              { key: 'total', title: 'Total', sortable: true },
+            ]}
+            data={monthlyData}
+            rowKey={(row) => row.month}
+            withMultiSelect={true}
+            withExport={false}
+            exportFileName="Monthly-CPF-Report"
+            className="cpf-reporting__table"
+          />
         </div>
       )}
     </div>

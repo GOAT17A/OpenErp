@@ -57,13 +57,7 @@ class DataService {
     }
   ];
 
-  private cpfEmployeeData: CPFEmployeeData[] = [
-    { employeeName: 'Abigail Peterson', employeeId: 'Abi_123', employeeContribution: 17, employerContribution: 17, total: 20, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&dpr=2' },
-    { employeeName: 'Abigail Peterson', employeeId: 'Abi_123', employeeContribution: 50, employerContribution: 50, total: 17, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&dpr=2' },
-    { employeeName: 'Abigail Peterson', employeeId: 'Abi_123', employeeContribution: 500, employerContribution: 500, total: 11.5, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&dpr=2' },
-    { employeeName: 'Abigail Peterson', employeeId: 'Abi_123', employeeContribution: 50, employerContribution: 50, total: 7.5, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&dpr=2' },
-    { employeeName: 'Abigail Peterson', employeeId: 'Abi_123', employeeContribution: 50, employerContribution: 50, total: 5, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&dpr=2' }
-  ];
+  private cpfEmployeeData: CPFEmployeeData[] = [];
 
   private cpfMonthlyData: CPFMonthlyData[] = [
     { month: 'January', employeeContribution: 750, employerContribution: 17, total: 20 },

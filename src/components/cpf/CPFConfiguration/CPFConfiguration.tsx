@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { dataService, CPFConfiguration as ICPFConfiguration, Employee } from '../../../services/dataService';
 import { Edit, Trash2, Check } from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
+import Table from '../../common/Table/Table';
 import './CPFConfiguration.scss';
 
 const CPFConfiguration: React.FC = () => {
@@ -113,61 +114,42 @@ const CPFConfiguration: React.FC = () => {
         </div>
 
         <div className="cpf-config__employees">
-          <div className="table-responsive">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>
-                    <input type="checkbox" className="cpf-config__checkbox" />
-                  </th>
-                  <th>Employee</th>
-                  <th>Contract Ref.</th>
-                  <th>Department</th>
-                  <th>Job Position</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Contract Type</th>
-                  <th>Schedule</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((employee, index) => (
-                  <tr key={employee.id}>
-                    <td>
-                      <input 
-                        type="checkbox" 
-                        className="cpf-config__checkbox"
-                        defaultChecked={index === 0}
-                      />
-                    </td>
-                    <td>
-                      <div className="cpf-config__employee">
-                        <img 
-                          src={employee.avatar} 
-                          alt={employee.name}
-                          className="cpf-config__avatar"
-                        />
-                        <span>{employee.name}</span>
-                      </div>
-                    </td>
-                    <td className="cpf-config__contract-ref">{employee.contractRef}</td>
-                    <td>{employee.department}</td>
-                    <td>{employee.position}</td>
-                    <td className="cpf-config__date">{employee.startDate}</td>
-                    <td className="cpf-config__date">{employee.endDate}</td>
-                    <td className="cpf-config__contract-type">{employee.contractType}</td>
-                    <td className="cpf-config__schedule">{employee.schedule}</td>
-                    <td>
-                      <span className={`cpf-config__status cpf-config__status--${employee.status.toLowerCase()}`}>
-                        {employee.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            columns={[
+              {
+                key: 'avatar',
+                title: '',
+                render: (row) => (
+                  <div className="common-table__employee">
+                    <img src={row.avatar} alt={row.name} className="common-table__avatar" />
+                    <span>{row.name}</span>
+                  </div>
+                ),
+                width: 180,
+              },
+              { key: 'contractRef', title: 'Contract Ref.', sortable: true },
+              { key: 'department', title: 'Department', sortable: true },
+              { key: 'position', title: 'Job Position', sortable: true },
+              { key: 'startDate', title: 'Start', sortable: true },
+              { key: 'endDate', title: 'End', sortable: true },
+              { key: 'contractType', title: 'Contract Type', sortable: true },
+              { key: 'schedule', title: 'Schedule', sortable: true },
+              {
+                key: 'status',
+                title: 'Status',
+                render: (row) => (
+                  <span className={`common-table__status common-table__status--${row.status.toLowerCase()}`}>{row.status}</span>
+                ),
+                sortable: true,
+              },
+            ]}
+            data={employees}
+            rowKey={(row) => row.id}
+            withMultiSelect
+            withExport
+            exportFileName="Employees"
+            className="cpf-config__table"
+          />
         </div>
       </div>
     </div>

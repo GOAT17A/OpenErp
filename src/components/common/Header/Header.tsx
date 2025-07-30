@@ -42,17 +42,9 @@ const Header: React.FC<HeaderProps> = ({
               <option>Employees</option>
               <option>Reports</option>
             </select>
-            <div className="header__search-input">
-              <Search size={16} />
-              <input type="text" placeholder="Search in all field" />
-            </div>
           </div>
         )}
         
-        <button className="header__action-btn">
-          <FileText size={20} />
-          CPF Submission File
-        </button>
       </div>
     </header>
   );
