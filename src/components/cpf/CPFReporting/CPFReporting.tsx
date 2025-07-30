@@ -4,6 +4,8 @@ import { Trash2, Printer, FileDown } from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
 import CPFReportTable from '../../common/CPFReportTable/CPFReportTable';
 import './CPFReporting.scss';
+import CPFMonthReportTable from '../../common/CPFReportTable/CPFMonthReportTable';
+import CPFEmployeeReportTable from '../../common/CPFReportTable/CPFEmployeeReportTable';
 
 const CPFReporting: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'month' | 'employee'>('employee');
@@ -78,11 +80,23 @@ const CPFReporting: React.FC = () => {
       </div>
 
       <div className="cpf-reporting__content">
-        <CPFReportTable
+
+      {/* <CPFReportTable
           data={cpfData}
           loading={loading}
           groupBy={activeTab === 'employee' ? 'employee' : 'month'}
-        />
+        /> */}
+       
+        {activeTab === 'month' ?   <CPFMonthReportTable
+          data={cpfData}
+          loading={loading}
+        /> : <CPFEmployeeReportTable  
+          data={cpfData}
+          loading={loading}
+        />}
+
+
+
       </div>
     </div>
   );
