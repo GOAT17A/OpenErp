@@ -12,13 +12,16 @@ const CPFConfiguration: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const { showSuccess, showError, showWarning } = useToast();
 
-  const tabs = [
-    'SC/SPR (3rd year onwards)',
-    'SPR (1st year G/C)',
-    'SPR (1st year F/G)',
-    'SPR (2nd year G/C)',
-    'SPR (2nd year F/G)'
-  ];
+  // Residency status mapping for tabs
+  const residencyStatusLabels: Record<string, string> = {
+    sc: 'SC - Singapore Citizen (3rd Year+ SPR)',
+    gg_1: 'G/G 1st Year - Graduated Rates',
+    fg_1: 'F/G 1st Year - Full Employer, Graduated Employee',
+    gg_2: 'G/G 2nd Year - Graduated Rates',
+    fg_2: 'F/G 2nd Year - Full Employer, Graduated Employee',
+  };
+  const [cpfRates, setCpfRates] = useState<any[]>([]);
+  const [residencyTabs, setResidencyTabs] = useState<string[]>([]);
 
   useEffect(() => {
     loadData();
@@ -27,12 +30,13 @@ const CPFConfiguration: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [configData, empData] = await Promise.all([
-        dataService.getCPFConfigurations(),
-        dataService.getEmployees()
-      ]);
-      setConfigurations(configData);
-      setEmployees(empData);
+      // Fetch CPF rates from Odoo
+      const { fetchCPFContributionRates } = await import('../../../services/cpfApiService');
+      const rates = await fetchCPFContributionRates();
+      setCpfRates(rates);
+      // Extract unique residency_status values for tabs
+      const statuses = Array.from(new Set(rates.map((r: any) => r.residency_status)));
+      setResidencyTabs(statuses);
       showSuccess('Configuration Loaded', 'CPF configuration data loaded successfully.');
     } catch (error) {
       console.error('Failed to load CPF configuration:', error);
@@ -41,6 +45,7 @@ const CPFConfiguration: React.FC = () => {
       setLoading(false);
     }
   };
+
 
   const handleEdit = (index: number) => {
     showWarning('Edit Mode', 'Configuration editing is not yet implemented.');
@@ -61,13 +66,13 @@ const CPFConfiguration: React.FC = () => {
   return (
     <div className="cpf-config">
       <div className="cpf-config__tabs">
-        {tabs.map(tab => (
+        {residencyTabs.map(tab => (
           <button
             key={tab}
             className={`cpf-config__tab ${activeTab === tab ? 'cpf-config__tab--active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab}
+            {residencyStatusLabels[tab] || tab}
           </button>
         ))}
       </div>
@@ -82,74 +87,28 @@ const CPFConfiguration: React.FC = () => {
                   <th>Age Max</th>
                   <th>Wage Min</th>
                   <th>Wage Max</th>
-                  <th>Employer %</th>
-                  <th>Employee %</th>
-                  <th>Status</th>
+                  <th>Contribution Type</th>
+                  <th>Percentage</th>
                 </tr>
               </thead>
               <tbody>
-                {configurations.map((config, index) => (
-                  <tr key={index}>
-                    <td>{config.ageMin}</td>
-                    <td>{config.ageMax}</td>
-                    <td>{config.wageMin}</td>
-                    <td>{config.wageMax}</td>
-                    <td className="cpf-config__percentage">{config.employerPercentage}</td>
-                    <td className="cpf-config__percentage">{config.employeePercentage}</td>
-                    <td>
-                      <div className="cpf-config__status-actions">
-                        <button className="cpf-config__action-btn" onClick={() => handleEdit(index)}>
-                          <Edit size={14} />
-                        </button>
-                        <button className="cpf-config__action-btn cpf-config__action-btn--danger" onClick={() => handleDelete(index)}>
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {cpfRates
+                  .filter(rate => rate.residency_status === activeTab)
+                  .map((rate, index) => (
+                    <tr key={index}>
+                      <td>{rate.age_min}</td>
+                      <td>{rate.age_max}</td>
+                      <td>{rate.wage_min}</td>
+                      <td>{rate.wage_max === 1e19 ? 'max' : rate.wage_max}</td>
+                      <td>{rate.contribution_type}</td>
+                      <td className="cpf-config__percentage">
+                        {rate.percentage === 0.0 ? rate.python_expression==false ? "-": rate.python_expression : rate.percentage + '%'}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
-        </div>
-
-        <div className="cpf-config__employees">
-          <Table
-            columns={[
-              {
-                key: 'avatar',
-                title: '',
-                render: (row) => (
-                  <div className="common-table__employee">
-                    <img src={row.avatar} alt={row.name} className="common-table__avatar" />
-                    <span>{row.name}</span>
-                  </div>
-                ),
-                width: 180,
-              },
-              { key: 'contractRef', title: 'Contract Ref.', sortable: true },
-              { key: 'department', title: 'Department', sortable: true },
-              { key: 'position', title: 'Job Position', sortable: true },
-              { key: 'startDate', title: 'Start', sortable: true },
-              { key: 'endDate', title: 'End', sortable: true },
-              { key: 'contractType', title: 'Contract Type', sortable: true },
-              { key: 'schedule', title: 'Schedule', sortable: true },
-              {
-                key: 'status',
-                title: 'Status',
-                render: (row) => (
-                  <span className={`common-table__status common-table__status--${row.status.toLowerCase()}`}>{row.status}</span>
-                ),
-                sortable: true,
-              },
-            ]}
-            data={employees}
-            rowKey={(row) => row.id}
-            withMultiSelect
-            withExport
-            exportFileName="Employees"
-            className="cpf-config__table"
-          />
         </div>
       </div>
     </div>
