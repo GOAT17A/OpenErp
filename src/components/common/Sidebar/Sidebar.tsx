@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { authService } from '../../../services/authService';
 import './Sidebar.scss';
+import PayslipTable from '../PayslipTable/PayslipTable';
+import { fetchPayslips, Payslip } from '../../../services/payslipApiService';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -79,7 +81,18 @@ const menuItems = [
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSectionChange }) => {
   const [expandedItems, setExpandedItems] = React.useState<string[]>(['employees', 'cpf']);
+  const [payslips, setPayslips] = React.useState<Payslip[]>([]);
+  const [loadingPayslips, setLoadingPayslips] = React.useState(false);
   const user = authService.getCurrentUser();
+
+  React.useEffect(() => {
+    if (activeSection === 'pay-slip') {
+      setLoadingPayslips(true);
+      fetchPayslips()
+        .then(data => setPayslips(data))
+        .finally(() => setLoadingPayslips(false));
+    }
+  }, [activeSection]);
 
   const toggleExpanded = (itemId: string) => {
     setExpandedItems(prev => 
@@ -145,6 +158,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
             </div>
           ))}
         </nav>
+        {activeSection === 'pay-slip' && (
+          <div className="sidebar__payslip-table">
+            <PayslipTable data={payslips} loading={loadingPayslips} className="sidebar-payslip-table" />
+          </div>
+        )}
+
         
         {user && (
           <div className="sidebar__user">

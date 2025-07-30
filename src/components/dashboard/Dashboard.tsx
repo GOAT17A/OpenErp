@@ -7,11 +7,24 @@ import { useBreadcrumb } from '../../hooks/useBreadcrumb';
 import './Dashboard.scss';
 import Department from '../employee/Department/Department';
 import Employee from '../employee/employees/Employee';
+import PayslipTable from '../common/PayslipTable/PayslipTable';
+import { fetchPayslips, Payslip } from '../../services/payslipApiService';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [activeSection, setActiveSection] = useState('employee-list');
+  const [payslips, setPayslips] = useState<Payslip[]>([]);
+  const [loadingPayslips, setLoadingPayslips] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
+
+  React.useEffect(() => {
+    if (activeSection === 'pay-slip') {
+      setLoadingPayslips(true);
+      fetchPayslips()
+        .then(data => setPayslips(data))
+        .finally(() => setLoadingPayslips(false));
+    }
+  }, [activeSection]);
 
   const handleToggleSidebar = () => {
     setSidebarOpen(!isSidebarOpen);
@@ -45,6 +58,13 @@ const Dashboard: React.FC = () => {
         return <Employee onNavigate={handleEmployeeNavigate} />;
       case 'department':
         return <Department />;
+      case 'pay-slip':
+        return (
+          <div>
+            <h3>Payslips</h3>
+            <PayslipTable data={payslips} loading={loadingPayslips} />
+          </div>
+        );
       default:
         return (
           <div className="dashboard__placeholder">
@@ -54,6 +74,7 @@ const Dashboard: React.FC = () => {
         );
     }
   };
+
 
   return (
     <div className="dashboard">
