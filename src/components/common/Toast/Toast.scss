@@ -1,0 +1,170 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.toast {
+  @include flex-start;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-lg;
+  border-left: 4px solid;
+  min-width: 320px;
+  max-width: 480px;
+  @include transition(all, 0.3s, ease-in-out);
+  position: relative;
+  overflow: hidden;
+  
+  @include mobile {
+    min-width: 280px;
+    max-width: calc(100vw - 2rem);
+    margin: 0 $spacing-4;
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: currentColor;
+    animation: toast-progress 5s linear forwards;
+  }
+  
+  &--success {
+    border-left-color: $success-color;
+    color: $success-color;
+    
+    .toast__icon {
+      color: $success-color;
+    }
+  }
+  
+  &--error {
+    border-left-color: $error-color;
+    color: $error-color;
+    
+    .toast__icon {
+      color: $error-color;
+    }
+  }
+  
+  &--warning {
+    border-left-color: $warning-color;
+    color: $warning-color;
+    
+    .toast__icon {
+      color: $warning-color;
+    }
+  }
+  
+  &--info {
+    border-left-color: $primary-color;
+    color: $primary-color;
+    
+    .toast__icon {
+      color: $primary-color;
+    }
+  }
+  
+  &__icon {
+    @include flex-center;
+    flex-shrink: 0;
+  }
+  
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  &__title {
+    font-weight: 600;
+    font-size: $font-size-base;
+    color: $gray-800;
+    margin-bottom: $spacing-1;
+    line-height: 1.4;
+  }
+  
+  &__message {
+    font-size: $font-size-sm;
+    color: $gray-600;
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+  
+  &__close {
+    @include flex-center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: $gray-400;
+    cursor: pointer;
+    border-radius: $border-radius-sm;
+    flex-shrink: 0;
+    @include transition();
+    
+    &:hover {
+      background: $gray-100;
+      color: $gray-600;
+    }
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.toast-container {
+  position: fixed;
+  top: $spacing-6;
+  right: $spacing-6;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  pointer-events: none;
+  
+  @include mobile {
+    top: $spacing-4;
+    right: $spacing-4;
+    left: $spacing-4;
+    align-items: center;
+  }
+  
+  .toast {
+    pointer-events: auto;
+    animation: toast-slide-in 0.3s ease-out;
+  }
+}
+
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast-exit {
+  animation: toast-slide-out 0.3s ease-in forwards;
+}
+
+@keyframes toast-slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}

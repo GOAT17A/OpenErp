@@ -1,0 +1,68 @@
+@import '../../styles/variables.scss';
+@import '../../styles/mixins.scss';
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: $gray-50;
+  
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    
+    @include tablet {
+      margin-left: 280px;
+    }
+  }
+  
+  &__content {
+    flex: 1;
+    padding: $spacing-6;
+    
+    @include mobile {
+      padding: $spacing-4;
+    }
+  }
+  
+  &__welcome {
+    @include flex-center;
+    flex-direction: column;
+    height: 400px;
+    text-align: center;
+    gap: $spacing-4;
+    
+    h2 {
+      font-size: $font-size-3xl;
+      font-weight: 600;
+      color: $gray-800;
+    }
+    
+    p {
+      font-size: $font-size-lg;
+      color: $gray-600;
+    }
+  }
+  
+  &__placeholder {
+    @include flex-center;
+    flex-direction: column;
+    height: 400px;
+    text-align: center;
+    gap: $spacing-4;
+    background: $white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow;
+    
+    h3 {
+      font-size: $font-size-2xl;
+      font-weight: 600;
+      color: $gray-800;
+    }
+    
+    p {
+      font-size: $font-size-base;
+      color: $gray-600;
+    }
+  }
+}

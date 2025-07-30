@@ -1,0 +1,139 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.cpf-reporting {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow;
+  overflow: hidden;
+  
+  &__loading {
+    @include flex-center;
+    height: 300px;
+    color: $gray-600;
+    font-size: $font-size-lg;
+  }
+  
+  &__header {
+    @include flex-between;
+    padding: $spacing-4 $spacing-6;
+    border-bottom: 1px solid $gray-200;
+    
+    @include mobile {
+      flex-direction: column;
+      gap: $spacing-3;
+      padding: $spacing-3 $spacing-4;
+    }
+  }
+  
+  &__tabs {
+    display: flex;
+    gap: $spacing-1;
+  }
+  
+  &__tab {
+    padding: $spacing-2 $spacing-4;
+    border: none;
+    background: transparent;
+    color: $gray-600;
+    font-size: $font-size-sm;
+    cursor: pointer;
+    border-radius: $border-radius;
+    @include transition();
+    
+    &:hover {
+      background: $gray-50;
+      color: $gray-800;
+    }
+    
+    &--active {
+      background: $primary-color;
+      color: $white;
+      font-weight: 500;
+      
+      &:hover {
+        background: $primary-color;
+        color: $white;
+      }
+    }
+  }
+  
+  &__actions {
+    @include flex-start;
+    gap: $spacing-2;
+    
+    @include mobile {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  
+  &__action-btn {
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid $gray-300;
+    background: $white;
+    color: $gray-600;
+    border-radius: $border-radius;
+    cursor: pointer;
+    @include transition();
+    
+    &:hover {
+      background: $gray-50;
+      color: $gray-800;
+    }
+    
+    &--danger {
+      border-color: $error-color;
+      color: $error-color;
+      
+      &:hover {
+        background: rgba($error-color, 0.1);
+      }
+    }
+  }
+  
+  &__content {
+    padding: $spacing-4;
+    
+    @include mobile {
+      padding: $spacing-3;
+    }
+  }
+  
+  &__employee {
+    @include flex-start;
+    gap: $spacing-3;
+  }
+  
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  &__employee-id {
+    font-family: monospace;
+    color: $gray-600;
+    font-size: $font-size-sm;
+  }
+  
+  &__month {
+    font-weight: 500;
+    color: $gray-800;
+  }
+  
+  &__amount {
+    text-align: right;
+    font-weight: 500;
+    color: $gray-700;
+  }
+  
+  &__total {
+    text-align: right;
+    font-weight: 600;
+    color: $gray-800;
+  }
+}

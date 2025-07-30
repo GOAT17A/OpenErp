@@ -1,0 +1,166 @@
+@import './variables.scss';
+@import './mixins.scss';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: $gray-800;
+  background-color: $gray-50;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Utility classes
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 $spacing-4;
+  
+  @include mobile {
+    padding: 0 $spacing-3;
+  }
+}
+
+.card {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow;
+  padding: $spacing-6;
+  
+  @include mobile {
+    padding: $spacing-4;
+  }
+}
+
+.btn {
+  @include button-base;
+  
+  &--primary {
+    background-color: $primary-color;
+    color: $white;
+    
+    &:hover {
+      background-color: $primary-dark;
+    }
+  }
+  
+  &--secondary {
+    background-color: $gray-200;
+    color: $gray-700;
+    
+    &:hover {
+      background-color: $gray-300;
+    }
+  }
+  
+  &--outline {
+    background-color: transparent;
+    color: $primary-color;
+    border: 1px solid $primary-color;
+    
+    &:hover {
+      background-color: $primary-color;
+      color: $white;
+    }
+  }
+}
+
+.input {
+  @include input-base;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: $white;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow;
+  
+  th,
+  td {
+    padding: $spacing-4;
+    text-align: left;
+    border-bottom: 1px solid $gray-200;
+  }
+  
+  th {
+    background-color: $gray-50;
+    font-weight: 600;
+    color: $gray-700;
+  }
+  
+  tbody tr {
+    @include transition();
+    
+    &:hover {
+      background-color: $gray-50;
+    }
+  }
+  
+  @include mobile {
+    font-size: $font-size-sm;
+    
+    th,
+    td {
+      padding: $spacing-2 $spacing-3;
+    }
+  }
+}
+
+// Responsive table
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  
+  @include mobile {
+    margin: 0 -#{$spacing-3};
+    
+    .table {
+      min-width: 600px;
+    }
+  }
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mb-4 {
+  margin-bottom: $spacing-4;
+}
+
+.mb-6 {
+  margin-bottom: $spacing-6;
+}
+
+.hidden {
+  display: none;
+}
+
+@include mobile {
+  .hidden-mobile {
+    display: none;
+  }
+}
+
+@include tablet {
+  .hidden-tablet {
+    display: none;
+  }
+}

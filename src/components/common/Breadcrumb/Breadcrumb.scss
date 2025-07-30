@@ -1,0 +1,133 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.breadcrumb {
+  &__list {
+    @include flex-start;
+    gap: $spacing-2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    
+    @include mobile {
+      gap: $spacing-1;
+    }
+  }
+  
+  &__item {
+    @include flex-start;
+    gap: $spacing-2;
+    
+    @include mobile {
+      gap: $spacing-1;
+    }
+  }
+  
+  &__link {
+    @include flex-center;
+    gap: $spacing-1;
+    padding: $spacing-1 $spacing-2;
+    border: none;
+    background: transparent;
+    color: $gray-600;
+    font-size: $font-size-sm;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: $border-radius-sm;
+    @include transition();
+    
+    @include mobile {
+      padding: $spacing-1;
+      font-size: $font-size-xs;
+    }
+    
+    &:hover:not(:disabled) {
+      background: $gray-100;
+      color: $gray-800;
+    }
+    
+    &:disabled {
+      cursor: default;
+    }
+    
+    &--home {
+      padding: $spacing-1;
+      
+      svg {
+        color: $primary-color;
+      }
+      
+      &:hover {
+        background: rgba($primary-color, 0.1);
+        
+        svg {
+          color: $primary-dark;
+        }
+      }
+    }
+  }
+  
+  &__current {
+    color: $gray-800;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    padding: $spacing-1 $spacing-2;
+    
+    @include mobile {
+      font-size: $font-size-xs;
+      padding: $spacing-1;
+    }
+  }
+  
+  &__separator {
+    color: $gray-400;
+    flex-shrink: 0;
+    
+    @include mobile {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+// Responsive behavior
+@include mobile {
+  .breadcrumb {
+    &__list {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    
+    &__item {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Accessibility improvements
+.breadcrumb__link:focus {
+  outline: 2px solid $primary-color;
+  outline-offset: 2px;
+}
+
+.breadcrumb__current {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: $primary-color;
+    border-radius: 1px;
+  }
+}

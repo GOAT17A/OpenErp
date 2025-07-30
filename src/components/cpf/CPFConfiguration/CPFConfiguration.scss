@@ -1,0 +1,168 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.cpf-config {
+  background: $white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow;
+  overflow: hidden;
+  
+  &__loading {
+    @include flex-center;
+    height: 300px;
+    color: $gray-600;
+    font-size: $font-size-lg;
+  }
+  
+  &__tabs {
+    display: flex;
+    border-bottom: 1px solid $gray-200;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    
+    @include mobile {
+      padding: 0 $spacing-3;
+    }
+  }
+  
+  &__tab {
+    padding: $spacing-3 $spacing-4;
+    border: none;
+    background: transparent;
+    color: $gray-600;
+    font-size: $font-size-sm;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    @include transition();
+    
+    &:hover {
+      background: $gray-50;
+      color: $gray-800;
+    }
+    
+    &--active {
+      color: $primary-color;
+      border-bottom-color: $primary-color;
+      background: rgba($primary-color, 0.05);
+      font-weight: 500;
+    }
+  }
+  
+  &__content {
+    padding: $spacing-6;
+    
+    @include mobile {
+      padding: $spacing-4;
+    }
+  }
+  
+  &__rates {
+    margin-bottom: $spacing-8;
+    
+    @include mobile {
+      margin-bottom: $spacing-6;
+    }
+  }
+  
+  &__employees {
+    .table {
+      th:first-child,
+      td:first-child {
+        width: 40px;
+        text-align: center;
+      }
+    }
+  }
+  
+  &__checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: $primary-color;
+    cursor: pointer;
+  }
+  
+  &__employee {
+    @include flex-start;
+    gap: $spacing-3;
+  }
+  
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  
+  &__contract-ref,
+  &__date,
+  &__schedule {
+    font-size: $font-size-sm;
+    color: $gray-600;
+  }
+  
+  &__contract-type {
+    font-size: $font-size-sm;
+    font-weight: 500;
+  }
+  
+  &__percentage {
+    text-align: right;
+    font-weight: 500;
+    color: $primary-color;
+  }
+  
+  &__status-actions {
+    @include flex-start;
+    gap: $spacing-1;
+  }
+  
+  &__action-btn {
+    @include flex-center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid $gray-300;
+    background: $white;
+    color: $gray-600;
+    border-radius: $border-radius-sm;
+    cursor: pointer;
+    @include transition();
+    
+    &:hover {
+      background: $gray-50;
+      color: $gray-800;
+    }
+    
+    &--danger {
+      border-color: $error-color;
+      color: $error-color;
+      
+      &:hover {
+        background: rgba($error-color, 0.1);
+      }
+    }
+  }
+  
+  &__status {
+    padding: $spacing-1 $spacing-2;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-xs;
+    font-weight: 500;
+    text-transform: capitalize;
+    
+    &--running {
+      background: rgba($success-color, 0.1);
+      color: $success-color;
+    }
+    
+    &--pending {
+      background: rgba($warning-color, 0.1);
+      color: $warning-color;
+    }
+    
+    &--inactive {
+      background: rgba($gray-500, 0.1);
+      color: $gray-600;
+    }
+  }
+}
