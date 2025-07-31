@@ -7,6 +7,8 @@ import { useBreadcrumb } from '../../hooks/useBreadcrumb';
 import './Dashboard.scss';
 import Department from '../employee/Department/Department';
 import Employee from '../employee/employees/Employee';
+import WorkLocation from '../WorkLocation/WorkLocation';
+import Contract from '../Contracts/Contract';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
@@ -45,6 +47,10 @@ const Dashboard: React.FC = () => {
         return <Employee onNavigate={handleEmployeeNavigate} />;
       case 'department':
         return <Department />;
+      case 'work-location': 
+        return <WorkLocation />;
+      case 'contracts':  
+        return <Contract />;
       default:
         return (
           <div className="dashboard__placeholder">
@@ -57,19 +63,22 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="dashboard">
-      <Sidebar 
-        isOpen={isSidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        activeSection={activeSection}
-        onSectionChange={handleSectionChange}
+      {/* Header - Always visible at the top */}
+      <Header 
+        title={getSectionTitle()}
+        isSidebarOpen={isSidebarOpen}
+        onMenuToggle={handleToggleSidebar}
+        breadcrumbItems={breadcrumbItems}
+        onBreadcrumbNavigate={handleSectionChange}
       />
-      <div className="dashboard__main">
-        <Header 
-          title={getSectionTitle()}
-          isSidebarOpen={isSidebarOpen}
-          onMenuToggle={handleToggleSidebar}
-          breadcrumbItems={breadcrumbItems}
-          onBreadcrumbNavigate={handleSectionChange}
+      
+      {/* Main content area with sidebar and content */}
+      <div className="dashboard__main-container">
+        <Sidebar 
+          isOpen={isSidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          activeSection={activeSection}
+          onSectionChange={handleSectionChange}
         />
         <main className="dashboard__content">
           {renderContent()}

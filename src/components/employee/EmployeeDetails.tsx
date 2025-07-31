@@ -1,20 +1,163 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import axiosInstance from '../../../Service/api/axios';
-import CommonSelect from '../CommonSelect';
+import { useNavigate } from 'react-router-dom';
+import axiosInstance from '../../services/axiosInstance';
+import CommonSelect from '../common/CommnSelect/CommonSelect';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const tabs = [
+interface Tab {
+    id: string;
+    label: string;
+}
+
+interface DropdownOption {
+    id: number;
+    name: string;
+}
+
+interface DropdownOptions {
+    departments: DropdownOption[];
+    jobs: DropdownOption[];
+    managers: DropdownOption[];
+    coaches: DropdownOption[];
+    workLocations: DropdownOption[];
+    addresses: DropdownOption[];
+    calendars: DropdownOption[];
+    companies: DropdownOption[];
+    countries: DropdownOption[];
+    users: DropdownOption[];
+    citizenshipCountries: DropdownOption[];
+    tags: DropdownOption[];
+    languages?: DropdownOption[];
+    states: DropdownOption[];
+}
+
+interface EmployeeForm {
+    name: string;
+    job_id: [number, string] | '';
+    department_id: [number, string] | '';
+    parent_id: [number, string] | '';
+    coach_id: [number, string] | '';
+    work_email: string;
+    work_phone: string;
+    mobile_phone: string;
+    work_location_id: [number, string] | '';
+    address_id: [number, string] | '';
+    resource_calendar_id: [number, string] | '';
+    company_id: [number, string] | '';
+    // Personal Information
+    gender: string;
+    marital: string;
+    country_id: [number, string] | '';
+    birthday: string;
+    // Private Address
+    private_street: string;
+    private_street2: string;
+    private_city: string;
+    private_zip: string;
+    private_state_id: [number, string] | '';
+    // Contact Information
+    private_email: string;
+    private_phone: string;
+    bank_account_id: string;
+    lang: string;
+    km_home_work: string;
+    // Emergency
+    emergency_contact: string;
+    emergency_phone: string;
+    // Citizenship
+    identification_id: string;
+    ssnid: string;
+    passport_id: string;
+    place_of_birth: string;
+    country_of_birth: [number, string] | '';
+    // Family Status
+    spouse_complete_name: string;
+    spouse_birthdate: string;
+    children: string;
+    // Education
+    certificate: string;
+    study_field: string;
+    study_school: string;
+    // Work Permit
+    visa_no: string;
+    permit_no: string;
+    visa_expire: string;
+    work_permit_expiration_date: string;
+    // HR Settings
+    employee_type: string;
+    pin: string;
+    barcode: string;
+    user_id: [number, string] | '';
+    sg_residency_status: string;
+    pr_start_date: string;
+    // Tags
+    category_ids: number[];
+    // Additional fields
+    nationality: [number, string] | '';
+    image_1920: string;
+    leave_manager_id: [number, string] | '';
+    attendance_manager_id: [number, string] | '';
+    has_work_permit: string;
+    work_permit_name: string;
+    // Singapore-specific fields
+    cpf_account_number: string;
+    nric_fin: string;
+    cpf_contribution_option: string;
+}
+
+interface BreadcrumbItem {
+    label: string;
+    to?: string;
+}
+
+interface BreadcrumbProps {
+    items: BreadcrumbItem[];
+}
+
+interface EmployeeDetailsProps {
+    employeeId: number;
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
+    return (
+        <nav className="flex" aria-label="Breadcrumb">
+            <ol className="flex items-center space-x-2">
+                {items.map((item, index) => (
+                    <li key={index} className="flex items-center">
+                        {index > 0 && (
+                            <svg className="w-4 h-4 text-gray-400 mx-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                            </svg>
+                        )}
+                        {item.to ? (
+                            <a href={item.to} className="text-blue-600 hover:text-blue-800 text-sm">
+                                {item.label}
+                            </a>
+                        ) : (
+                            <span className="text-gray-500 text-sm">{item.label}</span>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        </nav>
+    );
+};
+
+const tabs: Tab[] = [
     { id: 'workInformation', label: 'Work Information' },
     { id: 'personalInformation', label: 'Personal Information' },
     { id: 'hrSettings', label: 'HR Settings' },
 ];
 
-const EmployeeDetails = () => {
-    const { employeeId } = useParams();
+const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, onClose }) => {
+    console.log("🚀 EmployeeDetails component rendered");
+    console.log("📊 Props received:", { employeeId, isOpen });
+    
     const navigate = useNavigate();
-    const [form, setForm] = useState({
+    const [form, setForm] = useState<EmployeeForm>({
         name: '',
         job_id: '',
         department_id: '',
@@ -37,6 +180,7 @@ const EmployeeDetails = () => {
         private_street2: '',
         private_city: '',
         private_zip: '',
+        private_state_id: '',
         // Contact Information
         private_email: '',
         private_phone: '',
@@ -47,8 +191,11 @@ const EmployeeDetails = () => {
         emergency_contact: '',
         emergency_phone: '',
         // Citizenship
-        identification_no: '',
-    
+        identification_id: '',
+        ssnid: '',
+        passport_id: '',
+        place_of_birth: '',
+        country_of_birth: '',
         // Family Status
         spouse_complete_name: '',
         spouse_birthdate: '',
@@ -71,27 +218,52 @@ const EmployeeDetails = () => {
         pr_start_date: '',
         // Tags
         category_ids: [],
+        // Additional fields
+        nationality: '',
+        image_1920: '',
+        leave_manager_id: '',
+        attendance_manager_id: '',
+        has_work_permit: '',
+        work_permit_name: '',
+        // Singapore-specific fields
+        cpf_account_number: '',
+        nric_fin: '',
+        cpf_contribution_option: '',
     });
-    const [activeTab, setActiveTab] = useState('workInformation');
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-    const [dropdownOptions, setDropdownOptions] = useState({
-        departments: [], jobs: [], managers: [], coaches: [], workLocations: [], addresses: [], calendars: [], companies: [], countries: [], users: [], citizenshipCountries: [], tags: [],
+    const [activeTab, setActiveTab] = useState<string>('workInformation');
+    const [loading, setLoading] = useState<boolean>(true);
+    const [saving, setSaving] = useState<boolean>(false);
+    const [dropdownOptions, setDropdownOptions] = useState<DropdownOptions>({
+        departments: [], jobs: [], managers: [], coaches: [], workLocations: [], addresses: [], calendars: [], companies: [], countries: [], users: [], citizenshipCountries: [], tags: [], states: [],
     });
-    const [workPermitFile, setWorkPermitFile] = useState(null);
-    const [workPermitFileName, setWorkPermitFileName] = useState('');
-    const [workPermitFileBase64, setWorkPermitFileBase64] = useState('');
-    const [existingWorkPermitDoc, setExistingWorkPermitDoc] = useState(null);
-    const workPermitFileInputRef = useRef(null);
-    const [fetchError, setFetchError] = useState(null);
+    const [workPermitFile, setWorkPermitFile] = useState<File | null>(null);
+    const [workPermitFileName, setWorkPermitFileName] = useState<string>('');
+    const [workPermitFileBase64, setWorkPermitFileBase64] = useState<string>('');
+    const [existingWorkPermitDoc, setExistingWorkPermitDoc] = useState<string | null>(null);
+    const workPermitFileInputRef = useRef<HTMLInputElement>(null);
+    const [fetchError, setFetchError] = useState<string | null>(null);
 
     useEffect(() => {
+        console.log("🔄 useEffect triggered");
+        console.log("📋 employeeId:", employeeId);
+        console.log("🔓 isOpen:", isOpen);
+        
+        if (isOpen && employeeId) {
+            console.log("✅ Fetching data for employee:", employeeId);
         fetchDropdownOptions();
         fetchEmployeeData();
+        } else {
+            console.log("❌ Not fetching - isOpen:", isOpen, "employeeId:", employeeId);
+        }
         // eslint-disable-next-line
-    }, [employeeId]);
+    }, [employeeId, isOpen]);
 
-    const fetchDropdownOptions = async () => {
+    // Debug useEffect to monitor form changes
+    useEffect(() => {
+        console.log('Form employee_type changed:', form.employee_type);
+    }, [form.employee_type]);
+
+    const fetchDropdownOptions = async (): Promise<void> => {
         try {
             const deptResponse = await axiosInstance.post('/web/dataset/call_kw/hr.department', {
                 jsonrpc: '2.0', method: 'call', params: { model: 'hr.department', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
@@ -123,6 +295,9 @@ const EmployeeDetails = () => {
             const tagsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee.category', {
                 jsonrpc: '2.0', method: 'call', params: { model: 'hr.employee.category', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
             });
+            const statesResponse = await axiosInstance.post('/web/dataset/call_kw/res.country.state', {
+                jsonrpc: '2.0', method: 'call', params: { model: 'res.country.state', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+            });
             setDropdownOptions(prev => ({
                 ...prev,
                 departments: deptResponse.data.result || [],
@@ -137,13 +312,17 @@ const EmployeeDetails = () => {
                 users: usersResponse.data.result || [],
                 citizenshipCountries: countryRes.data.result || [],
                 tags: tagsResponse.data.result || [],
+                states: statesResponse.data.result || [],
             }));
         } catch (error) {
             toast.error('Error loading dropdown options');
         }
     };
 
-    const fetchEmployeeData = async () => {
+    const fetchEmployeeData = async (): Promise<void> => {
+        console.log("🔍 fetchEmployeeData called");
+        console.log("🎯 Fetching data for employeeId:", employeeId);
+        
         setLoading(true);
         try {
             const fields = [
@@ -152,6 +331,7 @@ const EmployeeDetails = () => {
                 'emergency_contact', 'emergency_phone', 'identification_id', 'ssnid', 'passport_id', 'place_of_birth', 'country_of_birth', 'sg_residency_status', 'pr_start_date',
                 'spouse_complete_name', 'spouse_birthdate', 'children', 'certificate', 'study_field', 'study_school', 'visa_no', 'permit_no', 'visa_expire', 'work_permit_expiration_date',
                 'employee_type', 'pin', 'barcode', 'user_id', 'image_1920', 'category_ids', 'leave_manager_id', 'attendance_manager_id', 'company_id', 'has_work_permit', 'work_permit_name',
+                'cpf_account_number', 'nric_fin', 'cpf_contribution_option',
                 // add any other fields you use in the form
             ];
             const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
@@ -160,20 +340,91 @@ const EmployeeDetails = () => {
                 params: {
                     model: 'hr.employee',
                     method: 'read',
-                    args: [[parseInt(employeeId)]],
+                    args: [[employeeId]],
                     kwargs: { fields: fields }
                 }
             });
             if (response.data.result && response.data.result.length > 0) {
+                const employeeData = response.data.result[0];
+                console.log('Fetched employee data:', employeeData); // Debug log
+                console.log('Employee type from backend:', employeeData.employee_type); // Debug employee_type specifically
+                console.log('All available fields:', Object.keys(employeeData)); // Debug all available fields
+                console.log('Checking alternative field names:');
+                console.log('- employee_type:', employeeData.employee_type);
+                console.log('- employment_type:', employeeData.employment_type);
+                console.log('- type:', employeeData.type);
+                console.log('- employee_type_id:', employeeData.employee_type_id);
+                
                 setForm(prev => ({
-                  ...response.data.result[0],
-                  nationality: response.data.result[0].country_id,
-                  category_ids: response.data.result[0].category_ids || [],
+                    ...prev, // Keep existing form state
+                    ...employeeData, // Set all fetched fields
+                    nationality: employeeData.country_id || '',
+                    category_ids: employeeData.category_ids || [],
+                    // Ensure all fields have proper default values
+                    name: employeeData.name || '',
+                    job_id: employeeData.job_id || '',
+                    department_id: employeeData.department_id || '',
+                    parent_id: employeeData.parent_id || '',
+                    coach_id: employeeData.coach_id || '',
+                    work_email: employeeData.work_email || '',
+                    work_phone: employeeData.work_phone || '',
+                    mobile_phone: employeeData.mobile_phone || '',
+                    work_location_id: employeeData.work_location_id || '',
+                    address_id: employeeData.address_id || '',
+                    resource_calendar_id: employeeData.resource_calendar_id || '',
+                    company_id: employeeData.company_id || '',
+                    gender: employeeData.gender || '',
+                    marital: employeeData.marital || '',
+                    country_id: employeeData.country_id || '',
+                    birthday: employeeData.birthday || '',
+                    private_street: employeeData.private_street || '',
+                    private_street2: employeeData.private_street2 || '',
+                    private_city: employeeData.private_city || '',
+                    private_zip: employeeData.private_zip || '',
+                    private_state_id: employeeData.private_state_id || '',
+                    private_email: employeeData.private_email || '',
+                    private_phone: employeeData.private_phone || '',
+                    bank_account_id: employeeData.bank_account_id || '',
+                    lang: employeeData.lang || '',
+                    km_home_work: employeeData.km_home_work || '',
+                    emergency_contact: employeeData.emergency_contact || '',
+                    emergency_phone: employeeData.emergency_phone || '',
+                    identification_id: employeeData.identification_id || '',
+                    ssnid: employeeData.ssnid || '',
+                    passport_id: employeeData.passport_id || '',
+                    place_of_birth: employeeData.place_of_birth || '',
+                    country_of_birth: employeeData.country_of_birth || '',
+                    spouse_complete_name: employeeData.spouse_complete_name || '',
+                    spouse_birthdate: employeeData.spouse_birthdate || '',
+                    children: employeeData.children || '',
+                    certificate: employeeData.certificate || '',
+                    study_field: employeeData.study_field || '',
+                    study_school: employeeData.study_school || '',
+                    visa_no: employeeData.visa_no || '',
+                    permit_no: employeeData.permit_no || '',
+                    visa_expire: employeeData.visa_expire || '',
+                    work_permit_expiration_date: employeeData.work_permit_expiration_date || '',
+                    employee_type: employeeData.employee_type || employeeData.employment_type || employeeData.type || '', // ✅ Try multiple possible field names
+                    pin: employeeData.pin || '',
+                    barcode: employeeData.barcode || '',
+                    user_id: employeeData.user_id || '',
+                    sg_residency_status: employeeData.sg_residency_status || '',
+                    pr_start_date: employeeData.pr_start_date || '',
+                    image_1920: employeeData.image_1920 || '',
+                    leave_manager_id: employeeData.leave_manager_id || '',
+                    attendance_manager_id: employeeData.attendance_manager_id || '',
+                    has_work_permit: employeeData.has_work_permit || '',
+                    work_permit_name: employeeData.work_permit_name || '',
+                    cpf_account_number: employeeData.cpf_account_number || '',
+                    nric_fin: employeeData.nric_fin || '',
+                    cpf_contribution_option: employeeData.cpf_contribution_option || '',
                 }));
+                
+                console.log('Form after setting data:', form); // Debug form state
+                
                 // Set existing work permit document if available
-                if (response.data.result[0].has_work_permit) {
-                    setExistingWorkPermitDoc(response.data.result[0].has_work_permit);
-                    // Since base64 doesn't contain filename, use a default name
+                if (employeeData.has_work_permit) {
+                    setExistingWorkPermitDoc(employeeData.has_work_permit);
                     setWorkPermitFileName('Work Permit Document');
                 }
             }
@@ -186,28 +437,59 @@ const EmployeeDetails = () => {
         }
     };
 
-    const handleInputChange = (field, value) => {
+    const handleInputChange = (field: string, value: any): void => {
         setForm(prev => ({ ...prev, [field]: value }));
     };
 
-    const handleWorkPermitUploadClick = () => {
-        if (workPermitFileInputRef.current) workPermitFileInputRef.current.click();
-    };
-
-    const handleWorkPermitFileChange = (e) => {
-        const file = e.target.files[0];
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
         if (file) {
-            setWorkPermitFile(file);
-            setWorkPermitFileName(file.name);
             const reader = new FileReader();
-            reader.onload = (event) => {
-                setWorkPermitFileBase64(event.target.result.split(',')[1]);
+            reader.onloadend = async () => {
+                const result = reader.result;
+                if (typeof result === 'string') {
+                    const base64String = result.split(',')[1];
+                    setForm(prev => ({ ...prev, image_1920: base64String }));
+                    try {
+                        await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                            jsonrpc: '2.0',
+                            method: 'call',
+                            params: {
+                                model: 'hr.employee',
+                                method: 'write',
+                                args: [[employeeId], { image_1920: base64String }],
+                                kwargs: {}
+                            }
+                        });
+                        toast.success('Image updated!');
+                    } catch (err) {
+                        toast.error('Failed to update image');
+                    }
+                }
             };
             reader.readAsDataURL(file);
         }
     };
 
-    const handleDeleteWorkPermit = () => {
+    const handleWorkPermitUploadClick = (): void => {
+        if (workPermitFileInputRef.current) workPermitFileInputRef.current.click();
+    };
+
+    const handleWorkPermitFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setWorkPermitFile(file);
+            setWorkPermitFileName(file.name);
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const result = event.target?.result as string;
+                setWorkPermitFileBase64(result.split(',')[1]);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleDeleteWorkPermit = (): void => {
         setWorkPermitFile(null);
         setWorkPermitFileName('');
         setWorkPermitFileBase64('');
@@ -217,7 +499,7 @@ const EmployeeDetails = () => {
         }
     };
 
-    const handleDownloadWorkPermit = () => {
+    const handleDownloadWorkPermit = (): void => {
         if (existingWorkPermitDoc) {
             const link = document.createElement('a');
             link.href = `data:application/octet-stream;base64,${existingWorkPermitDoc}`;
@@ -226,7 +508,7 @@ const EmployeeDetails = () => {
         }
     };
 
-    const handleSave = async (e) => {
+    const handleSave = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
         setSaving(true);
         try {
@@ -253,6 +535,7 @@ const EmployeeDetails = () => {
                 private_street2: form.private_street2,
                 private_city: form.private_city,
                 private_zip: form.private_zip,
+                private_state_id: Array.isArray(form.private_state_id) ? form.private_state_id[0] : (form.private_state_id || false),
                 // Contact Information
                 private_email: form.private_email,
                 private_phone: form.private_phone,
@@ -263,8 +546,11 @@ const EmployeeDetails = () => {
                 emergency_contact: form.emergency_contact,
                 emergency_phone: form.emergency_phone,
                 // Citizenship
-                identification_id: form.identification_no,
-        
+                identification_id: form.identification_id,
+                ssnid: form.ssnid,
+                passport_id: form.passport_id,
+                place_of_birth: form.place_of_birth,
+                country_of_birth: Array.isArray(form.country_of_birth) ? form.country_of_birth[0] : (form.country_of_birth || false),
                 // Family Status
                 spouse_complete_name: form.spouse_complete_name,
                 spouse_birthdate: form.spouse_birthdate,
@@ -284,17 +570,15 @@ const EmployeeDetails = () => {
                 barcode: form.barcode,
                 user_id: Array.isArray(form.user_id) ? form.user_id[0] : (form.user_id || false),
                 country_id: Array.isArray(form.nationality) ? form.nationality[0] : (form.nationality || false),
-                identification_id: form.identification_id,
-                ssnid: form.ssnid,
-                passport_id: form.passport_id,
-                place_of_birth: form.place_of_birth,
-                country_of_birth: Array.isArray(form.country_of_birth) ? form.country_of_birth[0] : (form.country_of_birth || false),
                 has_work_permit: workPermitFileBase64 || '',
                 work_permit_name: workPermitFileName || '',
                 sg_residency_status: form.sg_residency_status,
                 pr_start_date: form.pr_start_date,
                 // Tags
                 category_ids: [[6, 0, form.category_ids && form.category_ids.length ? form.category_ids : []]],
+                // Singapore-specific fields
+                cpf_account_number: form.cpf_account_number,
+                cpf_contribution_option: form.cpf_contribution_option,
             };
             if (isSingapore && form.sg_residency_status === 'spr' && !form.pr_start_date) {
                 toast.error('PR Granted Date is required for Singapore Permanent Resident.');
@@ -307,7 +591,7 @@ const EmployeeDetails = () => {
                 params: {
                     model: 'hr.employee',
                     method: 'write',
-                    args: [[parseInt(employeeId)], dataToUpdate],
+                    args: [[employeeId], dataToUpdate],
                     kwargs: {}
                 }
             });
@@ -316,7 +600,8 @@ const EmployeeDetails = () => {
             }
             toast.success('Employee updated successfully!');
             fetchEmployeeData();
-        } catch (error) {
+            onClose(); // Close the popup after successful save
+        } catch (error: any) {
             toast.error(error.message || 'Failed to save employee');
         } finally {
             setSaving(false);
@@ -327,7 +612,7 @@ const EmployeeDetails = () => {
         return (
             <div className="p-8 text-center text-red-600">
                 <p>{fetchError}</p>
-                <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded" onClick={() => navigate(-1)}>Back</button>
+                <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded" onClick={onClose}>Back</button>
             </div>
         );
     }
@@ -341,6 +626,8 @@ const EmployeeDetails = () => {
 
     const singaporeCountry = dropdownOptions.citizenshipCountries?.find(c => c.name.toLowerCase().includes('singapore'));
     const isSingapore = singaporeCountry && form.nationality && (Array.isArray(form.nationality) ? form.nationality[0] : form.nationality) == singaporeCountry.id;
+
+    if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent backdrop-blur-sm">
@@ -380,7 +667,7 @@ const EmployeeDetails = () => {
                                                         params: {
                                                             model: 'hr.employee',
                                                             method: 'write',
-                                                            args: [[parseInt(employeeId)], { image_1920: base64String }],
+                                                            args: [[employeeId], { image_1920: base64String }],
                                                             kwargs: {}
                                                         }
                                                     });
@@ -401,7 +688,7 @@ const EmployeeDetails = () => {
                         <h2 className="text-xl font-semibold text-gray-800">Employee Details</h2>
                     </div>
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={onClose}
                         className="text-gray-400 hover:text-gray-600 text-xl font-bold"
                     >
                         ×
@@ -435,32 +722,7 @@ const EmployeeDetails = () => {
                                         type="file"
                                         accept="image/*"
                                         className="hidden"
-                                        onChange={async (e) => {
-                                            const file = e.target.files[0];
-                                            if (file) {
-                                                const reader = new FileReader();
-                                                reader.onloadend = async () => {
-                                                    const base64String = reader.result.split(',')[1];
-                                                    setForm(prev => ({ ...prev, image_1920: base64String }));
-                                                    try {
-                                                        await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
-                                                            jsonrpc: '2.0',
-                                                            method: 'call',
-                                                            params: {
-                                                                model: 'hr.employee',
-                                                                method: 'write',
-                                                                args: [[parseInt(employeeId)], { image_1920: base64String }],
-                                                                kwargs: {}
-                                                            }
-                                                        });
-                                                        toast.success('Image updated!');
-                                                    } catch (err) {
-                                                        toast.error('Failed to update image');
-                                                    }
-                                                };
-                                                reader.readAsDataURL(file);
-                                            }
-                                        }}
+                                        onChange={handleImageUpload}
                                     />
                                     <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5zm6 2a2 2 0 110 4 2 2 0 010-4z" />
@@ -588,7 +850,7 @@ const EmployeeDetails = () => {
                                                 fieldKey="address_id"
                                                 label="Work Address"
                                                 value={form.address_id}
-                                                options={dropdownOptions.companies}
+                                                options={dropdownOptions.addresses}
                                                 onChange={handleInputChange}
                                             />
                                         </div>
@@ -613,7 +875,7 @@ const EmployeeDetails = () => {
                                             <CommonSelect
                                                 fieldKey="leave_manager_id"
                                                 label="Time Off Approver"
-                                                value={form.leave_manager_id}
+                                                value={form.leave_manager_id || ''}
                                                 options={dropdownOptions.users}
                                                 onChange={handleInputChange}
                                             />
@@ -623,7 +885,7 @@ const EmployeeDetails = () => {
                                             <CommonSelect
                                                 fieldKey="attendance_manager_id"
                                                 label="Attendance Approver"
-                                                value={form.attendance_manager_id}
+                                                value={form.attendance_manager_id || ''}
                                                 options={dropdownOptions.users}
                                                 onChange={handleInputChange}
                                             />
@@ -737,12 +999,12 @@ const EmployeeDetails = () => {
                                                 </div>
                                                 <div>
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
-                                                    <input
-                                                        type="text"
-                                                        value={form.private_state_id || ''}
-                                                        onChange={e => handleInputChange('private_state_id', e.target.value)}
-                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                                        placeholder="Enter"
+                                                    <CommonSelect
+                                                        fieldKey="private_state_id"
+                                                        label="State"
+                                                        value={form.private_state_id}
+                                                        options={dropdownOptions.states}
+                                                        onChange={handleInputChange}
                                                     />
                                                 </div>
                                                 <div>
@@ -872,11 +1134,27 @@ const EmployeeDetails = () => {
                                                     <CommonSelect
                                                         fieldKey="nationality"
                                                         label="Nationality (Country)"
-                                                        value={form.nationality}
+                                                        value={form.nationality || ''}
                                                         options={dropdownOptions.citizenshipCountries}
                                                         onChange={handleInputChange}
                                                     />
                                                      {isSingapore && (
+                                                        <div className="mt-4">
+                                                            <label className="block text-sm font-medium text-gray-700 mb-1">CPF Account Number</label>
+                                                            <input
+                                                                type="text"
+                                                                value={form.cpf_account_number || ''}
+                                                                onChange={e => handleInputChange('cpf_account_number', e.target.value)}
+                                                                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                placeholder="Enter CPF Account Number"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    {isSingapore && ( 
+                                                        <div className="mb-4">
+                                                            <label className="block text-sm font-medium text-gray-700 mb-1">Singapore Residency Status</label>
                                                 <div className="flex items-center gap-6 mt-2">
                                                     <label className="flex items-center gap-2">
                                                         <input
@@ -899,19 +1177,8 @@ const EmployeeDetails = () => {
                                                         <span>Singapore Permanent Resident (SPR)</span>
                                                     </label>
                                                 </div>
-                                            )}
-                                            {isSingapore && form.sg_residency_status === 'spr' && (
-                                                <div className="mt-2">
-                                                    <label className="block text-sm font-medium text-gray-700 mb-1">PR Granted Date</label>
-                                                    <input
-                                                        type="date"
-                                                        value={form.pr_start_date || ''}
-                                                        onChange={e => setForm(prev => ({ ...prev, pr_start_date: e.target.value }))}
-                                                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                                    />
                                                 </div>
                                             )}
-                                                </div>
                                                 <div>
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">Identification No</label>
                                                     <input
@@ -921,6 +1188,7 @@ const EmployeeDetails = () => {
                                                         className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                                         placeholder="Enter"
                                                     />
+                                                    </div>
                                                 </div>
                                                 <div>
                                                     <label className="block text-sm font-medium text-gray-700 mb-1">SSN No</label>
@@ -962,8 +1230,31 @@ const EmployeeDetails = () => {
                                                         onChange={handleInputChange}
                                                     />
                                                 </div>
+                                                {isSingapore && form.sg_residency_status === 'spr' && (
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-1">PR Granted Date</label>
+                                                        <input
+                                                            type="date"
+                                                            value={form.pr_start_date || ''}
+                                                            onChange={e => setForm(prev => ({ ...prev, pr_start_date: e.target.value }))}
+                                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        />
                                             </div>
-                                           
+                                                )}
+                                                {isSingapore && form.sg_residency_status === 'spr' && (
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-1">SPR Contribution Option</label>
+                                                        <select
+                                                            value={form.cpf_contribution_option || 'G/G'}
+                                                            onChange={e => handleInputChange('cpf_contribution_option', e.target.value)}
+                                                            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                        >
+                                                            <option value="G/G">Graduated/Graduated (Default)</option>
+                                                            <option value="F/G">Full Employer/Graduated Employee</option>
+                                                        </select>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -1207,6 +1498,10 @@ const EmployeeDetails = () => {
                                             <option value="trainee">Trainee</option>
                                             <option value="contractor">Contractor</option>
                                         </select>
+                                        {/* Debug info */}
+                                        <div className="text-xs text-gray-500 mt-1">
+                                            Debug: form.employee_type = "{form.employee_type}"
+                                        </div>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">PIN</label>
@@ -1236,7 +1531,7 @@ const EmployeeDetails = () => {
                     <div className="flex items-center justify-end gap-4 p-6 border-t border-gray-200 bg-gray-50">
                         <button
                             type="button"
-                            onClick={() => navigate(-1)}
+                            onClick={onClose}
                             className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                         >
                             Cancel

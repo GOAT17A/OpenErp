@@ -29,10 +29,10 @@ const menuItems = [
     icon: Users,
     hasSubmenu: true,
     submenu: [
-      { id: 'employee-list', label: 'Employee List', count: 20 },
+      { id: 'employee-list', label: 'Employee List'},
       { id: 'work-location', label: 'Work Location' },
-      { id: 'management', label: 'Management', count: 20 },
-      { id: 'og-chart', label: 'OG Chart' },
+      // { id: 'management', label: 'Management'},
+      // { id: 'og-chart', label: 'OG Chart' }, 
       { id: 'contracts', label: 'Contracts' },
       { id: 'department', label: 'Department' }
     ]
@@ -43,7 +43,7 @@ const menuItems = [
     icon: Clock,
     hasSubmenu: false
   },
-  {
+  { 
     id: 'payroll',
     label: 'Payroll',
     icon: CreditCard,

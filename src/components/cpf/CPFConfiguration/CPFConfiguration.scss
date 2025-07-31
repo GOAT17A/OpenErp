@@ -6,6 +6,30 @@
   border-radius: $border-radius-lg;
   box-shadow: $shadow;
   overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  
+  &__header {
+    padding: $spacing-6 $spacing-6 0;
+    
+    @include mobile {
+      padding: $spacing-4 $spacing-4 0;
+    }
+  }
+  
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: 600;
+    color: $gray-800;
+    margin: 0 0 $spacing-2 0;
+  }
+  
+  &__subtitle {
+    font-size: $font-size-base;
+    color: $gray-600;
+    margin: 0;
+  }
   
   &__loading {
     @include flex-center;
@@ -19,9 +43,11 @@
     border-bottom: 1px solid $gray-200;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    margin-top: $spacing-6;
     
     @include mobile {
       padding: 0 $spacing-3;
+      margin-top: $spacing-4;
     }
   }
   
@@ -50,10 +76,64 @@
   }
   
   &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     padding: $spacing-6;
     
     @include mobile {
       padding: $spacing-4;
+    }
+  }
+  
+  &__table-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0; // Important for flex child
+  }
+  
+  &__table {
+    flex: 1;
+    width: 100%;
+    
+    .common-table__container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .table-responsive {
+      flex: 1;
+      overflow: auto;
+    }
+    
+    .common-table {
+      width: 100%;
+      min-width: 100%;
+      
+      th, td {
+        padding: $spacing-3 $spacing-4;
+        vertical-align: middle;
+      }
+      
+      th {
+        background: $gray-50;
+        font-weight: 600;
+        color: $gray-800;
+        border-bottom: 2px solid $gray-200;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      
+      td {
+        border-bottom: 1px solid $gray-100;
+      }
+      
+      tr:hover {
+        background: $gray-50;
+      }
     }
   }
   

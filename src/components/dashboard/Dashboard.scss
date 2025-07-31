@@ -3,20 +3,38 @@
 
 .dashboard {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: $gray-50;
   
-  &__main {
-    flex: 1;
+  &__main-container {
     display: flex;
-    flex-direction: column;
+    flex: 1;
+    position: relative;
     
     @include tablet {
-      margin-left: 280px;
+      // On tablet and desktop, sidebar is always visible
+      .sidebar {
+        position: relative;
+        transform: none;
+        z-index: auto;
+      }
     }
-
+  }
+  
+  &__content {
+    flex: 1;
+    padding: $spacing-6;
+    background: $gray-50;
+    min-height: calc(100vh - 60px); // Subtract header height (reduced)
+    
     @include mobile {
+      padding: $spacing-4;
       margin-left: 0;
+    }
+    
+    @include tablet {
+      margin-left: 300px; // Account for sidebar width
     }
   }
   
@@ -56,15 +74,6 @@
       flex-direction: column;
       gap: $spacing-4;
       align-items: stretch;
-    }
-  }
-  
-  &__content {
-    flex: 1;
-    padding: $spacing-6;
-    
-    @include mobile {
-      padding: $spacing-4;
     }
   }
   
