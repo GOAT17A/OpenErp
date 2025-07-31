@@ -79,7 +79,16 @@ const menuItems = [
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSectionChange }) => {
   const [expandedItems, setExpandedItems] = React.useState<string[]>(['employees', 'cpf']);
+  const [isMobile, setIsMobile] = React.useState(window.innerWidth < 960);
   const user = authService.getCurrentUser();
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 960);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const toggleExpanded = (itemId: string) => {
     setExpandedItems(prev => 
@@ -95,7 +104,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
 
   return (
     <>
-      {isOpen && <div className="sidebar-overlay" onClick={onClose}></div>}
+      {isOpen && isMobile && <div className="sidebar-overlay" onClick={onClose}></div>}
       <aside className={sidebarClasses}>
         <nav className="sidebar__nav">
           {menuItems.map(item => (
@@ -131,9 +140,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                       }}
                     >
                       <span>{subItem.label}</span>
-                      {subItem.count && (
-                        <span className="sidebar__count">{subItem.count}</span>
-                      )}
                     </button>
                   ))}
                 </div>

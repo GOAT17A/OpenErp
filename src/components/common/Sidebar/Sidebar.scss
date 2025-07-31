@@ -10,6 +10,10 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 999;
   
+  @include mobile {
+    display: block;
+  }
+  
   @include tablet {
     display: none;
   }
@@ -33,17 +37,21 @@
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
   
   @include tablet {
-    position: relative;
-    top: 0;
+    position: fixed;
+    top: 60px;
     left: 0;
     width: 300px;
-    height: 100%;
-    border-right: 1px solid #e2e8f0;
-    transform: none;
+    height: calc(100vh - 60px);
+    transform: translateX(-100%);
+    z-index: 1000;
   }
   
   &.is-open {
     transform: translateX(0);
+    
+    @include tablet {
+      transform: translateX(0);
+    }
   }
   
   &__header {

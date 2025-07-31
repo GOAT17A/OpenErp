@@ -13,11 +13,15 @@
     position: relative;
     
     @include tablet {
-      // On tablet and desktop, sidebar is always visible
+      // On tablet and desktop, sidebar slides in/out
       .sidebar {
-        position: relative;
-        transform: none;
-        z-index: auto;
+        position: fixed;
+        transform: translateX(-100%);
+        z-index: 1000;
+        
+        &.is-open {
+          transform: translateX(0);
+        }
       }
     }
   }
@@ -27,6 +31,7 @@
     padding: $spacing-6;
     background: $gray-50;
     min-height: calc(100vh - 60px); // Subtract header height (reduced)
+    transition: margin-left 0.3s ease;
     
     @include mobile {
       padding: $spacing-4;
@@ -34,7 +39,7 @@
     }
     
     @include tablet {
-      margin-left: 300px; // Account for sidebar width
+      margin-left: 0; // Will be adjusted dynamically via JavaScript
     }
   }
   

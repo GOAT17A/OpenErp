@@ -11,7 +11,7 @@ import WorkLocation from '../WorkLocation/WorkLocation';
 import Contract from '../Contracts/Contract';
 
 const Dashboard: React.FC = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('employee-list');
   const breadcrumbItems = useBreadcrumb(activeSection);
 
@@ -21,10 +21,33 @@ const Dashboard: React.FC = () => {
 
   const handleSectionChange = (section: string) => {
     setActiveSection(section);
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 960) {
       setSidebarOpen(false);
     }
   };
+
+  // Handle window resize for responsive behavior
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 960 && isSidebarOpen) {
+        setSidebarOpen(false); // Only close sidebar when switching to mobile view if it was open
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isSidebarOpen]);
+
+  // Adjust content margin based on sidebar state for tablet/desktop
+  React.useEffect(() => {
+    const content = document.querySelector('.dashboard__content') as HTMLElement;
+    if (content && window.innerWidth >= 960) {
+      if (isSidebarOpen) {
+        content.style.marginLeft = '300px';
+      } else {
+        content.style.marginLeft = '0px';
+      }
+    }
+  }, [isSidebarOpen]);
 
   const handleEmployeeNavigate = (id: number) => {
     console.log(`Navigating to employee with ID: ${id}`);
