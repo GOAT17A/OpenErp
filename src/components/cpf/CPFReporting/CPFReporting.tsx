@@ -1,38 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { dataService, CPFEmployeeData, CPFMonthlyData } from '../../../services/dataService';
+import { fetchCPFReportSummary, CPFReportSummary } from '../../../services/cpfApiService';
 import { Trash2, Printer, FileDown } from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
-import Table from '../../common/Table/Table';
+import CPFReportTable from '../../common/CPFReportTable/CPFReportTable';
 import './CPFReporting.scss';
+import CPFMonthReportTable from '../../common/CPFReportTable/CPFMonthReportTable';
+import CPFEmployeeReportTable from '../../common/CPFReportTable/CPFEmployeeReportTable';
 
 const CPFReporting: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'month' | 'employee'>('employee');
-  const [employeeData, setEmployeeData] = useState<CPFEmployeeData[]>([]);
-  const [monthlyData, setMonthlyData] = useState<CPFMonthlyData[]>([]);
+  const [cpfData, setCpfData] = useState<CPFReportSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const { showSuccess, showError, showInfo } = useToast();
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
     setLoading(true);
-    try {
-      const [empData, monthData] = await Promise.all([
-        dataService.getCPFEmployeeData(),
-        dataService.getCPFMonthlyData()
-      ]);
-      setEmployeeData(empData);
-      setMonthlyData(monthData);
-      showSuccess('Data Loaded', 'CPF reports have been loaded successfully.');
-    } catch (error) {
-      console.error('Failed to load CPF data:', error);
-      showError('Loading Failed', 'Unable to load CPF data. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    fetchCPFReportSummary()
+      .then(data => setCpfData(data))
+      .catch(error => {
+        console.error('Failed to load CPF data:', error);
+        showError('Loading Failed', 'Unable to load CPF data. Please try again.');
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const handlePrint = () => {
     showInfo('Print Started', 'Preparing report for printing...');
@@ -89,52 +79,25 @@ const CPFReporting: React.FC = () => {
         </div>
       </div>
 
-      {activeTab === 'employee' ? (
-        <div className="cpf-reporting__content">
-          <Table
-            columns={[
-              {
-                key: 'avatar',
-                title: '',
-                render: (row) => (
-                  <div className="common-table__employee">
-                    <img src={row.avatar} alt={row.employeeName} className="common-table__avatar" />
-                    <span>{row.employeeName}</span>
-                  </div>
-                ),
-                width: 180,
-              },
-              { key: 'employeeId', title: 'Employee ID', sortable: true },
-              { key: 'employeeContribution', title: 'Employee Contribution', sortable: true },
-              { key: 'employerContribution', title: 'Employer Contribution', sortable: true },
-              { key: 'total', title: 'Total', sortable: true },
-            ]}
-            data={employeeData}
-            rowKey={(row) => row.employeeId}
-            withMultiSelect={true}
-            withExport={false}
-            exportFileName="Employee-CPF-Report"
-            className="cpf-reporting__table"
-          />
-        </div>
-      ) : (
-        <div className="cpf-reporting__content">
-          <Table
-            columns={[
-              { key: 'month', title: 'Month', sortable: true },
-              { key: 'employeeContribution', title: 'Employee Contribution', sortable: true },
-              { key: 'employerContribution', title: 'Employer Contribution', sortable: true },
-              { key: 'total', title: 'Total', sortable: true },
-            ]}
-            data={monthlyData}
-            rowKey={(row) => row.month}
-            withMultiSelect={true}
-            withExport={false}
-            exportFileName="Monthly-CPF-Report"
-            className="cpf-reporting__table"
-          />
-        </div>
-      )}
+      <div className="cpf-reporting__content">
+
+      {/* <CPFReportTable
+          data={cpfData}
+          loading={loading}
+          groupBy={activeTab === 'employee' ? 'employee' : 'month'}
+        /> */}
+       
+        {activeTab === 'month' ?   <CPFMonthReportTable
+          data={cpfData}
+          loading={loading}
+        /> : <CPFEmployeeReportTable  
+          data={cpfData}
+          loading={loading}
+        />}
+
+
+
+      </div>
     </div>
   );
 };

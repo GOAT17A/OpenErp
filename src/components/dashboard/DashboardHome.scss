@@ -1,0 +1,133 @@
+.dashboard-home-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f7f9fc;
+  flex-direction: column;
+}
+
+.dashboard-home {
+  flex: 1 1 auto;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 2.5rem 1.5rem;
+  font-family: inherit;
+}
+
+.dashboard-home__section {
+  margin-bottom: 2.5rem;
+  // width: 100vw;
+  // display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+}
+
+.dashboard-home h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+  letter-spacing: 0.01em;
+}
+.dashboard-home .dotdot {
+  font-size: 1.1em;
+  color: #b7bcc2;
+  margin-left: 0.2em;
+}
+
+.dashboard-home__modules {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.dashboard-home__module {
+  flex: 1 1 120px;
+  min-width: 120px;
+  max-width: 160px;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  padding: 1.1rem 0.7rem 0.7rem 0.7rem;
+  text-align: center;
+  transition: box-shadow 0.18s, border 0.18s;
+  cursor: pointer;
+  &:hover {
+    border: 1.5px solid #a0b4e6;
+    box-shadow: 0 2px 8px rgba(80,120,220,0.07);
+  }
+}
+.dashboard-home__module-icon {
+  font-size: 2.1em;
+  margin-bottom: 0.2em;
+  color: #3a7de4;
+}
+.dashboard-home__module-label {
+  font-size: 1.08em;
+  font-weight: 500;
+  margin-bottom: 0.15em;
+  color: #23272f;
+}
+.dashboard-home__module-desc {
+  font-size: 0.98em;
+  color: #7b8591;
+}
+
+.dashboard-home__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.dashboard-home__task {
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  padding: 0.7rem 1.1rem 0.6rem 1.1rem;
+  transition: box-shadow 0.18s, border 0.18s;
+  cursor: pointer;
+  &:hover {
+    border: 1.5px solid #a0b4e6;
+    box-shadow: 0 2px 8px rgba(80,120,220,0.07);
+  }
+}
+.dashboard-home__task-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.08em;
+  font-weight: 500;
+  color: #2c3555;
+  margin-bottom: 0.12em;
+}
+.dashboard-home__task-icon {
+  font-size: 1.25em;
+  color: #3a7de4;
+}
+.dashboard-home__task-title {
+  flex: 1;
+}
+.dashboard-home__task-action {
+  margin-left: auto;
+}
+.dashboard-home__task-action-icon {
+  font-size: 1.13em;
+  color: #b7bcc2;
+  vertical-align: middle;
+}
+.dashboard-home__task-desc {
+  font-size: 0.97em;
+  color: #7b8591;
+  margin-left: 2.2em;
+  margin-top: -0.25em;
+}
+
+@media (max-width: 900px) {
+  .dashboard-home-layout {
+    flex-direction: column;
+  }
+  .dashboard-home {
+    max-width: 100vw;
+    padding: 1.2rem 0.3rem;
+  }
+}

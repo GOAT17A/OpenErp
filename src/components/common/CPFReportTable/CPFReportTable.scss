@@ -1,0 +1,52 @@
+.cpf-report-table__wrapper {
+  width: 100%;
+  margin-bottom: 2em;
+  .cpf-report-group {
+    margin-bottom: 1.5em;
+    border: 1px solid #e5e8ee;
+    border-radius: 8px;
+    background: #f7fafd;
+    .cpf-report-group__header {
+      padding: 0.5em 1em;
+      background: #e5e8ee;
+      border-bottom: 1px solid #d5dbe5;
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #31425b;
+    }
+    .cpf-report-table {
+      width: 100%;
+      background: white;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+    }
+    .cpf-report-group__totals {
+      padding: 0.5em 1em;
+      background: #f1f3f8;
+      font-size: 1em;
+      color: #1e7d4c;
+      display: flex;
+      gap: 2em;
+      font-weight: 500;
+      border-top: 1px solid #e5e8ee;
+    }
+  }
+  .cpf-report-grand-totals {
+    margin-top: 1em;
+    padding: 1em;
+    background: #e3e7ed;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #2c3e50;
+    display: flex;
+    gap: 2em;
+    align-items: center;
+  }
+  .cpf-report-table__loading {
+    padding: 1em;
+    text-align: center;
+    color: #888;
+    font-size: 1.1em;
+  }
+}

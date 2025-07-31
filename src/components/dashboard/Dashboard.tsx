@@ -7,13 +7,54 @@ import { useBreadcrumb } from '../../hooks/useBreadcrumb';
 import './Dashboard.scss';
 import Department from '../employee/Department/Department';
 import Employee from '../employee/employees/Employee';
+import PayslipTable from '../common/PayslipTable/PayslipTable';
+import { fetchPayslips, Payslip } from '../../services/payslipApiService';
+import SalaryRuleCategoryTable from '../common/SalaryRuleCategoryTable/SalaryRuleCategoryTable';
+import { fetchSalaryRuleCategories, SalaryRuleCategory } from '../../services/salaryRuleCategoryApiService';
+import SalaryRuleTable from '../common/SalaryRuleTable/SalaryRuleTable';
+import { fetchSalaryRules, SalaryRule } from '../../services/salaryRuleApiService';
 import WorkLocation from '../WorkLocation/WorkLocation';
 import Contract from '../Contracts/Contract';
+import SalaryStructureTable from '../common/SalaryStructureTable/SalaryStructureTable';
+import { fetchSalaryStructures, SalaryStructure } from '../../services/salaryStructureApiService';
+import DashboardHome from './DashboardHome';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('employee-list');
+  const [payslips, setPayslips] = useState<Payslip[]>([]);
+  const [loadingPayslips, setLoadingPayslips] = useState(false);
+  const [salaryRuleCategories, setSalaryRuleCategories] = useState<SalaryRuleCategory[]>([]);
+  const [loadingSalaryRuleCategories, setLoadingSalaryRuleCategories] = useState(false);
+  const [salaryRules, setSalaryRules] = useState<SalaryRule[]>([]);
+  const [loadingSalaryRules, setLoadingSalaryRules] = useState(false);
+  const [salaryStructures, setSalaryStructures] = useState<SalaryStructure[]>([]);
+  const [loadingSalaryStructures, setLoadingSalaryStructures] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
+
+  React.useEffect(() => {
+    if (activeSection === 'pay-slip') {
+      setLoadingPayslips(true);
+      fetchPayslips()
+        .then(data => setPayslips(data))
+        .finally(() => setLoadingPayslips(false));
+    } else if (activeSection === 'salary-rule-categories') {
+      setLoadingSalaryRuleCategories(true);
+      fetchSalaryRuleCategories()
+        .then(data => setSalaryRuleCategories(data))
+        .finally(() => setLoadingSalaryRuleCategories(false));
+    } else if (activeSection === 'salary-rules') {
+      setLoadingSalaryRules(true);
+      fetchSalaryRules()
+        .then(data => setSalaryRules(data))
+        .finally(() => setLoadingSalaryRules(false));
+    } else if (activeSection === 'salary-structures') {
+      setLoadingSalaryStructures(true);
+      fetchSalaryStructures()
+        .then(data => setSalaryStructures(data))
+        .finally(() => setLoadingSalaryStructures(false));
+    }
+  }, [activeSection]);
 
   const handleToggleSidebar = () => {
     setSidebarOpen(!isSidebarOpen);
@@ -62,6 +103,8 @@ const Dashboard: React.FC = () => {
 
   const renderContent = () => {
     switch (activeSection) {
+      case '/':
+        return <div><DashboardHome /></div>;
       case 'reporting':
         return <CPFReporting />;
       case 'configuration':
@@ -70,10 +113,38 @@ const Dashboard: React.FC = () => {
         return <Employee onNavigate={handleEmployeeNavigate} />;
       case 'department':
         return <Department />;
+      case 'pay-slip':
+        return (
+          <div>
+            <h3>Payslips</h3>
+            <PayslipTable data={payslips} loading={loadingPayslips} />
+          </div>
+        );
+      case 'salary-rule-categories':
+        return (
+          <div>
+            <h3>Salary Rule Categories</h3>
+            <SalaryRuleCategoryTable data={salaryRuleCategories} loading={loadingSalaryRuleCategories} />
+          </div>
+        );
+      case 'salary-rules':
+        return (
+          <div>
+            <h3>Salary Rules</h3>
+            <SalaryRuleTable data={salaryRules} loading={loadingSalaryRules} />
+          </div>
+        );
       case 'work-location': 
         return <WorkLocation />;
       case 'contracts':  
         return <Contract />;
+      case 'salary-structures':
+        return (
+          <div>
+            <h3>Salary Structures</h3>
+            <SalaryStructureTable data={salaryStructures} loading={loadingSalaryStructures} />
+          </div>
+        );
       default:
         return (
           <div className="dashboard__placeholder">
@@ -83,6 +154,7 @@ const Dashboard: React.FC = () => {
         );
     }
   };
+
 
   return (
     <div className="dashboard">

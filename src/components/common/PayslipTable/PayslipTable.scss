@@ -1,0 +1,35 @@
+.payslip-table__wrapper {
+  width: 100%;
+  .payslip-table {
+    width: 100%;
+  }
+  .status-chip {
+    display: inline-block;
+    padding: 0.2em 0.7em;
+    border-radius: 12px;
+    font-size: 0.95em;
+    font-weight: 500;
+    &.status-draft {
+      background: #e3e7ed;
+      color: #3e4b5b;
+    }
+    &.status-done {
+      background: #d2f8e5;
+      color: #1e7d4c;
+    }
+    &.status-verify {
+      background: #fff3cd;
+      color: #856404;
+    }
+    &.status-waiting {
+      background: #ffe4b3;
+      color: #b26d00;
+    }
+  }
+  .payslip-table__loading {
+    padding: 1em;
+    text-align: center;
+    color: #888;
+    font-size: 1.1em;
+  }
+}
