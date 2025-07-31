@@ -63,18 +63,18 @@ const menuItems = [
       { id: 'reporting', label: 'Reporting' }
     ]
   },
-  {
-    id: 'reporting',
-    label: 'Reporting',
-    icon: BarChart3,
-    hasSubmenu: true
-  },
-  {
-    id: 'configuration',
-    label: 'Configuration',
-    icon: Settings,
-    hasSubmenu: true
-  }
+  // {
+  //   id: 'reporting',
+  //   label: 'Reporting',
+  //   icon: BarChart3,
+  //   hasSubmenu: true
+  // },
+  // {
+  //   id: 'configuration', 
+  //   label: 'Configuration',
+  //   icon: Settings,
+  //   hasSubmenu: true
+  // }
 ];
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSectionChange }) => {
@@ -161,7 +161,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
             </div>
             
             <div className="sidebar__user-actions">
-              <button className="sidebar__action">
+              {/* <button className="sidebar__action">
                 <MessageSquare size={16} />
                 <span>Messages</span>
                 <span className="sidebar__badge">18</span>
@@ -170,7 +170,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                 <Clock size={16} />
                 <span>Progress</span>
                 <span className="sidebar__badge sidebar__badge--error">3</span>
-              </button>
+              </button> */}
               <button
                 className="sidebar__action sidebar__action--logout"
                 onClick={() => {
