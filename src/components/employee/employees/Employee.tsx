@@ -1,22 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { fetchEmployees, fetchEmployeeCategories, fetchJobTitles, fetchUserStatuses } from '../../../services/employeeApiService';
 import EmployeeForm from '../EmployeeForm/EmployeeForm';
+import EmployeeDetails from '../EmployeeDetails';
 import './Employee.scss';
 
 interface EmployeeProps {
   onNavigate: (id: number) => void;
 }
 
+interface Employee {
+  id: number;
+  name: string;
+  work_email?: string;
+  work_phone?: string;
+  job_id?: [number, string];
+  category_ids?: number[];
+  image_1920?: string;
+  im_status?: string;
+  user_id?: [number, string];
+}
+
+interface Category {
+  id: number;
+  name: string;
+}
+
+interface JobTitle {
+  id: number;
+  name: string;
+}
+
 const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
-    const [employeeData, setEmployeeData] = useState([]);
-    const [tagCategoriesData, setTagCategoriesData] = useState([]);
-    const [jobTitlesData, setJobTitlesData] = useState([]);
+    const [employeeData, setEmployeeData] = useState<Employee[]>([]);
+    const [tagCategoriesData, setTagCategoriesData] = useState<Category[]>([]);
+    const [jobTitlesData, setJobTitlesData] = useState<JobTitle[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
     const [activeFilter, setActiveFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
+    const [isEmployeeDetailsOpen, setIsEmployeeDetailsOpen] = useState(false);
 
     // Listen for navbar button clicks
     useEffect(() => {
@@ -39,14 +63,14 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
             const employees = await fetchEmployees(filter);
             // Fetch im_status for all user_ids
             const userIds = employees
-                .map(emp => Array.isArray(emp.user_id) ? emp.user_id[0] : null)
+                .map((emp: Employee) => Array.isArray(emp.user_id) ? emp.user_id[0] : null)
                 .filter(Boolean);
-            let userStatusMap = {};
+            let userStatusMap: { [key: number]: string } = {};
             if (userIds.length > 0) {
                 userStatusMap = await fetchUserStatuses(userIds);
             }
             // Attach im_status to each employee
-            const employeesWithStatus = employees.map(emp => {
+            const employeesWithStatus = employees.map((emp: Employee) => {
                 const userId = Array.isArray(emp.user_id) ? emp.user_id[0] : null;
                 return { ...emp, im_status: userId ? userStatusMap[userId] : null };
             });
@@ -75,8 +99,8 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
         fetchData();
     }, []);
 
-    const getCategoryNames = (categoryIds) => {
-        const categoryMap = tagCategoriesData.reduce((acc, category) => {
+    const getCategoryNames = (categoryIds: number[]) => {
+        const categoryMap = tagCategoriesData.reduce((acc: { [key: number]: string }, category: Category) => {
             acc[category.id] = category.name;
             return acc;
         }, {});
@@ -84,14 +108,14 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
         return categoryIds.map(id => categoryMap[id] || "Unknown");
     };
 
-    const getJobTitle = (jobId) => {
+    const getJobTitle = (jobId: [number, string] | undefined) => {
         if (!jobId || !Array.isArray(jobId)) return '';
         const job = jobTitlesData.find(j => j.id === jobId[0]);
         return job ? job.name : '';
     };
 
     const handleCardClick = (employeeId: number) => {
-        onNavigate(employeeId);
+        handleViewEmployeeDetails(employeeId);
     };
 
     const handleCreateEmployee = () => {
@@ -100,8 +124,12 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
     };
 
     const handleEditEmployee = (employeeId: number) => {
+        handleViewEmployeeDetails(employeeId);
+    };
+
+    const handleViewEmployeeDetails = (employeeId: number) => {
         setSelectedEmployeeId(employeeId);
-        setIsFormOpen(true);
+        setIsEmployeeDetailsOpen(true);
     };
 
     const handleFormClose = () => {
@@ -119,7 +147,7 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
         setIsFormOpen(false);
     };
 
-    const handleFilterChange = (filter) => {
+    const handleFilterChange = (filter: string) => {
         setActiveFilter(filter);
         fetchAllEmployees(filter);
     };
@@ -131,11 +159,11 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
         return matchesSearch;
     });
 
-    const getFilterCount = (filter) => {
+    const getFilterCount = (filter: string) => {
         if (filter === 'all') return employeeData.length;
         if (filter === 'management') {
             return employeeData.filter(emp => {
-                const categories = getCategoryNames(emp.category_ids);
+                const categories = getCategoryNames(emp.category_ids || []);
                 return categories.some(cat => cat.toLowerCase().includes('management'));
             }).length;
         }
@@ -161,6 +189,22 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
 
     return (
         <div className="employee-page">
+            {/* Add Employee Button */}
+            <div className="employee-header mb-6">
+                <div className="flex justify-between items-center">
+                    <h1 className="text-2xl font-semibold text-gray-800">Employees</h1>
+                    <button
+                        onClick={handleCreateEmployee}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 transition-colors"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Add Employee
+                    </button>
+                </div>
+            </div>
+
             {/* Filter Tabs */}
             { /* had to remove but it is in teams own chat with the name "employee filter tabs"} */}
             
@@ -188,21 +232,6 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                         </button>
 
                         <div className="employee-card__main">
-                            {/* Circular Profile Picture */}
-                            <div className="employee-card__avatar">
-                                {emp.image_1920 ? (
-                                    <img
-                                        src={`data:image/png;base64,${emp.image_1920}`}
-                                        alt={emp.name}
-                                        className="w-full h-full object-cover rounded-full"
-                                    />
-                                ) : (
-                                    <span>{emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}</span>
-                                )}
-                                <div className={`employee-card__status ${
-                                    emp.im_status === 'online' ? 'online' : emp.im_status === 'away' ? 'away' : 'offline'
-                                }`}></div>
-                            </div>
                             <div className="employee-card__info">
                                 <div className="employee-card__name">
                                     {emp.name}
@@ -215,7 +244,7 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                                 <div className="employee-card__job">
                                     {getJobTitle(emp.job_id) || 'No title'}
                                 </div>
-                                <div className="employee-card__contact">
+                                <div className="employee-card__contact"> 
                                     {emp.work_email && (
                                         <div className="contact-item">
                                             <span className="icon">
@@ -239,7 +268,7 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                                     )}
                                 </div>
                                 <div className="employee-card__tags">
-                                    {getCategoryNames(emp.category_ids).map((tag, index) => (
+                                    {getCategoryNames(emp.category_ids || []).map((tag, index) => (
                                         <span
                                             key={index}
                                             className={`tag ${tag.toLowerCase()}`}
@@ -248,6 +277,21 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                                         </span>
                                     ))}
                                 </div>
+                            </div>
+                            {/* Circular Profile Picture */}
+                            <div className="employee-card__avatar">
+                                {emp.image_1920 ? (
+                                    <img
+                                        src={`data:image/png;base64,${emp.image_1920}`}
+                                        alt={emp.name}
+                                        className="w-full h-full object-cover rounded-full"
+                                    />
+                                ) : (
+                                    <span>{emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}</span>
+                                )}
+                                <div className={`employee-card__status ${
+                                    emp.im_status === 'online' ? 'online' : emp.im_status === 'away' ? 'away' : 'offline'
+                                }`}></div>
                             </div>
                         </div>
                     </div>
@@ -262,6 +306,15 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                 onEmployeeCreated={handleEmployeeCreated}
                 onEmployeeUpdated={handleEmployeeUpdated}
             />
+
+            {/* Employee Details Modal */}
+            {selectedEmployeeId && (
+                <EmployeeDetails
+                    isOpen={isEmployeeDetailsOpen}
+                    onClose={() => setIsEmployeeDetailsOpen(false)}
+                    employeeId={selectedEmployeeId}
+                />
+            )}
         </div>
     );
 };

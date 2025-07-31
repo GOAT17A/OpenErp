@@ -31,10 +31,10 @@ const menuItems = [
     icon: Users,
     hasSubmenu: true,
     submenu: [
-      { id: 'employee-list', label: 'Employee List', count: 20 },
+      { id: 'employee-list', label: 'Employee List'},
       { id: 'work-location', label: 'Work Location' },
-      { id: 'management', label: 'Management', count: 20 },
-      { id: 'og-chart', label: 'OG Chart' },
+      // { id: 'management', label: 'Management'},
+      // { id: 'og-chart', label: 'OG Chart' }, 
       { id: 'contracts', label: 'Contracts' },
       { id: 'department', label: 'Department' }
     ]
@@ -45,7 +45,7 @@ const menuItems = [
     icon: Clock,
     hasSubmenu: false
   },
-  {
+  { 
     id: 'payroll',
     label: 'Payroll',
     icon: CreditCard,
@@ -68,18 +68,18 @@ const menuItems = [
       { id: 'reporting', label: 'Reporting' }
     ]
   },
-  {
-    id: 'reporting',
-    label: 'Reporting',
-    icon: BarChart3,
-    hasSubmenu: true
-  },
-  {
-    id: 'configuration',
-    label: 'Configuration',
-    icon: Settings,
-    hasSubmenu: true
-  }
+  // {
+  //   id: 'reporting',
+  //   label: 'Reporting',
+  //   icon: BarChart3,
+  //   hasSubmenu: true
+  // },
+  // {
+  //   id: 'configuration', 
+  //   label: 'Configuration',
+  //   icon: Settings,
+  //   hasSubmenu: true
+  // }
 ];
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSectionChange }) => {
@@ -113,10 +113,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onClose}></div>}
       <aside className={sidebarClasses}>
-        <div className="sidebar__header">
-          <h2 className="sidebar__title">Main Menu</h2>
-        </div>
-        
         <nav className="sidebar__nav">
           {menuItems.map(item => (
             <div key={item.id} className="sidebar__item">
@@ -187,7 +183,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
             </div>
             
             <div className="sidebar__user-actions">
-              <button className="sidebar__action">
+              {/* <button className="sidebar__action">
                 <MessageSquare size={16} />
                 <span>Messages</span>
                 <span className="sidebar__badge">18</span>
@@ -196,7 +192,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                 <Clock size={16} />
                 <span>Progress</span>
                 <span className="sidebar__badge sidebar__badge--error">3</span>
-              </button>
+              </button> */}
               <button
                 className="sidebar__action sidebar__action--logout"
                 onClick={() => {

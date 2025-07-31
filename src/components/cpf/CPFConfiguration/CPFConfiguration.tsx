@@ -46,7 +46,6 @@ const CPFConfiguration: React.FC = () => {
     }
   };
 
-
   const handleEdit = (index: number) => {
     showWarning('Edit Mode', 'Configuration editing is not yet implemented.');
   };
@@ -65,6 +64,10 @@ const CPFConfiguration: React.FC = () => {
 
   return (
     <div className="cpf-config">
+      <div className="cpf-config__header">
+        <h2 className="cpf-config__title">CPF Configuration</h2>
+      </div>
+
       <div className="cpf-config__tabs">
         {residencyTabs.map((tab, i) => (
           <button
@@ -78,20 +81,53 @@ const CPFConfiguration: React.FC = () => {
       </div>
 
       <div className="cpf-config__content">
-        <div className="cpf-config__rates">
+        <div className="cpf-config__table-container">
           <Table
             columns={[
-              { key: 'age_min', title: 'Age Min', sortable: true },
-              { key: 'age_max', title: 'Age Max', sortable: true },
-              { key: 'wage_min', title: 'Wage Min', sortable: true },
-              { key: 'wage_max', title: 'Wage Max', sortable: true, render: (row) => row.wage_max === 1e19 ? 'max' : row.wage_max },
-              { key: 'contribution_type', title: 'Contribution Type', sortable: true },
-              { key: 'percentage', title: 'Percentage', sortable: true, render: (row) => row.percentage === 0.0 ? (row.python_expression ? row.python_expression : '-') : row.percentage + '%' },
+              { 
+                key: 'age_min', 
+                title: 'Age Min', 
+                sortable: true,
+                width: '10%'
+              },
+              { 
+                key: 'age_max', 
+                title: 'Age Max', 
+                sortable: true,
+                width: '10%'
+              },
+              { 
+                key: 'wage_min', 
+                title: 'Wage Min', 
+                sortable: true,
+                width: '15%'
+              },
+              { 
+                key: 'wage_max', 
+                title: 'Wage Max', 
+                sortable: true, 
+                width: '15%',
+                render: (row) => row.wage_max === 1e19 ? 'max' : row.wage_max 
+              },
+              { 
+                key: 'contribution_type', 
+                title: 'Contribution Type', 
+                sortable: true,
+                width: '20%'
+              },
+              { 
+                key: 'percentage', 
+                title: 'Percentage', 
+                sortable: true, 
+                width: '30%',
+                render: (row) => row.percentage === 0.0 ? (row.python_expression ? row.python_expression : '-') : row.percentage + '%' 
+              },
             ]}
             data={cpfRates.filter(rate => rate.residency_status === activeTab)}
             rowKey={(row) => `${row.residency_status}-${row.age_min}-${row.age_max}-${row.wage_min}-${row.wage_max}-${row.contribution_type}`}
             withMultiSelect={true}
-            withExport={false}
+            withExport={true}
+            exportFileName="cpf-configuration"
             className="cpf-config__table"
           />
         </div>

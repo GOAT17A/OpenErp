@@ -182,11 +182,39 @@ export const fetchUsers = async () => {
   return res.data.result || [];
 };
 
+// Fetch countries
 export const fetchCountries = async () => {
-  const res = await axiosInstance.post('/web/dataset/call_kw/res.country', {
-    jsonrpc: '2.0', method: 'call', params: { model: 'res.country', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'res.country',
+      method: 'search_read',
+      args: [],
+      kwargs: { fields: ['id', 'name'] },
+    },
   });
-  return res.data.result || [];
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+};
+
+// Fetch states
+export const fetchStates = async () => {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'res.country.state',
+      method: 'search_read',
+      args: [],
+      kwargs: {
+        fields: ['id', 'name', 'code', 'country_id'],
+        order: 'name asc'
+      },
+    },
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
 };
 
 export const fetchResumeLines = async (lineIds: number[]) => {
