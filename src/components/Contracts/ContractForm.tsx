@@ -196,41 +196,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
     }
   };
 
-  const fetchEmployeeDetails = async (employeeId: number) => {
-    try {
-      const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
-        jsonrpc: '2.0',
-        method: 'call',
-        params: {
-          model: 'hr.employee',
-          method: 'read',
-          args: [
-            [employeeId],
-            ['id', 'name', 'job_id', 'department_id', 'resource_calendar_id', 'work_email', 'work_phone', 'mobile_phone', 'work_location_id', 'address_id', 'company_id']
-          ],
-          kwargs: {}
-        }
-      });
-
-      if (response.data.error) {
-        throw new Error(response.data.error.message);
-      }
-
-      const employeeData = response.data.result[0];
-      setSelectedEmployee(employeeData);
-      
-      // Auto-fill form fields based on employee data
-      setForm(prev => ({
-        ...prev,
-        department_id: employeeData.department_id || '',
-        job_id: employeeData.job_id || '',
-        resource_calendar_id: employeeData.resource_calendar_id || '',
-      }));
-    } catch (error) {
-      console.error('Failed to fetch employee details:', error);
-    }
-  };
-
   const fetchDepartments = async () => {
     try {
       const response = await axiosInstance.post('/web/dataset/call_kw/hr.department', {

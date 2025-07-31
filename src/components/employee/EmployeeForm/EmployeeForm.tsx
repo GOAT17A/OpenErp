@@ -340,7 +340,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
       if (payload.permit_no === '') payload.permit_no = false;
       if (payload.employee_type === '') payload.employee_type = false;
       if (payload.pin === '') payload.pin = false;
-      if (payload.barcode === '') payload.barcode = false;
+      if (payload.barcode === '') delete payload.barcode; // Remove barcode field if empty to avoid unique constraint violation
       if (payload.sg_residency_status === '') payload.sg_residency_status = false;
       if (payload.cpf_account_number === '') payload.cpf_account_number = false;
       if (payload.nric_fin === '') payload.nric_fin = false;
@@ -357,7 +357,21 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
       }
       onClose();
     } catch (error: any) {
-      toast.error(error.message || 'Failed to save employee');
+      let errorMessage = 'Failed to save employee';
+      
+      // Handle specific Odoo validation errors
+      if (error.response?.data?.error?.data?.message) {
+        errorMessage = error.response.data.error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      // Special handling for barcode uniqueness error
+      if (errorMessage.includes('Badge ID must be unique')) {
+        errorMessage = 'Badge ID must be unique. Please enter a different Badge ID or leave it empty.';
+      }
+      
+      toast.error(errorMessage);
     } finally {
       setUploading(false);
     }

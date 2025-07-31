@@ -4,46 +4,46 @@
 .login-page {
   display: flex;
   min-height: 100vh;
+  align-items: center;
+  justify-content: flex-end;
+  background: url('../../../components/assets/Login/loginbackground.svg') no-repeat center center;
+  background-size: cover;
+  position: relative;
+  padding-right: 8%;
+  
+  // Light overlay for better text readability
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+  }
   
   @include mobile {
     flex-direction: column;
+    justify-content: center;
+    padding-right: 0;
   }
   
   &__left {
     flex: 1;
-    background: linear-gradient(135deg, $primary-color 0%, $primary-dark 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
     color: $white;
-    padding: $spacing-8;
+    padding: $spacing-8 $spacing-12;
     position: relative;
-    overflow: hidden;
+    z-index: 3;
     
     @include mobile {
       padding: $spacing-6 $spacing-4;
-      min-height: 50vh;
-    }
-    
-    &::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      right: -20%;
-      width: 100%;
-      height: 200%;
-      background: rgba($white, 0.05);
-      transform: rotate(15deg);
-      border-radius: 50%;
-    }
-    
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: -30%;
-      left: -10%;
-      width: 80%;
-      height: 120%;
-      background: rgba($white, 0.03);
-      transform: rotate(-10deg);
-      border-radius: 50%;
+      min-height: 40vh;
+      align-items: center;
     }
   }
   
@@ -52,7 +52,7 @@
     gap: $spacing-3;
     margin-bottom: $spacing-8;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     
     @include mobile {
       margin-bottom: $spacing-6;
@@ -67,7 +67,7 @@
   &__hero {
     margin-bottom: $spacing-10;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     
     @include mobile {
       margin-bottom: $spacing-8;
@@ -102,21 +102,24 @@
   
   &__features {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: $spacing-6;
     margin-bottom: $spacing-10;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     
     @include mobile {
+      flex-direction: column;
       margin-bottom: $spacing-8;
       gap: $spacing-4;
     }
   }
   
   &__feature {
-    @include flex-start;
-    gap: $spacing-4;
+    @include flex-center;
+    flex-direction: column;
+    gap: $spacing-3;
+    text-align: center;
   }
   
   &__feature-icon {
@@ -125,12 +128,21 @@
   
   &__feature-circle {
     @include flex-center;
-    width: 60px;
-    height: 60px;
-    background: rgba($white, 0.15);
+    width: 80px;
+    height: 80px;
+    background: rgba($white, 0.2);
     border-radius: 50%;
     font-size: $font-size-2xl;
     backdrop-filter: blur(10px);
+    border: 2px solid rgba($white, 0.3);
+    margin-bottom: $spacing-2;
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      // Let SVG icons display at their natural size
+    }
   }
   
   &__feature-content {
@@ -138,17 +150,19 @@
       font-size: $font-size-lg;
       font-weight: 600;
       margin-bottom: $spacing-1;
+      color: $white;
     }
     
     p {
       opacity: 0.8;
-      font-size: $font-size-base;
+      font-size: $font-size-sm;
+      color: rgba($white, 0.9);
     }
   }
   
   &__highlights {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     
     h4 {
       font-size: $font-size-lg;
@@ -173,19 +187,29 @@
   
   &__right {
     @include flex-center;
-    width: 500px;
+    width: 450px;
     background: $white;
     padding: $spacing-8;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    position: relative;
+    z-index: 2;
     
     @include mobile {
-      width: 100%;
-      padding: $spacing-6 $spacing-4;
+      width: calc(100% - 32px);
+      padding: $spacing-4 $spacing-3;
+      margin: $spacing-2;
+      max-width: 320px;
     }
   }
   
   &__form-container {
     width: 100%;
-    max-width: 400px;
+    max-width: 350px;
+    
+    @include mobile {
+      max-width: 280px;
+    }
   }
   
   &__form-header {
@@ -203,6 +227,14 @@
       font-weight: 600;
       color: $gray-800;
     }
+    
+    @include mobile {
+      margin-bottom: $spacing-4;
+      
+      h2 {
+        font-size: $font-size-lg;
+      }
+    }
   }
   
   &__form {
@@ -212,11 +244,22 @@
       color: $gray-800;
       margin-bottom: $spacing-2;
     }
+    
+    @include mobile {
+      h3 {
+        font-size: $font-size-xl;
+      }
+    }
   }
   
   &__form-subtitle {
     color: $gray-600;
     margin-bottom: $spacing-6;
+    
+    @include mobile {
+      margin-bottom: $spacing-4;
+      font-size: $font-size-sm;
+    }
   }
   
   &__error {
@@ -242,6 +285,20 @@
     input {
       @include input-base;
       font-size: $font-size-base;
+    }
+    
+    @include mobile {
+      margin-bottom: $spacing-3;
+      
+      label {
+        font-size: $font-size-sm;
+        margin-bottom: $spacing-1;
+      }
+      
+      input {
+        font-size: $font-size-sm;
+        padding: $spacing-2 $spacing-3;
+      }
     }
   }
   
@@ -300,5 +357,10 @@
     margin-top: $spacing-8;
     font-size: $font-size-sm;
     color: $gray-500;
+    
+    @include mobile {
+      margin-top: $spacing-4;
+      font-size: $font-size-xs;
+    }
   }
 }

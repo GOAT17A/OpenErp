@@ -97,10 +97,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onClose}></div>}
       <aside className={sidebarClasses}>
-        <div className="sidebar__header">
-          <h2 className="sidebar__title">Main Menu</h2>
-        </div>
-        
         <nav className="sidebar__nav">
           {menuItems.map(item => (
             <div key={item.id} className="sidebar__item">

@@ -232,21 +232,6 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                         </button>
 
                         <div className="employee-card__main">
-                            {/* Circular Profile Picture */}
-                            <div className="employee-card__avatar">
-                                {emp.image_1920 ? (
-                                    <img
-                                        src={`data:image/png;base64,${emp.image_1920}`}
-                                        alt={emp.name}
-                                        className="w-full h-full object-cover rounded-full"
-                                    />
-                                ) : (
-                                    <span>{emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}</span>
-                                )}
-                                <div className={`employee-card__status ${
-                                    emp.im_status === 'online' ? 'online' : emp.im_status === 'away' ? 'away' : 'offline'
-                                }`}></div>
-                            </div>
                             <div className="employee-card__info">
                                 <div className="employee-card__name">
                                     {emp.name}
@@ -259,7 +244,7 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                                 <div className="employee-card__job">
                                     {getJobTitle(emp.job_id) || 'No title'}
                                 </div>
-                                <div className="employee-card__contact">
+                                <div className="employee-card__contact"> 
                                     {emp.work_email && (
                                         <div className="contact-item">
                                             <span className="icon">
@@ -292,6 +277,21 @@ const Employee: React.FC<EmployeeProps> = ({ onNavigate }) => {
                                         </span>
                                     ))}
                                 </div>
+                            </div>
+                            {/* Circular Profile Picture */}
+                            <div className="employee-card__avatar">
+                                {emp.image_1920 ? (
+                                    <img
+                                        src={`data:image/png;base64,${emp.image_1920}`}
+                                        alt={emp.name}
+                                        className="w-full h-full object-cover rounded-full"
+                                    />
+                                ) : (
+                                    <span>{emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}</span>
+                                )}
+                                <div className={`employee-card__status ${
+                                    emp.im_status === 'online' ? 'online' : emp.im_status === 'away' ? 'away' : 'offline'
+                                }`}></div>
                             </div>
                         </div>
                     </div>
