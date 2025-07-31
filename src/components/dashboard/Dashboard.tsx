@@ -15,6 +15,9 @@ import SalaryRuleTable from '../common/SalaryRuleTable/SalaryRuleTable';
 import { fetchSalaryRules, SalaryRule } from '../../services/salaryRuleApiService';
 import WorkLocation from '../WorkLocation/WorkLocation';
 import Contract from '../Contracts/Contract';
+import SalaryStructureTable from '../common/SalaryStructureTable/SalaryStructureTable';
+import { fetchSalaryStructures, SalaryStructure } from '../../services/salaryStructureApiService';
+import DashboardHome from './DashboardHome';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
@@ -25,6 +28,8 @@ const Dashboard: React.FC = () => {
   const [loadingSalaryRuleCategories, setLoadingSalaryRuleCategories] = useState(false);
   const [salaryRules, setSalaryRules] = useState<SalaryRule[]>([]);
   const [loadingSalaryRules, setLoadingSalaryRules] = useState(false);
+  const [salaryStructures, setSalaryStructures] = useState<SalaryStructure[]>([]);
+  const [loadingSalaryStructures, setLoadingSalaryStructures] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
 
   React.useEffect(() => {
@@ -43,6 +48,11 @@ const Dashboard: React.FC = () => {
       fetchSalaryRules()
         .then(data => setSalaryRules(data))
         .finally(() => setLoadingSalaryRules(false));
+    } else if (activeSection === 'salary-structures') {
+      setLoadingSalaryStructures(true);
+      fetchSalaryStructures()
+        .then(data => setSalaryStructures(data))
+        .finally(() => setLoadingSalaryStructures(false));
     }
   }, [activeSection]);
 
@@ -70,6 +80,8 @@ const Dashboard: React.FC = () => {
 
   const renderContent = () => {
     switch (activeSection) {
+      case '/':
+        return <div><DashboardHome /></div>;
       case 'reporting':
         return <CPFReporting />;
       case 'configuration':
@@ -103,6 +115,13 @@ const Dashboard: React.FC = () => {
         return <WorkLocation />;
       case 'contracts':  
         return <Contract />;
+      case 'salary-structures':
+        return (
+          <div>
+            <h3>Salary Structures</h3>
+            <SalaryStructureTable data={salaryStructures} loading={loadingSalaryStructures} />
+          </div>
+        );
       default:
         return (
           <div className="dashboard__placeholder">

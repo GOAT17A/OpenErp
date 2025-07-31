@@ -3,6 +3,7 @@ import { authService } from './services/authService';
 import { ToastProvider } from './contexts/ToastContext';
 import LoginPage from './components/auth/LoginPage/LoginPage';
 import Dashboard from './components/dashboard/Dashboard';
+import DashboardHome from './components/dashboard/DashboardHome';
 import './styles/global.scss';
 import {
   BrowserRouter,
@@ -57,6 +58,7 @@ function App() {
               </>
             ) : (
               <>
+                {/* <Route path="/" element={<DashboardHome />} /> */}
                 <Route path="/*" element={<Dashboard />} />
                 {/* You could also add a logout route if needed */}
               </>

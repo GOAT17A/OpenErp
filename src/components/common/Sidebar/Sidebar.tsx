@@ -51,7 +51,6 @@ const menuItems = [
     icon: CreditCard,
     hasSubmenu: true,
     submenu: [
-      { id: 'salary-structure', label: 'Salary Structure' },
       { id: 'salary-structures', label: 'Salary Structures' },
       { id: 'pay-slip', label: 'Pay Slip' },
       { id: 'salary-rule-categories', label: 'Salary Rule Categories' },
@@ -157,11 +156,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
             </div>
           ))}
         </nav>
-        {activeSection === 'pay-slip' && (
-          <div className="sidebar__payslip-table">
-            <PayslipTable data={payslips} loading={loadingPayslips} className="sidebar-payslip-table" />
-          </div>
-        )}
 
         
         {user && (
