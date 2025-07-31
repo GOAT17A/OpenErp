@@ -4,6 +4,7 @@ import { authService, LoginCredentials } from '../../../services/authService';
 import { useToast } from '../../../contexts/ToastContext';
 import './LoginPage.scss';
 import cpficon from '../../assets/Login/Cpficon.svg';
+import logo from '../../assets/company/logo.svg'
 import employeeicon from '../../assets/Login/Employeeicon.svg';
 import accountingicon from '../../assets/Login/Accontingicon.svg';
 
@@ -52,44 +53,44 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <h2>Singapore First ERP</h2>
           <div className="login-page__wave">～～～～～～～～～～～～～</div>
           <h3>Local Compliance, Global Standards</h3>
-          
+
           <p>
-            A powerful, modern, and localized ERP platform tailored for 
-            Singapore businesses. Automate Payroll, CPF, Contracts, 
+            A powerful, modern, and localized ERP platform tailored for
+            Singapore businesses. Automate Payroll, CPF, Contracts,
             Attendance, and more - all in one place.
           </p>
         </div>
-        
+
         <div className="login-page__features">
           <div className="login-page__feature">
             <div className="login-page__feature-icon">
-                             <div className="login-page__feature-circle">
-                 <img src={cpficon} alt="CPF" />
-               </div>
+              <div className="login-page__feature-circle">
+                <img src={cpficon} alt="CPF" />
+              </div>
             </div>
             <div className="login-page__feature-content">
               <h4>CPF</h4>
               <p>Salary, Pay-slip, Tax Report</p>
             </div>
           </div>
-          
+
           <div className="login-page__feature">
             <div className="login-page__feature-icon">
-                             <div className="login-page__feature-circle">
-                 <img src={employeeicon} alt="Employee" />
-               </div>
+              <div className="login-page__feature-circle">
+                <img src={employeeicon} alt="Employee" />
+              </div>
             </div>
             <div className="login-page__feature-content">
               <h4>Employee</h4>
               <p>Salary, Pay-slip, Tax Report</p>
             </div>
           </div>
-          
+
           <div className="login-page__feature">
             <div className="login-page__feature-icon">
-                             <div className="login-page__feature-circle">
-                 <img src={accountingicon} alt="Accounting" />
-               </div>
+              <div className="login-page__feature-circle">
+                <img src={accountingicon} alt="Accounting" />
+              </div>
             </div>
             <div className="login-page__feature-content">
               <h4>Accounting</h4>
@@ -98,20 +99,20 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </div>
         </div>
       </div>
-      
+
       <div className="login-page__right">
         <div className="login-page__form-container">
           <div className="login-page__form-header">
-            <Grid size={24} />
+            <img src={logo} alt="LocalEdge ERP" />
             <h2>LocalEdge ERP</h2>
           </div>
-          
+
           <form className="login-page__form" onSubmit={handleSubmit}>
             <h3>Log In</h3>
             <p className="login-page__form-subtitle">Enter your details to log in</p>
-            
+
             {error && <div className="login-page__error">{error}</div>}
-            
+
             <div className="login-page__field">
               <label htmlFor="email">Email</label>
               <input
@@ -124,7 +125,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 required
               />
             </div>
-            
+
             <div className="login-page__field">
               <label htmlFor="password">Password</label>
               <input
@@ -137,16 +138,16 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 required
               />
             </div>
-            
-            <button 
-              type="submit" 
+
+            <button
+              type="submit"
               className="login-page__submit"
               disabled={isLoading}
             >
               {isLoading ? 'Logging in...' : 'Log In'}
             </button>
           </form>
-          
+
           <div className="login-page__footer">
             <span>Manage Database | Powered by LocalEdge</span>
           </div>
