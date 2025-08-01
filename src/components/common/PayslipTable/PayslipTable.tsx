@@ -21,7 +21,6 @@ const statusMap: Record<string, { label: string; className: string }> = {
 };
 
 const columns = [
-  { key: 'name', title: 'Reference', sortable: true },
   {
     key: 'employee_id',
     title: 'Employee',
@@ -46,8 +45,8 @@ const columns = [
     render: (row: PayslipType) => new Date(row.date_to).toLocaleDateString(),
   },
   {
-    key: 'state',
-    title: 'Status',
+    key: 'state', 
+    title: 'Status',  
     render: (row: PayslipType) => {
       const status = statusMap[row.state] || { label: row.state, className: '' };
       return <span className={`status-chip ${status.className}`}>{status.label}</span>;

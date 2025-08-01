@@ -73,7 +73,23 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
         // Load payslip lines
         const lines = await getPayslipLines(payslipId);
         console.log('Payslip lines loaded:', lines);
-        setPayslipLines(lines);
+
+        // Add Total column to each line
+        const linesWithTotal = lines.map((line: any) => {
+          const amount = parseFloat(line.amount) || 0;
+          const rate = parseFloat(line.rate) || 0;
+          const quantity = parseFloat(line.quantity) || 1;
+          const total = amount * (rate / 100) * quantity;
+
+          return {
+            ...line,
+            total: total.toFixed(2),
+            totalValue: total // Keep numeric value for calculations
+          };
+        });
+
+        console.log('Lines with Total column:', linesWithTotal);
+        setPayslipLines(linesWithTotal);
 
         // Load dropdown data
         const [employeesData, structuresData, runsData] = await Promise.all([
@@ -189,7 +205,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
           <div className="flex items-center gap-4">
             <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
               Payslip Details
-            </h2> 
+            </h2>
             {saving && (
               <div className="flex items-center gap-2 text-sm text-blue-600">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
@@ -466,72 +482,95 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                     <div className="flex items-center justify-between">
                       <h4 className="text-md font-medium text-gray-700">Computed Salary Lines</h4>
                       <span className="text-sm text-green-600 font-medium">
-                        {payslipLines.length} line(s) computed
+                        {payslipLines.filter((line) => line.code !== 'SG_CPF_EMPLOYER').length} line(s) computed
                       </span>
                     </div>
                     <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                       <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                           <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rate</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rate (%)</th> */}
+                            {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th> */}
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                          {payslipLines.map((line, index) => (
-                            <tr key={line.id || index} className="hover:bg-gray-50">
-                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{line.code || '-'}</td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{line.name || '-'}</td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.category_id ? line.category_id[1] : '-'}</td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.quantity || '-'}</td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.rate || '-'}</td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                ${line.amount ? parseFloat(line.amount).toFixed(2) : '0.00'}
-                              </td>
-                            </tr>
-                          ))}
+                          {payslipLines
+                            .filter((line) => line.code !== 'SG_CPF_EMPLOYER')
+                            .map((line, index) => {
+                              const category = line.category_id ? line.category_id[1] : '';
+                              const isDeduction = category === 'Deduction';
+
+                              return (
+                                <tr key={line.id || index} className="hover:bg-gray-50">
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{line.name || '-'}</td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{category}</td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.quantity || '-'}</td>
+                                  {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.rate || '-'}</td> */}
+                                  {/* <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                     ${line.amount ? parseFloat(line.amount).toFixed(2) : '0.00'}
+                                   </td> */} 
+                                  <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${isDeduction ? 'text-red-600' : 'text-green-600'}`}>
+                                    ${line.total || '0.00'}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                         </tbody>
                       </table>
                     </div>
-                    
+
                     {/* Summary Section */}
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
                       <h5 className="text-sm font-medium text-gray-700 mb-3">Salary Summary</h5>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div>
-                          <span className="text-xs text-gray-500">Total Earnings</span>
-                          <p className="text-sm font-medium text-green-600">
-                            ${payslipLines
-                              .filter(line => line.amount && parseFloat(line.amount) > 0)
-                              .reduce((sum, line) => sum + parseFloat(line.amount || 0), 0)
-                              .toFixed(2)}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-xs text-gray-500">Total Deductions</span>
-                          <p className="text-sm font-medium text-red-600">
-                            ${payslipLines
-                              .filter(line => line.amount && parseFloat(line.amount) < 0)
-                              .reduce((sum, line) => sum + Math.abs(parseFloat(line.amount || 0)), 0)
-                              .toFixed(2)}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-xs text-gray-500">Net Pay</span>
-                          <p className="text-sm font-medium text-blue-600">
-                            ${payslipLines
-                              .reduce((sum, line) => sum + parseFloat(line.amount || 0), 0)
-                              .toFixed(2)}
-                          </p>
-                        </div>
-                        <div>
+                        {(() => {
+                          // Calculate totals based on Total column values
+                          const totals = payslipLines.reduce((acc, line) => {
+                            const total = line.totalValue || 0; // Use the injected totalValue
+                            const category = line.category_id ? line.category_id[1] : '';
+
+                            if (category === 'Basic' || category === 'Allowance') {
+                              acc.totalEarnings += total;
+                            } else if (category === 'Deduction') {
+                              acc.totalDeductions += total;
+                            }
+
+                            return acc;
+                          }, { totalEarnings: 0, totalDeductions: 0 });
+
+                          const netPay = totals.totalEarnings - totals.totalDeductions;
+
+                          return (
+                            <>
+                              <div>
+                                <span className="text-xs text-gray-500">Total Earnings</span>
+                                <div className="text-lg font-semibold text-green-600">
+                                  ${totals.totalEarnings.toFixed(2)}
+                                </div>
+                              </div>
+                              <div>
+                                <span className="text-xs text-gray-500">Total Deductions</span>
+                                <div className="text-lg font-semibold text-red-600">
+                                  ${totals.totalDeductions.toFixed(2)}
+                                </div>
+                              </div>
+                              <div>
+                                <span className="text-xs text-gray-500">Net Pay</span>
+                                <div className="text-lg font-semibold text-blue-600">
+                                  ${netPay.toFixed(2)}
+                                </div>
+                              </div>
+                            </>
+                          );
+                        })()}
+                        {/* <div>
                           <span className="text-xs text-gray-500">Lines Count</span>
                           <p className="text-sm font-medium text-gray-700">{payslipLines.length}</p>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                   </div>
@@ -548,7 +587,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Basic Salary</label>
                     <input
@@ -585,7 +624,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                       disabled
                     />
                   </div>
-                </div>
+                </div> */}
               </div>
             )}
 
