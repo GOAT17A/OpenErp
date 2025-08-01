@@ -709,7 +709,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                     <path d="M10 6H8v4H4v2h4v4h2v-4h4v-2h-4V6zm9-1.5v14a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 010 18.5v-14A1.5 1.5 0 011.5 3h15A1.5 1.5 0 0120 4.5z" />
                   </svg>
                 </div>
-
+                           
                 {/* Birthday Field */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                   <div>

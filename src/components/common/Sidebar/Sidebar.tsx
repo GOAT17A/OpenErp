@@ -53,6 +53,7 @@ const menuItems = [
     submenu: [
       { id: 'salary-structures', label: 'Salary Structures' },
       { id: 'pay-slip', label: 'Pay Slip' },
+      { id: 'batch-payslip', label: 'Batch Payslip' },
       { id: 'salary-rule-categories', label: 'Salary Rule Categories' },
       { id: 'salary-rules', label: 'Salary Rules' }
     ]
@@ -65,6 +66,15 @@ const menuItems = [
     submenu: [
       { id: 'configuration', label: 'Configuration' },
       { id: 'reporting', label: 'Reporting' }
+    ]
+  },
+  {
+    id: 'debug',
+    label: 'Debug',
+    icon: Settings,
+    hasSubmenu: true,
+    submenu: [
+      { id: 'api-test', label: 'API Test' }
     ]
   },
   // {

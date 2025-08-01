@@ -1,0 +1,303 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
+.payslip {
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f4f6;
+      border-top: 4px solid $primary-color;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: $gray-600;
+      font-size: 16px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid $gray-300;
+    background: $gray-50;
+
+    .payslip__close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: $gray-600;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: $gray-100;
+        color: $gray-800;
+      }
+    }
+  }
+
+  &__content {
+    padding: 24px;
+  }
+
+  &__tabs {
+    display: flex;
+    border-bottom: 1px solid $gray-300;
+    margin-bottom: 24px;
+  }
+
+  &__tab {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $gray-600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: $primary-color;
+    }
+
+    &.active {
+      color: $primary-color;
+      border-bottom-color: $primary-color;
+    }
+  }
+
+  &__form {
+    .payslip__section {
+      margin-bottom: 32px;
+
+      h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: $gray-800;
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid $gray-300;
+      }
+    }
+
+    .payslip__fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .payslip__field {
+      display: flex;
+      flex-direction: column;
+
+      label {
+        font-size: 14px;
+        font-weight: 500;
+        color: $gray-800;
+        margin-bottom: 8px;
+      }
+
+      .payslip__input,
+      .payslip__select {
+        padding: 12px 16px;
+        border: 1px solid $gray-300;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s ease;
+        background: white;
+
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+          box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+        }
+
+        &:disabled {
+          background: $gray-100;
+          color: $gray-500;
+          cursor: not-allowed;
+        }
+      }
+
+      .payslip__checkbox-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 14px;
+        color: $gray-800;
+
+        .payslip__checkbox {
+          margin-right: 8px;
+          width: 16px;
+          height: 16px;
+          accent-color: $primary-color;
+        }
+      }
+    }
+  }
+
+  &__salary {
+    .payslip__lines-table {
+      overflow-x: auto;
+      border: 1px solid $gray-300;
+      border-radius: 6px;
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+
+        th {
+          background: $gray-50;
+          padding: 12px 16px;
+          text-align: left;
+          font-weight: 600;
+          color: $gray-800;
+          border-bottom: 1px solid $gray-300;
+        }
+
+        td {
+          padding: 12px 16px;
+          border-bottom: 1px solid $gray-300;
+          color: $gray-800;
+
+          &:last-child {
+            border-bottom: none;
+          }
+        }
+
+        tr:hover {
+          background: $gray-100;
+        }
+      }
+    }
+
+    .payslip__no-lines {
+      text-align: center;
+      padding: 40px 20px;
+      color: $gray-600;
+      font-style: italic;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid $gray-300;
+    margin-top: 32px;
+  }
+
+  &__btn {
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+
+    &--primary {
+      background: $primary-color;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: darken($primary-color, 10%);
+      }
+
+      &:disabled {
+        background: $gray-100;
+        color: $gray-500;
+        cursor: not-allowed;
+      }
+    }
+
+    &--secondary {
+      background: white;
+      color: $gray-800;
+      border: 1px solid $gray-300;
+
+      &:hover {
+        background: $gray-100;
+        border-color: darken($gray-300, 10%);
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Responsive design
+@include mobile {
+  .payslip {
+    margin: 0;
+    border-radius: 0;
+
+    &__content {
+      padding: 16px;
+    }
+
+    &__fields {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    &__tabs {
+      margin-bottom: 16px;
+    }
+
+    &__tab {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    &__actions {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    &__btn {
+      width: 100%;
+    }
+  }
+}
+
+@include tablet {
+  .payslip {
+    margin: 16px;
+
+    &__fields {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@include desktop {
+  .payslip {
+    margin: 24px auto;
+  }
+} 

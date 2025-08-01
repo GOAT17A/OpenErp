@@ -18,6 +18,8 @@ import Contract from '../Contracts/Contract';
 import SalaryStructureTable from '../common/SalaryStructureTable/SalaryStructureTable';
 import { fetchSalaryStructures, SalaryStructure } from '../../services/salaryStructureApiService';
 import DashboardHome from './DashboardHome';
+import OdooApiTest from '../debug/OdooApiTest';
+import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
@@ -113,25 +115,61 @@ const Dashboard: React.FC = () => {
         return <Employee onNavigate={handleEmployeeNavigate} />;
       case 'department':
         return <Department />;
-      case 'pay-slip':
-        return (
-          <div>
-            <h3>Payslips</h3>
-            <PayslipTable data={payslips} loading={loadingPayslips} />
-          </div>
-        );
+             case 'pay-slip':
+         return (
+           <div>
+             <PayslipTable 
+               data={payslips} 
+               loading={loadingPayslips}
+               onPayslipCreated={() => {
+                 setLoadingPayslips(true);
+                 fetchPayslips()
+                   .then(data => setPayslips(data))
+                   .finally(() => setLoadingPayslips(false));
+               }}
+               onPayslipUpdated={() => {
+                 setLoadingPayslips(true);
+                 fetchPayslips()
+                   .then(data => setPayslips(data))
+                   .finally(() => setLoadingPayslips(false));
+               }}
+             />
+           </div>
+         );
       case 'salary-rule-categories':
         return (
           <div>
-            <h3>Salary Rule Categories</h3>
-            <SalaryRuleCategoryTable data={salaryRuleCategories} loading={loadingSalaryRuleCategories} />
+            <SalaryRuleCategoryTable 
+              data={salaryRuleCategories} 
+              loading={loadingSalaryRuleCategories}
+              onCategoryCreated={() => {
+                setLoadingSalaryRuleCategories(true);
+                fetchSalaryRuleCategories()
+                  .then(data => setSalaryRuleCategories(data))
+                  .finally(() => setLoadingSalaryRuleCategories(false));
+              }}
+              onCategoryUpdated={() => {
+                setLoadingSalaryRuleCategories(true);
+                fetchSalaryRuleCategories()
+                  .then(data => setSalaryRuleCategories(data))
+                  .finally(() => setLoadingSalaryRuleCategories(false));
+              }}
+            />
           </div>
         );
       case 'salary-rules':
         return (
           <div>
-            <h3>Salary Rules</h3>
-            <SalaryRuleTable data={salaryRules} loading={loadingSalaryRules} />
+            <SalaryRuleTable 
+              data={salaryRules} 
+              loading={loadingSalaryRules}
+              onRefresh={() => {
+                setLoadingSalaryRules(true);
+                fetchSalaryRules()
+                  .then(data => setSalaryRules(data))
+                  .finally(() => setLoadingSalaryRules(false));
+              }}
+            />
           </div>
         );
       case 'work-location': 
@@ -141,11 +179,29 @@ const Dashboard: React.FC = () => {
       case 'salary-structures':
         return (
           <div>
-            <h3>Salary Structures</h3>
-            <SalaryStructureTable data={salaryStructures} loading={loadingSalaryStructures} />
+            <SalaryStructureTable 
+              data={salaryStructures} 
+              loading={loadingSalaryStructures}
+              onStructureCreated={() => {
+                setLoadingSalaryStructures(true);
+                fetchSalaryStructures()
+                  .then(data => setSalaryStructures(data))
+                  .finally(() => setLoadingSalaryStructures(false));
+              }}
+              onStructureUpdated={() => {
+                setLoadingSalaryStructures(true);
+                fetchSalaryStructures()
+                  .then(data => setSalaryStructures(data))
+                  .finally(() => setLoadingSalaryStructures(false));
+              }}
+            />
           </div>
         );
-      default:
+             case 'batch-payslip':
+         return <BatchPayslip />;
+       case 'api-test':
+         return <OdooApiTest />;
+       default:
         return (
           <div className="dashboard__placeholder">
             <h3>{getSectionTitle()}</h3>

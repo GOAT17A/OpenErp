@@ -16,6 +16,7 @@ export interface TableProps<T> {
   rowKey: (row: T) => string | number;
   withMultiSelect?: boolean;
   onSelectionChange?: (selected: T[]) => void;
+  onRowClick?: (row: T) => void;
   withExport?: boolean;
   exportFileName?: string;
   className?: string;
@@ -43,6 +44,7 @@ function Table<T>({
   rowKey,
   withMultiSelect = false,
   onSelectionChange,
+  onRowClick,
   withExport = false,
   exportFileName = 'table-data',
   className = '',
@@ -152,7 +154,12 @@ function Table<T>({
           </thead>
           <tbody>
             {displayData.map((row, idx) => (
-              <tr key={rowKey(row)} className={selected.has(rowKey(row)) ? 'selected' : ''}>
+              <tr 
+                key={rowKey(row)} 
+                className={selected.has(rowKey(row)) ? 'selected' : ''}
+                onClick={() => onRowClick && onRowClick(row)}
+                style={{ cursor: onRowClick ? 'pointer' : 'default' }}
+              >
                 {withMultiSelect && (
                   <td>
                     <input

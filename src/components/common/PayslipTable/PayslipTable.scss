@@ -1,3 +1,6 @@
+@import '../../../styles/variables.scss';
+@import '../../../styles/mixins.scss';
+
 .payslip-table__wrapper {
   width: 100%;
   .payslip-table {
@@ -31,5 +34,34 @@
     text-align: center;
     color: #888;
     font-size: 1.1em;
+  }
+}
+
+// Modal styles
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-modal;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+
+  &--large {
+    width: 95vw;
+    max-width: 1200px;
+    height: 95vh;
+    max-height: 800px;
   }
 }
