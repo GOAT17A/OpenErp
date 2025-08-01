@@ -22,17 +22,12 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
     amount_percentage: 0,
     amount_python_compute: '',
     quantity: 1,
-    rate: 100,
-    salary_head: false,
     appears_on_payslip: true,
     active: true,
     note: '',
-    // Additional fields that exist in your Odoo instance
+    // Only include fields that definitely exist in Odoo
     parent_rule_id: '',
     company_id: '',
-    condition_range_min: 0,
-    condition_range_max: 0,
-    amount_percentage_base: '',
   });
 
   const [activeTab, setActiveTab] = useState('basicInformation');
@@ -114,6 +109,12 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validate required fields
+    if (!form.name || !form.code) {
+      toast.error('Name and Code are required fields');
+      return;
+    }
+
     setUploading(true);
 
     try {
@@ -124,24 +125,19 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
         register_id: Array.isArray(form.register_id) ? form.register_id[0] : (form.register_id || false),
         sequence: form.sequence || 0,
         condition_select: form.condition_select || 'none',
-        condition_python: form.condition_python || false,
-        condition_range: form.condition_range || false,
+        condition_python: form.condition_python || '',
+        condition_range: form.condition_range || '',
         amount_select: form.amount_select || 'code',
         amount_fix: form.amount_fix || 0,
         amount_percentage: form.amount_percentage || 0,
-        amount_python_compute: form.amount_python_compute || false,
+        amount_python_compute: form.amount_python_compute || '',
         quantity: form.quantity || 1,
-        rate: form.rate || 100,
-        salary_head: form.salary_head || false,
         appears_on_payslip: form.appears_on_payslip !== false,
         active: form.active !== false,
-        note: form.note || false,
-        // Additional fields that exist in your Odoo instance
+        note: form.note || '',
+        // Only include fields that definitely exist in Odoo
         parent_rule_id: Array.isArray(form.parent_rule_id) ? form.parent_rule_id[0] : (form.parent_rule_id || false),
         company_id: Array.isArray(form.company_id) ? form.company_id[0] : (form.company_id || false),
-        condition_range_min: form.condition_range_min || 0,
-        condition_range_max: form.condition_range_max || 0,
-        amount_percentage_base: form.amount_percentage_base || false,
       };
 
       if (salaryRuleId) {
@@ -152,8 +148,15 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
 
       toast.success(salaryRuleId ? 'Salary rule updated successfully!' : 'Salary rule created successfully!');
       onClose();
-    } catch (error) {
-      toast.error(error.message || 'Failed to save salary rule');
+    } catch (error: any) {
+      console.error('Error saving salary rule:', error);
+      const errorMessage = error?.data?.message || error?.message || 'Failed to save salary rule';
+      toast.error(errorMessage);
+      // Don't close the form on error - let user fix the issues
+      // Add a small delay to ensure toast is visible
+      setTimeout(() => {
+        // Form stays open - no onClose() call here
+      }, 100);
     } finally {
       setUploading(false);
     }
@@ -304,18 +307,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                         Appears on Payslip
                       </label>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="salary_head"
-                        checked={form.salary_head}
-                        onChange={(e) => handleInputChange('salary_head', e.target.checked)}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <label htmlFor="salary_head" className="text-sm font-medium text-gray-700">
-                        Salary Head
-                      </label>
-                    </div>
+
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -451,7 +443,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                   )}
                 </div>
 
-                {/* Quantity and Rate */}
+                {/* Quantity */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
@@ -462,17 +454,6 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                       onChange={(e) => handleInputChange('quantity', parseFloat(e.target.value))}
                       className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="1.0"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Rate (%)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={form.rate || 100}
-                      onChange={(e) => handleInputChange('rate', parseFloat(e.target.value))}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="100.0"
                     />
                   </div>
                 </div>

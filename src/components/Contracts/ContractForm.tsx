@@ -130,7 +130,8 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
 
   const fetchEmployees = async () => {
     try {
-      const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+      // First, get all active employees
+      const employeesResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
         jsonrpc: '2.0',
         method: 'call',
         params: {
@@ -146,11 +147,51 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
         }
       });
 
-      if (response.data.error) {
-        throw new Error(response.data.error.message);
+      if (employeesResponse.data.error) {
+        throw new Error(employeesResponse.data.error.message);
       }
 
-      return response.data.result.map((employee: any) => ({
+      const allEmployees = employeesResponse.data.result;
+
+      // Get employees who already have active contracts
+      const contractsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.contract', {
+        jsonrpc: '2.0',
+        method: 'call',
+        params: {
+          model: 'hr.contract',
+          method: 'search_read',
+          args: [
+            [['state', 'in', ['open', 'pending']]], // Active contracts (excluding draft and cancelled)
+            ['employee_id']
+          ],
+          kwargs: {}
+        }
+      });
+
+      if (contractsResponse.data.error) {
+        throw new Error(contractsResponse.data.error.message);
+      }
+
+      // Extract employee IDs who already have active contracts
+      const employeesWithActiveContracts = new Set(
+        contractsResponse.data.result.map((contract: any) => 
+          Array.isArray(contract.employee_id) ? contract.employee_id[0] : contract.employee_id
+        )
+      );
+
+      // Filter out employees who already have active contracts
+      // But include the current employee if we're editing a contract
+      const availableEmployees = allEmployees.filter((employee: any) => {
+        const hasActiveContract = employeesWithActiveContracts.has(employee.id);
+        if (contractId && form.employee_id) {
+          // If editing, include the current employee even if they have an active contract
+          const currentEmployeeId = Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id;
+          return !hasActiveContract || employee.id === currentEmployeeId;
+        }
+        return !hasActiveContract;
+      });
+
+      return availableEmployees.map((employee: any) => ({
         id: employee.id,
         name: employee.name,
         value: [employee.id, employee.name]
@@ -570,6 +611,11 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                   options={dropdownOptions.employees}
                   onChange={handleInputChange}
                 />
+                {dropdownOptions.employees.length === 0 && (
+                  <p className="text-xs text-orange-600 mt-1">
+                    No available employees. All employees already have active contracts.
+                  </p>
+                )}
               </div>
               <div className="col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>

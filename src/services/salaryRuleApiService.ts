@@ -15,8 +15,6 @@ export interface SalaryRule {
   amount_percentage: number;
   amount_python_compute: string;
   quantity: number;
-  rate: number;
-  salary_head: boolean;
   appears_on_payslip: boolean;
   active: boolean;
   note: string;
@@ -27,9 +25,6 @@ export interface SalaryRule {
   write_uid: [number, string];
   create_date: string;
   write_date: string;
-  condition_range_min: number;
-  condition_range_max: number;
-  amount_percentage_base: string;
 }
 
 export async function fetchSalaryRules(): Promise<SalaryRule[]> {
@@ -58,8 +53,7 @@ export async function fetchSalaryRules(): Promise<SalaryRule[]> {
             'condition_select', 'condition_python', 'condition_range',
             'amount_select', 'amount_fix', 'amount_percentage', 'amount_python_compute',
             'quantity', 'appears_on_payslip', 'active', 'note',
-            'parent_rule_id', 'company_id', 'create_uid', 'write_uid', 'create_date', 'write_date',
-            'condition_range_min', 'condition_range_max', 'amount_percentage_base'
+            'parent_rule_id', 'company_id', 'create_uid', 'write_uid', 'create_date', 'write_date'
           ],
           order: 'sequence asc'
         }
@@ -74,7 +68,7 @@ export async function fetchSalaryRules(): Promise<SalaryRule[]> {
     }
 
     return response.data.result || [];
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching salary rules:', error);
     console.error('Error details:', {
       message: error.message,
@@ -154,9 +148,8 @@ export async function fetchSalaryRule(id: number): Promise<SalaryRule> {
           'id', 'name', 'code', 'category_id', 'register_id', 'sequence',
           'condition_select', 'condition_python', 'condition_range',
           'amount_select', 'amount_fix', 'amount_percentage', 'amount_python_compute',
-          'quantity', 'rate', 'salary_head', 'appears_on_payslip', 'active', 'note',
-          'parent_rule_id', 'company_id', 'create_uid', 'write_uid', 'create_date', 'write_date',
-          'condition_range_min', 'condition_range_max', 'amount_percentage_base'
+          'quantity', 'appears_on_payslip', 'active', 'note',
+          'parent_rule_id', 'company_id', 'create_uid', 'write_uid', 'create_date', 'write_date'
         ]
       }
     }

@@ -75,6 +75,13 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
 
   useEffect(() => {
     if (isOpen) {
+      // Reset form to initial state when opening for new payslip
+      if (!payslipId) {
+        setForm(initialFormState);
+        setPayslipLines([]);
+        setActiveTab('basicInformation');
+      }
+
       const fetchAllData = async () => {
         setLoading(true);
         try {
@@ -234,19 +241,122 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
       if (payload.name === '') payload.name = false;
       if (payload.number === '') payload.number = false;
 
+      let currentPayslipId = payslipId;
+
       if (payslipId) {
         await updatePayslip(payslipId, payload);
         toast.success('Payslip updated successfully!');
         onPayslipUpdated();
       } else {
-        const newPayslipId = await createPayslip(payload);
+        currentPayslipId = await createPayslip(payload);
         toast.success('Payslip created successfully!');
         onPayslipCreated();
         // Set the payslip ID for computing
-        if (newPayslipId) {
-          setForm(prev => ({ ...prev, id: newPayslipId }));
+        if (currentPayslipId) {
+          setForm(prev => ({ ...prev, id: currentPayslipId }));
         }
       }
+
+      // Automatically compute the sheet after creating/updating payslip
+      if (currentPayslipId) {
+        setComputing(true);
+        try {
+          console.log('Automatically computing payslip sheet for ID:', currentPayslipId);
+          
+          // Validate employee has salary structure and check rules from both sources
+          const employeeId = form.employee_id ? (Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id) : null;
+          if (employeeId) {
+            console.log('Checking employee salary structure for ID:', employeeId);
+            const employeeData = await getEmployeeSalaryStructure(employeeId);
+            console.log('Employee data:', employeeData);
+            
+            // Check if employee has a contract with salary structure
+            if (!form.contract_id) {
+              toast.error('Employee does not have a contract assigned. Please assign a contract to the employee first.');
+              return;
+            }
+            
+            // Get contract data to check structure
+            const contractId = Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id;
+            const contractData = await getEmployeeContract(employeeId);
+            
+            if (!contractData || !contractData.struct_id) {
+              toast.error('Employee contract does not have a salary structure assigned. Please assign a salary structure to the contract first.');
+              return;
+            }
+            
+            // Check if salary structure has rules
+            const structureId = contractData.struct_id[0];
+            console.log('Checking salary structure rules for ID:', structureId);
+            const salaryRules = await getSalaryStructureRules(structureId);
+            console.log('Salary rules from employee structure:', salaryRules);
+            
+            // Also check contract rules if contract is available
+            let contractRules: any[] = [];
+            if (form.contract_id) {
+              const contractId = Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id;
+              console.log('Checking contract salary rules for contract ID:', contractId);
+              contractRules = await getContractSalaryRules(contractId);
+              console.log('Salary rules from contract structure:', contractRules);
+            }
+            
+            // Check if we have any rules at all
+            const totalRules = salaryRules.length + contractRules.length;
+            if (totalRules === 0) {
+              toast.error('No salary rules found in either employee structure or contract structure. Please add salary rules to the structures first.');
+              return;
+            }
+            
+            console.log(`Found ${salaryRules.length} rules from employee structure and ${contractRules.length} rules from contract structure (total: ${totalRules})`);
+            
+            // Show detailed rule information
+            if (salaryRules.length > 0) {
+              console.log('Employee structure rules:', salaryRules.map(rule => ({ id: rule.id, name: rule.name, code: rule.code })));
+            }
+            if (contractRules.length > 0) {
+              console.log('Contract structure rules:', contractRules.map(rule => ({ id: rule.id, name: rule.name, code: rule.code })));
+            }
+          }
+
+          console.log('Computing payslip sheet for ID:', currentPayslipId);
+          await computePayslip(currentPayslipId);
+          
+          // Get the actual salary rules that Odoo used during computation
+          console.log('Getting salary rules that Odoo used for computation...');
+          const payslipRules = await getPayslipSalaryRules(currentPayslipId);
+          console.log('Salary rules used by Odoo for computation:', payslipRules);
+          
+          // Get detailed payslip information
+          const payslipDetails = await getPayslipDetails(currentPayslipId);
+          console.log('Payslip details after computation:', payslipDetails);
+          
+          // Fetch the computed payslip lines
+          const lines = await getPayslipLines(currentPayslipId);
+          console.log('Payslip lines computed:', lines);
+          
+          if (lines.length === 0) {
+            toast.warning('Computation completed but no salary lines were generated. Please check if the salary structure has salary rules configured.');
+          } else {
+            toast.success(`Payslip created and computed successfully! Generated ${lines.length} salary lines.`);
+          }
+          
+          setPayslipLines(lines);
+        } catch (error: any) {
+          console.error('Error computing payslip:', error);
+          let errorMessage = 'Failed to compute payslip';
+          
+          if (error.response?.data?.error?.data?.message) {
+            errorMessage = error.response.data.error.data.message;
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+          
+          toast.error(errorMessage);
+        } finally {
+          setComputing(false);
+        }
+      }
+
       onClose();
     } catch (error: any) {
       let errorMessage = 'Failed to save payslip';
@@ -263,143 +373,7 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
     }
   };
 
-  const handleComputeSheet = async () => {
-    if (!form.employee_id || !form.date_from || !form.date_to) {
-      toast.error('Employee, Date From, and Date To are required before computing.');
-      return;
-    }
 
-    setComputing(true);
-    try {
-      let currentPayslipId = payslipId || form.id;
-      
-      // If no payslip ID exists, save the payslip first
-      if (!currentPayslipId) {
-        console.log('No payslip ID found, saving payslip first...');
-        
-        const payload: any = {
-          ...form,
-          employee_id: form.employee_id ? (Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id) : false,
-          contract_id: form.contract_id ? (Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id) : false,
-          struct_id: form.struct_id ? (Array.isArray(form.struct_id) ? form.struct_id[0] : form.struct_id) : false,
-          payslip_run_id: form.payslip_run_id ? (Array.isArray(form.payslip_run_id) ? form.payslip_run_id[0] : form.payslip_run_id) : false,
-          date_from: form.date_from || false,
-          date_to: form.date_to || false,
-        };
-
-        // Remove empty string values that could cause database errors
-        if (payload.name === '') payload.name = false;
-        if (payload.number === '') payload.number = false;
-
-        if (payslipId) {
-          await updatePayslip(payslipId, payload);
-          currentPayslipId = payslipId;
-        } else {
-          currentPayslipId = await createPayslip(payload);
-          setForm(prev => ({ ...prev, id: currentPayslipId }));
-        }
-        
-        toast.success('Payslip saved successfully!');
-      }
-
-      if (!currentPayslipId) {
-        toast.error('Failed to save payslip. Cannot compute without a valid payslip ID.');
-        return;
-      }
-
-      // Validate employee has salary structure and check rules from both sources
-      const employeeId = form.employee_id ? (Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id) : null;
-      if (employeeId) {
-        console.log('Checking employee salary structure for ID:', employeeId);
-        const employeeData = await getEmployeeSalaryStructure(employeeId);
-        console.log('Employee data:', employeeData);
-        
-        // Check if employee has a contract with salary structure
-        if (!form.contract_id) {
-          toast.error('Employee does not have a contract assigned. Please assign a contract to the employee first.');
-          return;
-        }
-        
-        // Get contract data to check structure
-        const contractId = Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id;
-        const contractData = await getEmployeeContract(employeeId);
-        
-        if (!contractData || !contractData.struct_id) {
-          toast.error('Employee contract does not have a salary structure assigned. Please assign a salary structure to the contract first.');
-          return;
-        }
-        
-        // Check if salary structure has rules
-        const structureId = contractData.struct_id[0];
-        console.log('Checking salary structure rules for ID:', structureId);
-        const salaryRules = await getSalaryStructureRules(structureId);
-        console.log('Salary rules from employee structure:', salaryRules);
-        
-        // Also check contract rules if contract is available
-        let contractRules: any[] = [];
-        if (form.contract_id) {
-          const contractId = Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id;
-          console.log('Checking contract salary rules for contract ID:', contractId);
-          contractRules = await getContractSalaryRules(contractId);
-          console.log('Salary rules from contract structure:', contractRules);
-        }
-        
-        // Check if we have any rules at all
-        const totalRules = salaryRules.length + contractRules.length;
-        if (totalRules === 0) {
-          toast.error('No salary rules found in either employee structure or contract structure. Please add salary rules to the structures first.');
-          return;
-        }
-        
-        console.log(`Found ${salaryRules.length} rules from employee structure and ${contractRules.length} rules from contract structure (total: ${totalRules})`);
-        
-        // Show detailed rule information
-        if (salaryRules.length > 0) {
-          console.log('Employee structure rules:', salaryRules.map(rule => ({ id: rule.id, name: rule.name, code: rule.code })));
-        }
-        if (contractRules.length > 0) {
-          console.log('Contract structure rules:', contractRules.map(rule => ({ id: rule.id, name: rule.name, code: rule.code })));
-        }
-      }
-
-      console.log('Computing payslip sheet for ID:', currentPayslipId);
-      await computePayslip(currentPayslipId);
-      
-      // Get the actual salary rules that Odoo used during computation
-      console.log('Getting salary rules that Odoo used for computation...');
-      const payslipRules = await getPayslipSalaryRules(currentPayslipId);
-      console.log('Salary rules used by Odoo for computation:', payslipRules);
-      
-      // Get detailed payslip information
-      const payslipDetails = await getPayslipDetails(currentPayslipId);
-      console.log('Payslip details after computation:', payslipDetails);
-      
-      // Fetch the computed payslip lines
-      const lines = await getPayslipLines(currentPayslipId);
-      console.log('Payslip lines computed:', lines);
-      
-      if (lines.length === 0) {
-        toast.warning('Computation completed but no salary lines were generated. Please check if the salary structure has salary rules configured.');
-      } else {
-        toast.success(`Payslip computed successfully! Generated ${lines.length} salary lines.`);
-      }
-      
-      setPayslipLines(lines);
-    } catch (error: any) {
-      console.error('Error computing payslip:', error);
-      let errorMessage = 'Failed to compute payslip';
-      
-      if (error.response?.data?.error?.data?.message) {
-        errorMessage = error.response.data.error.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      toast.error(errorMessage);
-    } finally {
-      setComputing(false);
-    }
-  };
 
   const tabs = [
     { id: 'basicInformation', label: 'Basic Information' },
@@ -696,33 +670,11 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
 
             {activeTab === 'salaryDetails' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-semibold text-gray-800">Salary Details</h3>
-                    <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 6H8v4H4v2h4v4h2v-4h4v-2h-4V6zm9-1.5v14a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 010 18.5v-14A1.5 1.5 0 011.5 3h15A1.5 1.5 0 0120 4.5z" />
-                    </svg>
-                  </div>
-                                     <button
-                     type="button"
-                     onClick={handleComputeSheet}
-                     disabled={computing}
-                     className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                   >
-                    {computing ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                        Computing...
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Compute Sheet
-                      </>
-                    )}
-                  </button>
+                <div className="flex items-center gap-2 mb-4">
+                  <h3 className="text-lg font-semibold text-gray-800">Salary Details</h3>
+                  <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 6H8v4H4v2h4v4h2v-4h4v-2h-4V6zm9-1.5v14a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 010 18.5v-14A1.5 1.5 0 011.5 3h15A1.5 1.5 0 0120 4.5z" />
+                  </svg>
                 </div>
 
                 {payslipLines.length > 0 ? (
@@ -764,7 +716,7 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
                         <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                       </svg>
                       <span className="text-sm text-yellow-800">
-                        Click "Compute Sheet" to calculate salary details based on the selected salary structure and employee.
+                        Salary details will be computed automatically when you create the payslip. Make sure the employee has a contract with salary structure and rules configured.
                       </span>
                     </div>
                   </div>
@@ -859,10 +811,10 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || computing}
               className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? 'Saving...' : (payslipId ? 'Update Payslip' : 'Create Payslip')}
+              {saving ? 'Saving...' : computing ? 'Computing...' : (payslipId ? 'Update Payslip' : 'Create & Compute Payslip')}
             </button>
           </div>
         </form>
