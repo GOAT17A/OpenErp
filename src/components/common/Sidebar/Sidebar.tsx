@@ -10,7 +10,8 @@ import {
   MessageSquare,
   Clock,
   MapPin,
-  Building
+  Building,
+  Home
 } from 'lucide-react';
 import { authService } from '../../../services/authService';
 import './Sidebar.scss';
@@ -25,6 +26,12 @@ interface SidebarProps {
 }
 
 const menuItems = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    icon: Home,
+    hasSubmenu: false,
+  },
   {
     id: 'employees',
     label: 'Employees',
