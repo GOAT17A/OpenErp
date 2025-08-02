@@ -108,8 +108,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </div>
 
           <form className="login-page__form" onSubmit={handleSubmit}>
-            <h3>Log In</h3>
-            <p className="login-page__form-subtitle">Enter your details to log in</p>
+            {/* <h3>Log In</h3> */}
+            {/* <p className="login-page__form-subtitle">Enter your details to log in</p> */}
 
             {error && <div className="login-page__error">{error}</div>}
 

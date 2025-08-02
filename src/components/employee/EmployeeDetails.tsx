@@ -250,8 +250,19 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
         
         if (isOpen && employeeId) {
             console.log("✅ Fetching data for employee:", employeeId);
-        fetchDropdownOptions();
-        fetchEmployeeData();
+            const loadData = async () => {
+                try {
+                    // First load dropdown options
+                    await fetchDropdownOptions();
+                    // Small delay to ensure dropdown options are fully set
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    // Then load employee data after dropdowns are ready
+                    await fetchEmployeeData();
+                } catch (error) {
+                    console.error("Error loading data:", error);
+                }
+            };
+            loadData();
         } else {
             console.log("❌ Not fetching - isOpen:", isOpen, "employeeId:", employeeId);
         }
@@ -262,6 +273,15 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
     useEffect(() => {
         console.log('Form employee_type changed:', form.employee_type);
     }, [form.employee_type]);
+
+    // Monitor dropdown options and ensure form values are properly set
+    useEffect(() => {
+        if (dropdownOptions.departments.length > 0 && form.department_id) {
+            console.log('Dropdown options loaded, ensuring form values are set correctly');
+            // Force a re-render by updating the form state
+            setForm(prev => ({ ...prev }));
+        }
+    }, [dropdownOptions, form.department_id]);
 
     const fetchDropdownOptions = async (): Promise<void> => {
         try {
@@ -274,6 +294,29 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
             const managersResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
                 jsonrpc: '2.0', method: 'call', params: { model: 'hr.employee', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
             });
+            
+            // Ensure the current employee is included in the managers list if not already present
+            let managersList = managersResponse.data.result || [];
+            if (employeeId && !managersList.find(emp => emp.id === employeeId)) {
+                try {
+                    const currentEmployeeResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                        jsonrpc: '2.0',
+                        method: 'call',
+                        params: {
+                            model: 'hr.employee',
+                            method: 'read',
+                            args: [[employeeId]],
+                            kwargs: { fields: ['id', 'name'] }
+                        }
+                    });
+                    if (currentEmployeeResponse.data.result && currentEmployeeResponse.data.result[0]) {
+                        const currentEmployee = currentEmployeeResponse.data.result[0];
+                        managersList = [...managersList, { id: currentEmployee.id, name: currentEmployee.name }];
+                    }
+                } catch (error) {
+                    console.log('Could not fetch current employee for managers list:', error);
+                }
+            }
             const locationsResponse = await axiosInstance.post('/web/dataset/call_kw/hr.work.location', {
                 jsonrpc: '2.0', method: 'call', params: { model: 'hr.work.location', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
             });
@@ -302,8 +345,8 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                 ...prev,
                 departments: deptResponse.data.result || [],
                 jobs: jobsResponse.data.result || [],
-                managers: managersResponse.data.result || [],
-                coaches: managersResponse.data.result || [],
+                managers: managersList,
+                coaches: managersList,
                 workLocations: locationsResponse.data.result || [],
                 addresses: addressesResponse.data.result || [],
                 calendars: calendarsResponse.data.result || [],

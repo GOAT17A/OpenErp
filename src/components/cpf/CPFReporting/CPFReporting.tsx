@@ -65,7 +65,7 @@ const CPFReporting: React.FC = () => {
           </button>
         </div>
         
-        <div className="cpf-reporting__actions">
+        {/* <div className="cpf-reporting__actions">
           <button className="cpf-reporting__action-btn cpf-reporting__action-btn--danger"  onClick={handleDelete}>
             <Trash2 size={16} />
           </button>
@@ -75,7 +75,7 @@ const CPFReporting: React.FC = () => {
           <button className="cpf-reporting__action-btn" onClick={handleExport}>
             <FileDown size={16} />
           </button>
-        </div>
+        </div> */}
       </div>
 
       <div className="cpf-reporting__content">

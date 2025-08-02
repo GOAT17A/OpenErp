@@ -67,6 +67,7 @@ const CPFEmployeeReportTable: React.FC<CPFEmployeeReportTableProps> = ({ data, l
         columns={columns}
         data={employeeRows}
         rowKey={row => row.employee}
+        withExport={true}
         className="cpf-report-table"
       />
       <div className="cpf-report-grand-totals">

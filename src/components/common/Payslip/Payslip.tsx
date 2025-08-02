@@ -501,7 +501,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                           {payslipLines
                             .filter((line) => line.code !== 'SG_CPF_EMPLOYER')
                             .map((line, index) => {
-                              const category = line.category_id ? line.category_id[1] : '';
+                              const category = line.category_id ? line.category_id[1] : '';  
                               const isDeduction = category === 'Deduction';
 
                               return (
@@ -530,13 +530,26 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                         {(() => {
                           // Calculate totals based on Total column values
                           const totals = payslipLines.reduce((acc, line) => {
-                            const total = line.totalValue || 0; // Use the injected totalValue
+                            let total = line.totalValue || 0; // Use the injected totalValue
                             const category = line.category_id ? line.category_id[1] : '';
+                            const code = line.code || '';
+                            const name = line.name || '';
+
+                            console.log(`Processing line: ${line.name}, Category: ${category}, Code: ${code}, Original Total: ${total}`);
+
+                            // Handle negative amounts for deductions properly
+                            if (category === 'Deduction' || code === 'PT' || code === 'SG_CPF_EMPLOYEE' || name.toLowerCase().includes('deduction')) {
+                              // For deductions, ensure we use the absolute value
+                              total = Math.abs(total);
+                              console.log(`Deduction line: ${line.name}, Adjusted Total: ${total}`);
+                            }
 
                             if (category === 'Basic' || category === 'Allowance') {
                               acc.totalEarnings += total;
+                              console.log(`Added to earnings: ${line.name} = ${total}`);
                             } else if (category === 'Deduction') {
                               acc.totalDeductions += total;
+                              console.log(`Added to deductions: ${line.name} = ${total}`);
                             }
 
                             return acc;

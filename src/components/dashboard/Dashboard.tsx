@@ -24,7 +24,7 @@ import OdooApiTest from '../debug/OdooApiTest';
 import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
 
 const Dashboard: React.FC = () => {
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [activeSection, setActiveSection] = useState('dashboard');
   const [payslips, setPayslips] = useState<Payslip[]>([]);
   const [loadingPayslips, setLoadingPayslips] = useState(false);

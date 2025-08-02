@@ -48,6 +48,32 @@ const ContractDetails = ({ params }) => {
           throw new Error(response.data.error.message);
         }
         const contractData = response.data.result && response.data.result[0];
+        console.log('Contract data:', contractData); // Debug log
+        
+        // If we have an employee_id, try to fetch the employee details
+        if (contractData && contractData.employee_id) {
+          try {
+            const employeeResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+              jsonrpc: '2.0',
+              method: 'call',
+              params: {
+                model: 'hr.employee',
+                method: 'read',
+                args: [[contractData.employee_id[0] || contractData.employee_id]],
+                kwargs: {
+                  fields: ['id', 'name'],
+                },
+              },
+            });
+            if (employeeResponse.data.result && employeeResponse.data.result[0]) {
+              const employeeData = employeeResponse.data.result[0];
+              contractData.employee_id = [employeeData.id, employeeData.name];
+            }
+          } catch (employeeErr) {
+            console.log('Could not fetch employee details:', employeeErr);
+          }
+        }
+        
         setContract(contractData);
         setEditFields(prev => ({
           ...prev,
@@ -217,7 +243,18 @@ const ContractDetails = ({ params }) => {
             <div className="flex flex-col gap-4">
               <div>
                 <span className="block text-slate-500 text-sm mb-1">Employee</span>
-                <span className="font-medium text-slate-700 text-lg">{Array.isArray(contract.employee_id) ? contract.employee_id[1] : contract.employee_id}</span>
+                <span className="font-medium text-slate-700 text-lg">
+                  {(() => {
+                    if (!contract.employee_id) return 'No employee assigned';
+                    if (Array.isArray(contract.employee_id)) {
+                      return contract.employee_id[1] || contract.employee_id[0] || 'Unknown Employee';
+                    }
+                    if (typeof contract.employee_id === 'object' && contract.employee_id.name) {
+                      return contract.employee_id.name;
+                    }
+                    return contract.employee_id.toString() || 'Unknown Employee';
+                  })()}
+                </span>
               </div>
               <div>
                 <span className="block text-slate-500 text-sm mb-1">Contract Start Date</span>

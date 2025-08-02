@@ -67,6 +67,7 @@ const CPFMonthReportTable: React.FC<CPFMonthReportTableProps> = ({ data, loading
         columns={columns}
         data={monthRows}
         rowKey={row => row.month}
+        withExport={true}
         className="cpf-report-table"
       />
       <div className="cpf-report-grand-totals">
