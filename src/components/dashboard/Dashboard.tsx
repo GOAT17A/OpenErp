@@ -18,6 +18,8 @@ import Contract from '../Contracts/Contract';
 import SalaryStructureTable from '../common/SalaryStructureTable/SalaryStructureTable';
 import { fetchSalaryStructures, SalaryStructure } from '../../services/salaryStructureApiService';
 import DashboardHome from './DashboardHome';
+import AttendanceTable from '../attendance/AttendanceTable';
+import { fetchAttendance, Attendance } from '../../services/attendanceApiService';
 import OdooApiTest from '../debug/OdooApiTest';
 import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
 
@@ -32,6 +34,8 @@ const Dashboard: React.FC = () => {
   const [loadingSalaryRules, setLoadingSalaryRules] = useState(false);
   const [salaryStructures, setSalaryStructures] = useState<SalaryStructure[]>([]);
   const [loadingSalaryStructures, setLoadingSalaryStructures] = useState(false);
+  const [attendance, setAttendance] = useState<Attendance[]>([]);
+  const [loadingAttendance, setLoadingAttendance] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
 
   React.useEffect(() => {
@@ -55,6 +59,11 @@ const Dashboard: React.FC = () => {
       fetchSalaryStructures()
         .then(data => setSalaryStructures(data))
         .finally(() => setLoadingSalaryStructures(false));
+    } else if (activeSection === 'attendance') {
+      setLoadingAttendance(true);
+      fetchAttendance()
+        .then(data => setAttendance(data))
+        .finally(() => setLoadingAttendance(false));
     }
   }, [activeSection]);
 
@@ -109,6 +118,8 @@ const Dashboard: React.FC = () => {
         return <div><DashboardHome /></div>;
       case 'reporting':
         return <CPFReporting />;
+      case 'attendance':
+        return <AttendanceTable data={attendance} loading={loadingAttendance}  />;
       case 'configuration':
         return <CPFConfiguration />;
       case 'employee-list':

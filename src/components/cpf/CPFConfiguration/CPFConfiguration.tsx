@@ -119,8 +119,16 @@ const CPFConfiguration: React.FC = () => {
                 key: 'percentage', 
                 title: 'Percentage', 
                 sortable: true, 
+                width: '10%',
+                // render: (row) => row.percentage === 0.0 ? (row.python_expression ? row.python_expression : '-') : row.percentage + '%' 
+                render: (row) => row.percentage === 0.0 ? "-": row.percentage + '%' 
+              },
+              { 
+                key: 'formula', 
+                title: 'Formula', 
+                sortable: true, 
                 width: '30%',
-                render: (row) => row.percentage === 0.0 ? (row.python_expression ? row.python_expression : '-') : row.percentage + '%' 
+                render: (row) => row.percentage !== 0.0 ? "-" : row.python_expression
               },
             ]}
             data={cpfRates.filter(rate => rate.residency_status === activeTab)}

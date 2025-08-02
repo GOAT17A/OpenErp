@@ -66,8 +66,7 @@ const CPFReporting: React.FC = () => {
         </div>
         
         <div className="cpf-reporting__actions">
-          <button className="cpf-reporting__action-btn cpf-reporting__action-btn--danger">
-            onClick={handleDelete}
+          <button className="cpf-reporting__action-btn cpf-reporting__action-btn--danger"  onClick={handleDelete}>
             <Trash2 size={16} />
           </button>
           <button className="cpf-reporting__action-btn" onClick={handlePrint}>

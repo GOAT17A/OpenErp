@@ -43,7 +43,10 @@ const menuItems = [
     id: 'attendance',
     label: 'Attendance',
     icon: Clock,
-    hasSubmenu: false
+    hasSubmenu: true,
+    submenu: [
+      { id: 'attendance', label: 'Attendance' },
+    ]
   },
   { 
     id: 'payroll',
