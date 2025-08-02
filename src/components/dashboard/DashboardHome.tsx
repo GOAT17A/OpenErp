@@ -2,11 +2,11 @@
 import './DashboardHome.scss';
 
 const modules = [
-  { icon: '👥', label: 'Employee', desc: 'Salary, Pay-slip, Tax Report' },
-  { icon: '📄', label: 'Contracts', desc: 'Salary, Pay-slip, Tax Report' },
+  { icon: '👥', label: 'Employee', desc: 'HR Management & Payroll Processing' },
+  { icon: '📄', label: 'Contracts', desc: 'Employee Contract Lifecycle Management' },
   { icon: '📅', label: 'Attendance', desc: 'Salary, Pay-slip, Tax Report' },
-  { icon: '🏦', label: 'Payroll', desc: 'Salary, Pay-slip, Tax Report' },
-  { icon: '💰', label: 'CPF', desc: 'Salary, Pay-slip, Tax Report' },
+  { icon: '🏦', label: 'Payroll', desc: 'Financial Records & Tax Reporting' },
+  // { icon: '💰', label: 'CPF', desc: 'Central Provident FundManagement' },
   // { icon: '🤝', label: 'CRM', desc: 'Salary, Pay-slip, Tax Report' },
   // { icon: '🏷️', label: 'Sales', desc: 'Salary, Pay-slip, Tax Report' },
 ];
@@ -46,9 +46,9 @@ const DashboardHome: React.FC<DashboardHomeProps> = ({ onModuleSelect }) => {
   return (
     <div className="dashboard-home-layout">
       <div className="dashboard-home__section">
-        <h2>Modules <span className="dotdot">⋯</span></h2>
+        <h2 className="text-2xl font-semibold text-gray-800">Modules : </h2>
         <div className="dashboard-home__modules">
-          {modules.map((mod) => (
+          {modules.map((mod) => (  
             <div
               className="dashboard-home__module"
               key={mod.label}

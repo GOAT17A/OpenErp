@@ -25,7 +25,7 @@ import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('employee-list');
+  const [activeSection, setActiveSection] = useState('dashboard');
   const [payslips, setPayslips] = useState<Payslip[]>([]);
   const [loadingPayslips, setLoadingPayslips] = useState(false);
   const [salaryRuleCategories, setSalaryRuleCategories] = useState<SalaryRuleCategory[]>([]);

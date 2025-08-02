@@ -70,7 +70,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
             <div className="login-page__feature-content">
               <h4>CPF</h4>
-              <p>Salary, Pay-slip, Tax Report</p>
+              <p>Central Provident Fund <br/>Management</p>
             </div>
           </div>
 
@@ -82,7 +82,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
             <div className="login-page__feature-content">
               <h4>Employee</h4>
-              <p>Salary, Pay-slip, Tax Report</p>
+              <p>HR Management & Payroll Processing</p>
             </div>
           </div>
 
@@ -93,8 +93,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               </div>
             </div>
             <div className="login-page__feature-content">
-              <h4>Accounting</h4>
-              <p>Salary, Pay-slip, Tax Report</p>
+              <h4>Payroll</h4>
+              <p>Financial Records & Tax Reporting</p>
             </div>
           </div>
         </div>
