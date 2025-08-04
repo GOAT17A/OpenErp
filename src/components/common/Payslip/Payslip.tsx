@@ -9,7 +9,12 @@ import {
   getPayslipDetails,
   fetchEmployees,
   fetchSalaryStructures,
-  fetchPayslipRuns
+  fetchPayslipRuns,
+  getPayslipWorkedDays,
+  deleteWorkedDay,
+  generateWorkedDaysForPayslip,
+  triggerPayslipOnchange,
+  computePayslip
 } from '../../../services/payslipApiService';
 import './Payslip.scss';
 
@@ -59,7 +64,8 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
   const [salaryStructures, setSalaryStructures] = useState<any[]>([]);
   const [payslipRuns, setPayslipRuns] = useState<any[]>([]);
   const [payslipLines, setPayslipLines] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'basicInformation' | 'salaryDetails' | 'advancedSettings'>('basicInformation');
+  const [workedDays, setWorkedDays] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'basicInformation' | 'salaryDetails' | 'workedDaysInputs' | 'advancedSettings'>('basicInformation');
 
   useEffect(() => {
     const loadData = async () => {
@@ -69,12 +75,50 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
         // Load payslip details
         const payslipData = await fetchPayslipById(payslipId);
         console.log('Payslip data:', payslipData);
+        console.log('Employee ID from payslip:', payslipData.employee_id);
 
         // Load payslip lines
         const lines = await getPayslipLines(payslipId);
         console.log('Payslip lines loaded:', lines);
 
-        // Add Total column to each line
+        // Load worked days
+        const workedDaysData = await getPayslipWorkedDays(payslipId).catch(error => {
+          console.error('Error loading worked days:', error);
+          return [];
+        });
+        console.log('Worked days loaded:', workedDaysData);
+
+        // ===== AUTO-POPULATION APPROACH (COMMENTED OUT FOR FUTURE USE) =====
+        // This approach automatically triggers onchange when no worked days are found
+        // To re-enable this behavior, uncomment the following code block:
+        /*
+        if (workedDaysData.length === 0 && payslipData.employee_id && payslipData.date_from && payslipData.date_to) {
+          try {
+            console.log('No worked days found, attempting to trigger onchange...');
+            await triggerPayslipOnchange(payslipId);
+            
+            // Reload worked days after triggering onchange
+            const newWorkedDaysData = await getPayslipWorkedDays(payslipId).catch(error => {
+              console.error('Error loading worked days after onchange:', error);
+              return [];
+            });
+            
+            console.log('Worked days after onchange:', newWorkedDaysData);
+            
+            setWorkedDays(newWorkedDaysData);
+          } catch (error) {
+            console.error('Error triggering onchange:', error);
+          }
+        } else {
+          setWorkedDays(workedDaysData);
+        }
+        */
+         
+        // ===== MANUAL APPROACH (CURRENT) =====
+        // Simply set the worked days data without auto-population
+        setWorkedDays(workedDaysData);
+ 
+        // Add Total column to each line  
         const linesWithTotal = lines.map((line: any) => {
           const amount = parseFloat(line.amount) || 0;
           const rate = parseFloat(line.rate) || 0;
@@ -102,11 +146,35 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
         setSalaryStructures(structuresData);
         setPayslipRuns(runsData);
 
+        console.log('Employees loaded:', employeesData);
+        console.log('Employee ID from payslip:', payslipData.employee_id);
+
+        // Ensure employee_id is in the correct format
+        let employeeId = payslipData.employee_id;
+        if (employeeId && Array.isArray(employeeId)) {
+          // If it's already in [id, name] format, use it as is
+          employeeId = employeeId;
+        } else if (employeeId && typeof employeeId === 'number') {
+          // If it's just the ID, find the employee name
+          const employee = employeesData.find(emp => emp.id === employeeId);
+          if (employee) {
+            employeeId = [employeeId, employee.name];
+          }
+        } else if (employeeId && typeof employeeId === 'object' && employeeId.id) {
+          // If it's an object with id property
+          const employee = employeesData.find(emp => emp.id === employeeId.id);
+          if (employee) {
+            employeeId = [employeeId.id, employee.name];
+          }
+        }
+
+        console.log('Processed employee_id:', employeeId);
+
         // Set form data
         setForm({
           id: payslipData.id,
           name: payslipData.name || '',
-          employee_id: payslipData.employee_id || '',
+          employee_id: employeeId || '',
           date_from: payslipData.date_from || '',
           date_to: payslipData.date_to || '',
           state: payslipData.state || '',
@@ -192,10 +260,127 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
   }
 
   const tabs = [
-    { id: 'basicInformation', label: 'Basic Information' },
-    { id: 'salaryDetails', label: 'Salary Details' },
-    { id: 'advancedSettings', label: 'Advanced Settings' },
+    { id: 'basicInformation' as const, label: 'Basic Information' },
+    { id: 'salaryDetails' as const, label: 'Salary Details' },
+    { id: 'workedDaysInputs' as const, label: 'Worked Days' },
+    { id: 'advancedSettings' as const, label: 'Advanced Settings' },
   ];
+
+  const handleDeleteWorkedDay = async (workedDayId: number) => {
+    try {
+      await deleteWorkedDay(workedDayId);
+      toast.success('Worked day deleted successfully!');
+      setWorkedDays(workedDays.filter(day => day.id !== workedDayId));
+      onPayslipUpdated?.();
+    } catch (error: any) {
+      let errorMessage = 'Failed to delete worked day';
+      if (error.response?.data?.error?.data?.message) {
+        errorMessage = error.response.data.error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast.error(errorMessage);
+    }
+  };
+
+
+
+  const handleAddWorkedDay = async () => {
+    try {
+      if (!form.employee_id || !form.date_from || !form.date_to) {
+        toast.error('Employee and date range are required to add worked days');
+        return;
+      }
+
+      const employeeId = Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id;
+      await generateWorkedDaysForPayslip(payslipId, employeeId, form.date_from, form.date_to);
+      
+      // Reload worked days
+      const newWorkedDays = await getPayslipWorkedDays(payslipId);
+      setWorkedDays(newWorkedDays);
+      toast.success('Worked days generated successfully!');
+      onPayslipUpdated?.();
+    } catch (error: any) {
+      let errorMessage = 'Failed to generate worked days';
+      if (error.response?.data?.error?.data?.message) {
+        errorMessage = error.response.data.error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleComputeSheet = async () => {
+    try {
+      if (!form.employee_id || !form.date_from || !form.date_to) {
+        toast.error('Employee and date range are required to compute sheet');
+        return;
+      }
+
+      // Show loading state
+      toast.info('Computing sheet...');
+
+      // Trigger the onchange to populate worked days
+      await triggerPayslipOnchange(payslipId);
+      
+      // Reload worked days after triggering onchange
+      const newWorkedDays = await getPayslipWorkedDays(payslipId);
+      setWorkedDays(newWorkedDays);
+      
+      // Now compute the salary lines
+      await computePayslip(payslipId);
+      
+      // Reload payslip lines after computation
+      const newPayslipLines = await getPayslipLines(payslipId);
+      
+      // Add Total column to each line
+      const linesWithTotal = newPayslipLines.map((line: any) => {
+        const amount = parseFloat(line.amount) || 0;
+        const rate = parseFloat(line.rate) || 0;
+        const quantity = parseFloat(line.quantity) || 1;
+        const total = amount * (rate / 100) * quantity;
+
+        return {
+          ...line,
+          total: total.toFixed(2),
+          totalValue: total // Keep numeric value for calculations
+        };
+      });
+      
+      setPayslipLines(linesWithTotal);
+      
+      // Save the payslip to persist the computed data
+      const payload: any = {
+        ...form,
+        employee_id: form.employee_id ? (Array.isArray(form.employee_id) ? form.employee_id[0] : form.employee_id) : false,
+        contract_id: form.contract_id ? (Array.isArray(form.contract_id) ? form.contract_id[0] : form.contract_id) : false,
+        struct_id: form.struct_id ? (Array.isArray(form.struct_id) ? form.struct_id[0] : form.struct_id) : false,
+        payslip_run_id: form.payslip_run_id ? (Array.isArray(form.payslip_run_id) ? form.payslip_run_id[0] : form.payslip_run_id) : false,
+        date_from: form.date_from || false,
+        date_to: form.date_to || false,
+      };
+
+      // Remove empty string values
+      if (payload.name === '') payload.name = false;
+      if (payload.number === '') payload.number = false;
+
+      await updatePayslip(payslipId, payload);
+      
+      toast.success('Sheet computed and saved successfully! Worked days and salary lines have been populated and persisted.');
+      onPayslipUpdated?.();
+    } catch (error: any) {
+      let errorMessage = 'Failed to compute sheet';
+      if (error.response?.data?.error?.data?.message) {
+        errorMessage = error.response.data.error.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast.error(errorMessage);
+    }
+  };
+
+
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
@@ -269,15 +454,14 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                   fieldKey="employee_id"
                   label="Employee"
                   value={form.employee_id}
-                  options={employees.map(emp => ({ value: [emp.id, emp.name], label: emp.name }))}
+                  options={employees.map(emp => ({ id: emp.id, name: emp.name }))}
                   onChange={handleFieldChange}
-                  disabled={true}
                 />
                 <div className="text-xs text-gray-500 mt-1">
                   Employee cannot be changed after creation
                 </div>
               </div>
-              <div className="col-span-1">
+              <div className="col-span-1">oi
                 <label className="block text-sm font-medium text-gray-700 mb-1">Contract (Auto-filled)</label>
                 <input
                   type="text"
@@ -313,7 +497,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                   fieldKey="payslip_run_id"
                   label="Payslip Run"
                   value={form.payslip_run_id}
-                  options={payslipRuns.map(run => ({ value: [run.id, run.name], label: run.name }))}
+                  options={payslipRuns.map(run => ({ id: run.id, name: run.name }))}
                   onChange={handleFieldChange}
                 />
                 <div className="text-xs text-gray-500 mt-1">
@@ -641,6 +825,67 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
               </div>
             )}
 
+            {activeTab === 'workedDaysInputs' && (
+              <div className="space-y-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <h3 className="text-lg font-semibold text-gray-800">Worked Days</h3>
+                  <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                  </svg>
+                </div>
+
+                                 {/* Worked Days Section */}
+                 <div className="space-y-4">
+                   <div className="flex items-center justify-between">
+                     <h4 className="text-md font-medium text-gray-700">WORKED DAYS</h4>
+                   </div>
+
+                  <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Days</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contract</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {workedDays.length > 0 ? (
+                          workedDays.map((day, index) => (
+                            <tr key={day.id || index} className="hover:bg-gray-50">
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {day.name || 'Normal Working Days paid at 100%'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {day.code || 'WORK100'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {day.number_of_days || '21.00'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {day.number_of_hours || '147.00'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {form.contract_id ? (Array.isArray(form.contract_id) ? form.contract_id[1] : form.contract_id) : 'Contract'}
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-500">
+                              No worked days found.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {activeTab === 'advancedSettings' && (
               <div className="space-y-6">
                 <div className="flex items-center gap-2 mb-4">
@@ -678,23 +923,41 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
             )}
           </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-end gap-4 p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {saving ? 'Saving...' : 'Update Payslip'}
-            </button>
-          </div>
+                     {/* Footer */}
+           <div className="flex items-center justify-between p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
+             {/* Left side - Compute Sheet button */}
+             <div>
+               <button
+                 type="button"
+                 onClick={handleComputeSheet}
+                 disabled={!form.employee_id || !form.date_from || !form.date_to}
+                 className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+               >
+                 Compute Sheet
+               </button>
+               <div className="text-xs text-gray-500 mt-1">
+                 Generate worked days and salary lines
+               </div>
+             </div>
+             
+             {/* Right side - Cancel and Update buttons */}
+             <div className="flex items-center gap-4">
+               <button
+                 type="button"
+                 onClick={onClose}
+                 className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+               >
+                 Cancel
+               </button>
+               <button
+                 type="submit"
+                 disabled={saving}
+                 className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+               >
+                 {saving ? 'Saving...' : 'Update Payslip'}
+               </button>
+             </div>
+           </div>
         </form>
       </div>
     </div>

@@ -4,9 +4,10 @@ import { authService, LoginCredentials } from '../../../services/authService';
 import { useToast } from '../../../contexts/ToastContext';
 import './LoginPage.scss';
 import cpficon from '../../assets/Login/Cpficon.svg';
-import logo from '../../assets/company/logo.svg'
+import logo from '../../assets/company/logo.jpeg'
 import employeeicon from '../../assets/Login/Employeeicon.svg';
 import accountingicon from '../../assets/Login/Accontingicon.svg';
+import businessLogo from '../../assets/company/businessLogo.jpeg'
 
 interface LoginPageProps {
   onLogin: () => void;
@@ -28,7 +29,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
     try {
       await authService.login(credentials);
-      showSuccess('Login Successful', 'Welcome to LocalEdge ERP!');
+      showSuccess('Login Successful', 'Welcome to KIPTRACK!');
       onLogin();
     } catch (err) {
       setError('Invalid email or password');
@@ -48,16 +49,14 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
   return (
     <div className="login-page">
-      <div className="login-page__left">
+      <div className="login-page__left">                
         <div className="login-page__hero">
-          <h2>Singapore First ERP</h2>
+          <h2>KIPTRACK – The Smart Business Platform for SMEs</h2>
           <div className="login-page__wave">～～～～～～～～～～～～～</div>
-          <h3>Local Compliance, Global Standards</h3>
+          <h3>Built on ERP. Powered by Automation. Enabled by AI.</h3>
 
           <p>
-            A powerful, modern, and localized ERP platform tailored for
-            Singapore businesses. Automate Payroll, CPF, Contracts,
-            Attendance, and more - all in one place.
+            KIPTRACK is a next-generation business platform built on the proven foundation of Enterprise Resource Planning (ERP), enhanced with Agentic Automation and AI-driven intelligence to help SMEs streamline operations, eliminate manual workloads, and unlock business growth.
           </p>
         </div>
 
@@ -70,7 +69,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
             <div className="login-page__feature-content">
               <h4>CPF</h4>
-              <p>Central Provident Fund <br/>Management</p>
+              <p>Central Provident Fund <br />Management</p>
             </div>
           </div>
 
@@ -93,7 +92,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               </div>
             </div>
             <div className="login-page__feature-content">
-              <h4>Payroll</h4>
+              <h4>Finance & Accounting</h4>
               <p>Financial Records & Tax Reporting</p>
             </div>
           </div>
@@ -103,8 +102,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
       <div className="login-page__right">
         <div className="login-page__form-container">
           <div className="login-page__form-header">
-            <img src={logo} alt="LocalEdge ERP" />
-            <h2>LocalEdge ERP</h2>
+            <img src={logo} style={{ width: '100px', height: '80px' }} alt="KIPTRACK" />
+            <h2>KIPTRACK AI</h2>
           </div>
 
           <form className="login-page__form" onSubmit={handleSubmit}>
@@ -149,7 +148,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </form>
 
           <div className="login-page__footer">
-            <span>Manage Database | Powered by LocalEdge</span>
+            <span>Manage Database | Powered by KIPTRACK</span>
           </div>
         </div>
       </div>

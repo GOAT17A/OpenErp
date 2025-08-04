@@ -296,3 +296,151 @@ export async function getPayslipLines(payslipId: number): Promise<any[]> {
   if (response.data.error) throw new Error(response.data.error.message);
   return response.data.result;
 }
+
+export async function getPayslipWorkedDays(payslipId: number): Promise<any[]> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.worked_days',
+      method: 'search_read',
+      args: [[['payslip_id', '=', payslipId]]],
+      kwargs: {
+        fields: ['id', 'name', 'code', 'number_of_days', 'number_of_hours', 'contract_id', 'sequence', 'payslip_id'],
+        order: 'sequence'
+      }
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  console.log('API Response for worked days:', response.data);
+  return response.data.result;
+}
+
+export async function getPayslipInputs(payslipId: number): Promise<any[]> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.input',
+      method: 'search_read',
+      args: [[['payslip_id', '=', payslipId]]],
+      kwargs: {
+        fields: ['id', 'name', 'code', 'amount', 'contract_id', 'sequence', 'payslip_id'],
+        order: 'sequence'
+      }
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  console.log('API Response for inputs:', response.data);
+  return response.data.result;
+}
+
+export async function createWorkedDay(payslipId: number, payload: any): Promise<any> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.worked_days',
+      method: 'create',
+      args: [{ ...payload, payslip_id: payslipId }],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function createPayslipInput(payslipId: number, payload: any): Promise<any> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.input',
+      method: 'create',
+      args: [{ ...payload, payslip_id: payslipId }],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function deleteWorkedDay(workedDayId: number): Promise<any> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.worked_days',
+      method: 'unlink',
+      args: [[workedDayId]],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function deletePayslipInput(inputId: number): Promise<any> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip.input',
+      method: 'unlink',
+      args: [[inputId]],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function triggerPayslipOnchange(payslipId: number): Promise<any> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip',
+      method: 'onchange_employee',
+      args: [[payslipId]],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function generateWorkedDaysForPayslip(payslipId: number, employeeId: number, dateFrom: string, dateTo: string): Promise<any[]> {
+  // First trigger the onchange to populate worked days and inputs
+  await triggerPayslipOnchange(payslipId);
+  
+  // Then compute the sheet
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip',
+      method: 'compute_sheet',
+      args: [[payslipId]],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+export async function generateInputsForPayslip(payslipId: number, employeeId: number, dateFrom: string, dateTo: string): Promise<any[]> {
+  // Use compute_sheet to generate worked days and inputs
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.payslip',
+      method: 'compute_sheet',
+      args: [[payslipId]],
+      kwargs: {}
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}

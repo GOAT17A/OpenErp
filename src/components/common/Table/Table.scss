@@ -13,6 +13,7 @@
   padding: 1rem;
 }
 
+
 .common-table__export-btn {
   background: #f5f6fa;
   border: 1px solid #d1d5db;
@@ -45,13 +46,13 @@
 .common-table.table th {
   background: #f7fafd;
   font-weight: 600;
-  color: #222;
+  color: #333;
   cursor: pointer;
   user-select: none;
 }
 
 .common-table.table th.sortable {
-  color: #5b7cff;
+  color: #333;
 }
 
 .common-table__sort-indicator {

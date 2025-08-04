@@ -5,6 +5,9 @@ import ContractIcon from '../../components/assets/dashboardhome/ContractIcon.svg
 import AttendanceIcon from '../../components/assets/dashboardhome/AttendanceIcon.svg'
 import PayrollIcon from '../../components/assets/dashboardhome/PayrollIcon.svg'
 import CpfIcon from '../../components/assets/dashboardhome/CpfIcon.svg'
+import CrmIcon from '../../components/assets/dashboardhome/CrmIcon.svg'
+import SalesIcon from '../../components/assets/dashboardhome/SalesIcon.svg'
+import InventoryIcon from '../../components/assets/dashboardhome/InventoryIcon.png'
 
 const modules = [
   { icon: EmployeeIcon, label: 'Employee', desc: 'HR Management & Employee Records' },
@@ -12,8 +15,9 @@ const modules = [
   { icon: AttendanceIcon, label: 'Attendance', desc: 'Time Tracking & Leave Management' },
   { icon: PayrollIcon, label: 'Payroll', desc: 'Salary Processing & Tax Reporting' },
   { icon: CpfIcon, label: 'CPF', desc: 'Central Provident Fund Management' },
-  // { icon: '🤝', label: 'CRM', desc: 'Customer Relationship Management' },
-  // { icon: '🏷️', label: 'Sales', desc: 'Sales Pipeline & Revenue Tracking' },
+  { icon: CrmIcon, label: 'CRM', desc: 'Customer Relationship Management' },
+  { icon: SalesIcon, label: 'Sales', desc: 'Sales Pipeline & Revenue Tracking' },
+  { icon: InventoryIcon, label: 'Inventory', desc: 'Inventory Management & Tracking' },
 ];
 
 const tasks = [
