@@ -623,65 +623,58 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
     const validatePersonalInformation = () => {
         const errors: {[key: string]: string} = {};
 
-        // Only validate if the field has been changed from original data
-        if (originalFormData) {
-            // Birthday validation - only if changed and empty
-            if (form.birthday !== originalFormData.birthday && !form.birthday) {
-                errors.birthday = 'Birthday is required';
-            } else if (form.birthday !== originalFormData.birthday && form.birthday) {
-                const birthday = new Date(form.birthday);
+        // Birthday validation
+        if (!form.birthday) {
+            errors.birthday = 'Birthday is required';
+        } else {
+            const birthday = new Date(form.birthday);
+            const today = new Date();
+            if (birthday > today) {
+                errors.birthday = 'Birthday cannot be in the future';
+            }
+        }
+
+        // Gender validation
+        if (!form.gender) {
+            errors.gender = 'Gender is required';
+        }
+
+        // Nationality validation
+        if (!form.nationality) {
+            errors.nationality = 'Nationality is required';
+        }
+
+        // Singapore-specific validations
+        const singaporeCountry = dropdownOptions.citizenshipCountries?.find((c: any) => c.name.toLowerCase().includes('singapore'));
+        const isSingapore = singaporeCountry && form.nationality && (Array.isArray(form.nationality) ? form.nationality[0] : form.nationality) == singaporeCountry.id;
+
+        if (isSingapore) {
+            // CPF Account Number validation for Singapore
+            if (!form.cpf_account_number) {
+                errors.cpf_account_number = 'CPF Account Number is required for Singapore nationals';
+            } else if (!/^[A-Za-z0-9]{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
+                errors.cpf_account_number = 'CPF Account Number must be 9 characters (letters and numbers)';
+            }
+
+            // Singapore Residency Status validation
+            if (!form.sg_residency_status) {
+                errors.sg_residency_status = 'Singapore Residency Status is required';
+            }
+
+            // PR Granted Date validation for SPR
+            if (form.sg_residency_status === 'spr' && !form.pr_start_date) {
+                errors.pr_start_date = 'PR Granted Date is required for Singapore Permanent Residents';
+            } else if (form.sg_residency_status === 'spr' && form.pr_start_date) {
+                const prDate = new Date(form.pr_start_date);
                 const today = new Date();
-                if (birthday > today) {
-                    errors.birthday = 'Birthday cannot be in the future';
+                if (prDate > today) {
+                    errors.pr_start_date = 'PR Granted Date cannot be in the future';
                 }
             }
 
-            // Gender validation - only if changed and empty
-            if (form.gender !== originalFormData.gender && !form.gender) {
-                errors.gender = 'Gender is required';
-            }
-
-            // Nationality validation - only if changed and empty
-            if (form.nationality !== originalFormData.nationality && !form.nationality) {
-                errors.nationality = 'Nationality is required';
-            }
-
-            // Singapore-specific validations
-            const singaporeCountry = dropdownOptions.citizenshipCountries?.find((c: any) => c.name.toLowerCase().includes('singapore'));
-            const isSingapore = singaporeCountry && form.nationality && (Array.isArray(form.nationality) ? form.nationality[0] : form.nationality) == singaporeCountry.id;
-
-            if (isSingapore) {
-                // CPF Account Number validation for Singapore - only if changed
-                if (form.cpf_account_number !== originalFormData.cpf_account_number) {
-                    if (!form.cpf_account_number) {
-                        errors.cpf_account_number = 'CPF Account Number is required for Singapore nationals';
-                    } else if (!/^[A-Za-z0-9]{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
-                        errors.cpf_account_number = 'CPF Account Number must be 9 characters (letters and numbers)';
-                    }
-                }
-
-                // Singapore Residency Status validation - only if changed
-                if (form.sg_residency_status !== originalFormData.sg_residency_status && !form.sg_residency_status) {
-                    errors.sg_residency_status = 'Singapore Residency Status is required';
-                }
-
-                // PR Granted Date validation for SPR - only if changed
-                if (form.sg_residency_status === 'spr' && form.pr_start_date !== originalFormData.pr_start_date) {
-                    if (!form.pr_start_date) {
-                        errors.pr_start_date = 'PR Granted Date is required for Singapore Permanent Residents';
-                    } else {
-                        const prDate = new Date(form.pr_start_date);
-                        const today = new Date();
-                        if (prDate > today) {
-                            errors.pr_start_date = 'PR Granted Date cannot be in the future';
-                        }
-                    }
-                }
-
-                // SPR Contribution Option validation for SPR - only if changed
-                if (form.sg_residency_status === 'spr' && form.cpf_contribution_option !== originalFormData.cpf_contribution_option && !form.cpf_contribution_option) {
-                    errors.cpf_contribution_option = 'SPR Contribution Option is required for Singapore Permanent Residents';
-                }
+            // SPR Contribution Option validation for SPR
+            if (form.sg_residency_status === 'spr' && !form.cpf_contribution_option) {
+                errors.cpf_contribution_option = 'SPR Contribution Option is required for Singapore Permanent Residents';
             }
         }
 
@@ -699,12 +692,12 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
     const validateHRSettings = () => {
         const errors: {[key: string]: string} = {};
 
-        // Employee Type validation - always required
+        // Employee Type validation
         if (!form.employee_type) {
             errors.employee_type = 'Employee Type is required';
         }
 
-        // Badge ID validation - always required
+        // Badge ID validation
         if (!form.barcode) {
             errors.barcode = 'Badge ID is required. Please generate one.';
         }
@@ -723,22 +716,22 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
     const validateWorkInformation = () => {
         const errors: {[key: string]: string} = {};
 
-        // Work Location validation - always required
+        // Work Location validation
         if (!form.work_location_id) {
             errors.work_location_id = 'Work Location is required';
         }
 
-        // Time Off Approver validation - always required
+        // Time Off Approver validation
         if (!form.leave_manager_id) {
             errors.leave_manager_id = 'Time Off Approver is required';
         }
 
-        // Attendance Approver validation - always required
+        // Attendance Approver validation
         if (!form.attendance_manager_id) {
             errors.attendance_manager_id = 'Attendance Approver is required';
         }
 
-        // Working Hours validation - always required
+        // Working Hours validation
         if (!form.resource_calendar_id) {
             errors.resource_calendar_id = 'Working Hours is required';
         }
@@ -856,7 +849,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
 
         setSaving(true);
         try {
-            const dataToUpdate = {
+            const dataToUpdate: any = {
                 name: form.name,
                 job_id: Array.isArray(form.job_id) ? form.job_id[0] : (form.job_id || false),
                 department_id: Array.isArray(form.department_id) ? form.department_id[0] : (form.department_id || false),
@@ -912,7 +905,6 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                 employee_type: form.employee_type,
                 pin: form.pin,
                 barcode: form.barcode,
-                user_id: Array.isArray(form.user_id) ? form.user_id[0] : (form.user_id || false),
                 country_id: Array.isArray(form.nationality) ? form.nationality[0] : (form.nationality || false),
                 has_work_permit: workPermitFileBase64 || '',
                 work_permit_name: workPermitFileName || '',
@@ -924,6 +916,27 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                 cpf_account_number: form.cpf_account_number,
                 cpf_contribution_option: form.cpf_contribution_option,
             };
+
+            // Only include user_id if it's actually being set (not false/empty)
+            if (form.user_id && form.user_id !== '' && form.user_id !== false) {
+                dataToUpdate.user_id = Array.isArray(form.user_id) ? form.user_id[0] : form.user_id;
+            }
+
+            // Remove empty string values that could cause database errors
+            Object.keys(dataToUpdate).forEach(key => {
+                if (dataToUpdate[key] === '') {
+                    dataToUpdate[key] = false;
+                }
+            });
+
+            // Ensure manager assignments are valid
+            if (dataToUpdate.leave_manager_id === false) {
+                delete dataToUpdate.leave_manager_id;
+            }
+            if (dataToUpdate.attendance_manager_id === false) {
+                delete dataToUpdate.attendance_manager_id;
+            }
+
             if (isSingapore && form.sg_residency_status === 'spr' && !form.pr_start_date) {
                 toast.error('PR Granted Date is required for Singapore Permanent Resident.');
                 setActiveTab('personalInformation');
