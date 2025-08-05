@@ -7,19 +7,19 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './SalaryRuleForm.scss';
 
-const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
+const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null, onSalaryRuleCreated, onSalaryRuleUpdated }) => {
   const [form, setForm] = useState({
     name: '',
     code: '',
     category_id: '',
     register_id: '',
-    sequence: 0,
+    sequence: '',
     condition_select: 'none',
     condition_python: '',
     condition_range: '',
-    amount_select: 'code',
-    amount_fix: 0,
-    amount_percentage: 0,
+    amount_select: 'fix',
+    amount_fix: '',
+    amount_percentage: '',
     amount_python_compute: '',
     quantity: 1,
     appears_on_payslip: true,
@@ -45,7 +45,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
     { id: 'basicInformation', label: 'Basic Information' },
     { id: 'computation', label: 'Computation' },
     { id: 'conditions', label: 'Conditions' },
-    { id: 'advanced', label: 'Advanced Settings' },
+    // { id: 'advanced', label: 'Advanced Settings' },
   ];
 
   useEffect(() => {
@@ -53,6 +53,29 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
       fetchDropdownOptions();
       if (salaryRuleId) {
         fetchSalaryRuleData();
+      } else {
+        // Reset form to initial state when opening for new salary rule
+        setForm({
+          name: '',
+          code: '',
+          category_id: '',
+          register_id: '',
+          sequence: '',
+          condition_select: 'none',
+          condition_python: '',
+          condition_range: '',
+          amount_select: 'fix',
+          amount_fix: '',
+          amount_percentage: '',
+          amount_python_compute: '',
+          quantity: 1,
+          appears_on_payslip: true,
+          active: true,
+          note: '',
+          parent_rule_id: '',
+          company_id: '',
+        });
+        setActiveTab('basicInformation');
       }
     }
   }, [isOpen, salaryRuleId]);
@@ -123,15 +146,15 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
         code: form.code,
         category_id: Array.isArray(form.category_id) ? form.category_id[0] : (form.category_id || false),
         register_id: Array.isArray(form.register_id) ? form.register_id[0] : (form.register_id || false),
-        sequence: form.sequence || 0,
+        sequence: form.sequence === '' ? 0 : form.sequence,
         condition_select: form.condition_select || 'none',
         condition_python: form.condition_python || '',
         condition_range: form.condition_range || '',
-        amount_select: form.amount_select || 'code',
-        amount_fix: form.amount_fix || 0,
-        amount_percentage: form.amount_percentage || 0,
+        amount_select: form.amount_select || 'fix',
+        amount_fix: form.amount_fix === '' ? 0 : form.amount_fix,
+        amount_percentage: form.amount_percentage === '' ? 0 : form.amount_percentage,
         amount_python_compute: form.amount_python_compute || '',
-        quantity: form.quantity || 1,
+        quantity: form.quantity === '' ? 1 : form.quantity,
         appears_on_payslip: form.appears_on_payslip !== false,
         active: form.active !== false,
         note: form.note || '',
@@ -142,11 +165,37 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
 
       if (salaryRuleId) {
         await updateSalaryRule(parseInt(salaryRuleId), dataToSubmit);
+        onSalaryRuleUpdated?.();
       } else {
         await createSalaryRule(dataToSubmit);
+        onSalaryRuleCreated?.();
       }
 
       toast.success(salaryRuleId ? 'Salary rule updated successfully!' : 'Salary rule created successfully!');
+      
+      // Reset form after successful save
+      setForm({
+        name: '',
+        code: '',
+        category_id: '',
+        register_id: '',
+        sequence: '',
+        condition_select: 'none',
+        condition_python: '',
+        condition_range: '',
+        amount_select: 'fix',
+        amount_fix: '',
+        amount_percentage: '',
+        amount_python_compute: '',
+        quantity: 1,
+        appears_on_payslip: true,
+        active: true,
+        note: '',
+        parent_rule_id: '',
+        company_id: '',
+      });
+      setActiveTab('basicInformation');
+      
       onClose();
     } catch (error: any) {
       console.error('Error saving salary rule:', error);
@@ -183,7 +232,31 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
 
           <div className="flex items-center gap-2 sm:gap-4">
             <button
-              onClick={onClose}
+              onClick={() => {
+                // Reset form when closing
+                setForm({
+                  name: '',
+                  code: '',
+                  category_id: '',
+                  register_id: '',
+                  sequence: '',
+                  condition_select: 'none',
+                  condition_python: '',
+                  condition_range: '',
+                  amount_select: 'fix',
+                  amount_fix: '',
+                  amount_percentage: '',
+                  amount_python_compute: '',
+                  quantity: 1,
+                  appears_on_payslip: true,
+                  active: true,
+                  note: '',
+                  parent_rule_id: '',
+                  company_id: '',
+                });
+                setActiveTab('basicInformation');
+                onClose();
+              }}
               className="text-gray-400 hover:text-gray-600 text-xl font-bold"
             >
               ×
@@ -278,8 +351,8 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">Sequence</label>
                     <input
                       type="number"
-                      value={form.sequence || 0}
-                      onChange={(e) => handleInputChange('sequence', parseInt(e.target.value))}
+                      value={form.sequence === '' ? '' : form.sequence}
+                      onChange={(e) => handleInputChange('sequence', e.target.value === '' ? '' : parseInt(e.target.value))}
                       className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="0"
                     />
@@ -358,7 +431,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Amount Type</label>
                       <select
-                        value={form.amount_select || 'code'}
+                        value={form.amount_select || 'fix'}
                         onChange={(e) => handleInputChange('amount_select', e.target.value)}
                         className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       >
@@ -386,8 +459,8 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                         <input
                           type="number"
                           step="0.01"
-                          value={form.amount_fix || 0}
-                          onChange={(e) => handleInputChange('amount_fix', parseFloat(e.target.value))}
+                          value={form.amount_fix === '' ? '' : form.amount_fix}
+                          onChange={(e) => handleInputChange('amount_fix', e.target.value === '' ? '' : parseFloat(e.target.value))}
                           className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           placeholder="0.00"
                         />
@@ -402,8 +475,8 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                         <input
                           type="number"
                           step="0.01"
-                          value={form.amount_percentage || 0}
-                          onChange={(e) => handleInputChange('amount_percentage', parseFloat(e.target.value))}
+                          value={form.amount_percentage === '' ? '' : form.amount_percentage}
+                          onChange={(e) => handleInputChange('amount_percentage', e.target.value === '' ? '' : parseFloat(e.target.value))}
                           className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           placeholder="0.00"
                         />
@@ -450,8 +523,8 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                     <input
                       type="number"
                       step="0.01"
-                      value={form.quantity || 1}
-                      onChange={(e) => handleInputChange('quantity', parseFloat(e.target.value))}
+                      value={form.quantity === '' ? '' : form.quantity}
+                      onChange={(e) => handleInputChange('quantity', e.target.value === '' ? '' : parseFloat(e.target.value))}
                       className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="1.0"
                     />
@@ -530,7 +603,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
               </div>
             )}
 
-            {activeTab === 'advanced' && (
+            {/* {activeTab === 'advanced' && (
               <div className="space-y-6">
                 <div className="flex items-center gap-2 mb-4">
                   <h3 className="text-lg font-semibold text-gray-800">Advanced Settings</h3>
@@ -539,7 +612,6 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                   </svg>
                 </div>
 
-                {/* Advanced Configuration */}
                 <div className="space-y-4">
                   <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -592,14 +664,38 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null }) => {
                   </div>
                 </div>
               </div>
-            )}
+            )} */}
           </div>
 
           {/* Footer */}
           <div className="flex items-center justify-end gap-4 p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                // Reset form when canceling
+                setForm({
+                  name: '',
+                  code: '',
+                  category_id: '',
+                  register_id: '',
+                  sequence: '',
+                  condition_select: 'none',
+                  condition_python: '',
+                  condition_range: '',
+                  amount_select: 'fix',
+                  amount_fix: '',
+                  amount_percentage: '',
+                  amount_python_compute: '',
+                  quantity: 1,
+                  appears_on_payslip: true,
+                  active: true,
+                  note: '',
+                  parent_rule_id: '',
+                  company_id: '',
+                });
+                setActiveTab('basicInformation');
+                onClose();
+              }}
               className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
               Cancel

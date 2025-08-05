@@ -175,7 +175,13 @@ const Dashboard: React.FC = () => {
             <SalaryRuleTable 
               data={salaryRules} 
               loading={loadingSalaryRules}
-              onRefresh={() => {
+              onSalaryRuleCreated={() => {
+                setLoadingSalaryRules(true);
+                fetchSalaryRules()
+                  .then(data => setSalaryRules(data))
+                  .finally(() => setLoadingSalaryRules(false));
+              }}
+              onSalaryRuleUpdated={() => {
                 setLoadingSalaryRules(true);
                 fetchSalaryRules()
                   .then(data => setSalaryRules(data))

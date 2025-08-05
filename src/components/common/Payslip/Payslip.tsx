@@ -60,6 +60,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [computing, setComputing] = useState(false);
   const [employees, setEmployees] = useState<any[]>([]);
   const [salaryStructures, setSalaryStructures] = useState<any[]>([]);
   const [payslipRuns, setPayslipRuns] = useState<any[]>([]);
@@ -263,7 +264,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
     { id: 'basicInformation' as const, label: 'Basic Information' },
     { id: 'salaryDetails' as const, label: 'Salary Details' },
     { id: 'workedDaysInputs' as const, label: 'Worked Days' },
-    { id: 'advancedSettings' as const, label: 'Advanced Settings' },
+    // { id: 'advancedSettings' as const, label: 'Advanced Settings' },
   ];
 
   const handleDeleteWorkedDay = async (workedDayId: number) => {
@@ -311,13 +312,45 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
     }
   };
 
-  const handleComputeSheet = async () => {
-    try {
-      if (!form.employee_id || !form.date_from || !form.date_to) {
-        toast.error('Employee and date range are required to compute sheet');
-        return;
-      }
+  const validateForm = () => {
+    const errors: {[key: string]: string} = {};
 
+    // Employee validation
+    if (!form.employee_id) {
+      errors.employee_id = 'Employee is required';
+    }
+
+    // Date From validation
+    if (!form.date_from) {
+      errors.date_from = 'Date From is required';
+    }
+
+    // Date To validation
+    if (!form.date_to) {
+      errors.date_to = 'Date To is required';
+    }
+
+    // Date range validation
+    if (form.date_from && form.date_to) {
+      const dateFrom = new Date(form.date_from);
+      const dateTo = new Date(form.date_to);
+      if (dateTo <= dateFrom) {
+        errors.date_to = 'Date To must be after Date From';
+      }
+    }
+
+    return Object.keys(errors).length === 0;
+  };
+
+    const handleComputeSheet = async () => {
+    // Validate form first
+    if (!validateForm()) {
+      toast.error('Please fill in all required fields correctly before computing sheet');
+      return;
+    }
+
+    setComputing(true);
+    try {
       // Show loading state
       toast.info('Computing sheet...');
 
@@ -333,6 +366,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
       
       // Reload payslip lines after computation
       const newPayslipLines = await getPayslipLines(payslipId);
+      console.log('Computed payslip lines:', newPayslipLines);
       
       // Add Total column to each line
       const linesWithTotal = newPayslipLines.map((line: any) => {
@@ -348,7 +382,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
         };
       });
       
-      setPayslipLines(linesWithTotal);
+      console.log('Lines with total calculated:', linesWithTotal);
       
       // Save the payslip to persist the computed data
       const payload: any = {
@@ -367,7 +401,44 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
 
       await updatePayslip(payslipId, payload);
       
-      toast.success('Sheet computed and saved successfully! Worked days and salary lines have been populated and persisted.');
+      // Verify the computed data is properly saved by reloading it
+      try {
+        const [savedLines, savedWorkedDays] = await Promise.all([
+          getPayslipLines(payslipId),
+          getPayslipWorkedDays(payslipId).catch(() => [])
+        ]);
+        
+        console.log('Computed data verification - Lines saved:', savedLines.length, 'Worked Days saved:', savedWorkedDays.length);
+        
+        // Add Total column to each line for the verified data
+        const verifiedLinesWithTotal = savedLines.map((line: any) => {
+          const amount = parseFloat(line.amount) || 0;
+          const rate = parseFloat(line.rate) || 0;
+          const quantity = parseFloat(line.quantity) || 1;
+          const total = amount * (rate / 100) * quantity;
+
+          return {
+            ...line,
+            total: total.toFixed(2),
+            totalValue: total // Keep numeric value for calculations
+          };
+        });
+        
+        // Update the state with the verified data
+        setPayslipLines(verifiedLinesWithTotal);
+        setWorkedDays(savedWorkedDays);
+        
+        console.log('Final state update - Lines:', verifiedLinesWithTotal.length, 'Worked Days:', savedWorkedDays.length);
+      } catch (error) {
+        console.error('Error verifying saved computed data:', error);
+      }
+      
+      if (linesWithTotal.length === 0) {
+        toast.warning('Computation completed but no salary lines were generated. Please check if the salary structure has salary rules configured.');
+      } else {
+        toast.success(`Sheet computed and saved successfully! Generated ${linesWithTotal.length} salary lines and persisted the data.`);
+      }
+      
       onPayslipUpdated?.();
     } catch (error: any) {
       let errorMessage = 'Failed to compute sheet';
@@ -377,6 +448,8 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
         errorMessage = error.message;
       }
       toast.error(errorMessage);
+    } finally {
+      setComputing(false);
     }
   };
 
@@ -395,6 +468,12 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
               <div className="flex items-center gap-2 text-sm text-blue-600">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                 <span>Saving...</span>
+              </div>
+            )}
+            {computing && (
+              <div className="flex items-center gap-2 text-sm text-green-600">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-600"></div>
+                <span>Computing...</span>
               </div>
             )}
           </div>
@@ -539,7 +618,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                 />
               </div>
               <div className="col-span-2">
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+                {/* <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
                   <input
                     type="checkbox"
                     checked={form.credit_note || false}
@@ -547,7 +626,7 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                     className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
                   Credit Note
-                </label>
+                </label> */}
               </div>
             </div>
           </div>
@@ -676,8 +755,6 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                            {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rate (%)</th> */}
-                            {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th> */}
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                           </tr>
                         </thead>
@@ -687,18 +764,15 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                             .map((line, index) => {
                               const category = line.category_id ? line.category_id[1] : '';  
                               const isDeduction = category === 'Deduction';
+                              const totalValue = line.amount ? parseFloat(line.amount) : 0;
 
                               return (
                                 <tr key={line.id || index} className="hover:bg-gray-50">
                                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{line.name || '-'}</td>
                                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{category}</td>
                                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.quantity || '-'}</td>
-                                  {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{line.rate || '-'}</td> */}
-                                  {/* <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                     ${line.amount ? parseFloat(line.amount).toFixed(2) : '0.00'}
-                                   </td> */} 
                                   <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${isDeduction ? 'text-red-600' : 'text-green-600'}`}>
-                                    ${line.total || '0.00'}
+                                    ${totalValue.toFixed(2)}
                                   </td>
                                 </tr>
                               );
@@ -714,26 +788,21 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                         {(() => {
                           // Calculate totals based on Total column values
                           const totals = payslipLines.reduce((acc, line) => {
-                            let total = line.totalValue || 0; // Use the injected totalValue
+                            let total = line.amount ? parseFloat(line.amount) : 0;
                             const category = line.category_id ? line.category_id[1] : '';
                             const code = line.code || '';
                             const name = line.name || '';
-
-                            console.log(`Processing line: ${line.name}, Category: ${category}, Code: ${code}, Original Total: ${total}`);
 
                             // Handle negative amounts for deductions properly
                             if (category === 'Deduction' || code === 'PT' || code === 'SG_CPF_EMPLOYEE' || name.toLowerCase().includes('deduction')) {
                               // For deductions, ensure we use the absolute value
                               total = Math.abs(total);
-                              console.log(`Deduction line: ${line.name}, Adjusted Total: ${total}`);
                             }
 
                             if (category === 'Basic' || category === 'Allowance') {
                               acc.totalEarnings += total;
-                              console.log(`Added to earnings: ${line.name} = ${total}`);
                             } else if (category === 'Deduction') {
                               acc.totalDeductions += total;
-                              console.log(`Added to deductions: ${line.name} = ${total}`);
                             }
 
                             return acc;
@@ -764,10 +833,6 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                             </>
                           );
                         })()}
-                        {/* <div>
-                          <span className="text-xs text-gray-500">Lines Count</span>
-                          <p className="text-sm font-medium text-gray-700">{payslipLines.length}</p>
-                        </div> */}
                       </div>
                     </div>
                   </div>
@@ -778,50 +843,11 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                         <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                       </svg>
                       <span className="text-sm text-yellow-800">
-                        No salary lines found. This payslip has not been computed yet. Use the "Compute Sheet" button in the PayslipForm to generate salary lines.
+                        No salary lines found. This payslip has not been computed yet. Use the "Compute Sheet" button to generate salary lines.
                       </span>
                     </div>
                   </div>
                 )}
-
-                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Basic Salary</label>
-                    <input
-                      type="number"
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-50"
-                      placeholder="Calculated automatically"
-                      disabled
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Gross Salary</label>
-                    <input
-                      type="number"
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-50"
-                      placeholder="Calculated automatically"
-                      disabled
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Net Salary</label>
-                    <input
-                      type="number"
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-50"
-                      placeholder="Calculated automatically"
-                      disabled
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Total Deductions</label>
-                    <input
-                      type="number"
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-50"
-                      placeholder="Calculated automatically"
-                      disabled
-                    />
-                  </div>
-                </div> */}
               </div>
             )}
 
@@ -930,13 +956,13 @@ const Payslip: React.FC<PayslipProps> = ({ payslipId, onClose, onPayslipUpdated 
                <button
                  type="button"
                  onClick={handleComputeSheet}
-                 disabled={!form.employee_id || !form.date_from || !form.date_to}
+                 disabled={!form.employee_id || !form.date_from || !form.date_to || computing}
                  className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
                >
-                 Compute Sheet
+                 {computing ? 'Computing...' : 'Compute Sheet'}
                </button>
-               <div className="text-xs text-gray-500 mt-1">
-                 Generate worked days and salary lines
+               <div className="text-xs text-gray-500 mt-1"> 
+                 Generate worked days and salary lines 
                </div>
              </div>
              

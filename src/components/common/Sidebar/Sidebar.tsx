@@ -78,15 +78,15 @@ const menuItems = [
       { id: 'reporting', label: 'Reporting' }
     ]
   },
-  {
-    id: 'debug',
-    label: 'Debug',
-    icon: Settings,
-    hasSubmenu: true,
-    submenu: [
-      { id: 'api-test', label: 'API Test' }
-    ]
-  },
+  // {
+  //   id: 'debug',
+  //   label: 'Debug',
+  //   icon: Settings, 
+  //   hasSubmenu: true, 
+  //   submenu: [ 
+  //     { id: 'api-test', label: 'API Test' }
+  //   ]
+  // },
   // {
   //   id: 'reporting',
   //   label: 'Reporting',

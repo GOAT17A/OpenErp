@@ -1,5 +1,6 @@
 
 import './DashboardHome.scss';
+import { REDIRECT_URL } from '../../constants/config';
 import EmployeeIcon from '../../components/assets/dashboardhome/EmployeeIcon.svg'
 import ContractIcon from '../../components/assets/dashboardhome/ContractIcon.svg'
 import AttendanceIcon from '../../components/assets/dashboardhome/AttendanceIcon.svg'
@@ -8,19 +9,27 @@ import CpfIcon from '../../components/assets/dashboardhome/CpfIcon.svg'
 import CrmIcon from '../../components/assets/dashboardhome/CrmIcon.svg'
 import SalesIcon from '../../components/assets/dashboardhome/SalesIcon.svg'
 import InventoryIcon from '../../components/assets/dashboardhome/InventoryIcon.png'
+import ExpenseIcon from '../../components/assets/dashboardhome/ExpenseIcon.png'
 
 const modules = [
   { icon: EmployeeIcon, label: 'Employee', desc: 'HR Management & Employee Records' },
   { icon: ContractIcon, label: 'Contracts', desc: 'Employee Contract Lifecycle Management' },
   { icon: AttendanceIcon, label: 'Attendance', desc: 'Time Tracking & Leave Management' },
   { icon: PayrollIcon, label: 'Payroll', desc: 'Salary Processing & Tax Reporting' },
-  { icon: CpfIcon, label: 'CPF', desc: 'Central Provident Fund Management' },
+  { icon: CpfIcon, label: 'CPF', desc: 'Central Provident Fund Management' }, 
   { icon: CrmIcon, label: 'CRM', desc: 'Customer Relationship Management' },
   { icon: SalesIcon, label: 'Sales', desc: 'Sales Pipeline & Revenue Tracking' },
   { icon: InventoryIcon, label: 'Inventory', desc: 'Inventory Management & Tracking' },
+  { icon: ExpenseIcon, label: 'Expense', desc: 'Expense Management & Tracking' },
 ];
 
-const tasks = [
+interface Task {
+  icon: string;
+  title: string;
+  desc: string;
+}
+
+const tasks: Task[] = [
   // { icon: '👥', title: 'New Employee Addition', desc: 'Add new employee to the system' },
   // { icon: '👜', title: 'Department Selection', desc: 'Configure department structure' },
   // { icon: '📋', title: 'Reporting Doc', desc: 'Generate and manage reports' },
@@ -40,8 +49,10 @@ const moduleKeyMap: Record<string, string> = {
   'Attendance': 'attendance',
   'Payroll': 'salary-structures',
   'CPF': 'configuration',
-  'CRM': 'crm',
-  'Sales': 'sales',
+  'CRM': 'crm-specific',
+  'Sales': 'sales-specific',
+  'Inventory': 'inventory-specific',
+  'Expense': 'expense-specific',
 };
 
 const taskKeyMap: Record<string, string> = {
@@ -52,6 +63,37 @@ const taskKeyMap: Record<string, string> = {
 };
 
 const DashboardHome: React.FC<DashboardHomeProps> = ({ onModuleSelect }) => {
+  const handleModuleClick = (moduleLabel: string) => {
+    const key = moduleKeyMap[moduleLabel];
+    if (key) {
+      if (key === 'crm-specific') {
+        // Open specific CRM URL
+        const crmUrl = `${REDIRECT_URL}/web#action=426&model=crm.lead&view_type=kanban&cids=1&menu_id=275`;
+        window.open(crmUrl, '_blank');
+      } else if (key === 'sales-specific') {
+        // Open specific Sales URL
+        const salesUrl = `${REDIRECT_URL}/web#action=567&model=sale.order&view_type=list&cids=1&menu_id=365`;
+        window.open(salesUrl, '_blank');
+      } else if (key === 'inventory-specific') {
+        // Open specific Inventory URL
+        const inventoryUrl = `${REDIRECT_URL}/web#action=653&model=stock.picking.type&view_type=kanban&cids=1&menu_id=403`;
+        window.open(inventoryUrl, '_blank');
+      } else if (key === 'expense-specific') {
+        // Open specific Expense URL
+        const expenseUrl = `${REDIRECT_URL}/web#action=681&model=hr.expense&view_type=list&cids=1&menu_id=450`;
+        window.open(expenseUrl, '_blank');
+      } else if (key.startsWith('odoo-')) {
+        // Redirect to Odoo's native UI
+        const odooModule = key.replace('odoo-', '');
+        const odooUrl = `${window.location.origin}/web#action=menu&model=${odooModule}`;
+        window.open(odooUrl, '_blank');
+      } else {
+        // Use custom UI
+        onModuleSelect(key);
+      }
+    }
+  };
+
   return (
     <div className="dashboard-home-layout">
       <div className="dashboard-home">
@@ -65,10 +107,7 @@ const DashboardHome: React.FC<DashboardHomeProps> = ({ onModuleSelect }) => {
               <div
                 className="dashboard-home__module"
                 key={mod.label}
-                onClick={() => {
-                  const key = moduleKeyMap[mod.label];
-                  if (key) onModuleSelect(key);
-                }}
+                onClick={() => handleModuleClick(mod.label)}
               >
                 <div className="dashboard-home__module-icon flex" style={{ justifyContent: 'center' }}>
                   <img src={mod.icon} alt="" />

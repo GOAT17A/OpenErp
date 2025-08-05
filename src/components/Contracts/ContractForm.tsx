@@ -72,6 +72,20 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
     employees: [], departments: [], jobs: [], calendars: [], contractTypes: [], salaryStructures: [],
   });
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [scrollToField, setScrollToField] = useState<string | null>(null);
+  
+  // Refs for scrolling to fields
+  const contractNameRef = useRef<HTMLInputElement>(null);
+  const employeeRef = useRef<HTMLDivElement>(null);
+  const startDateRef = useRef<HTMLInputElement>(null);
+  const endDateRef = useRef<HTMLInputElement>(null);
+  const jobPositionRef = useRef<HTMLDivElement>(null);
+  const contractTypeRef = useRef<HTMLDivElement>(null);
+  const monthlyWageRef = useRef<HTMLInputElement>(null);
+  const salaryStructureRef = useRef<HTMLDivElement>(null);
+  const schedulePayRef = useRef<HTMLSelectElement>(null);
+  const workingHoursRef = useRef<HTMLDivElement>(null);
 
   // Reset form when opening for new contract
   useEffect(() => {
@@ -79,6 +93,8 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
       setForm(initialFormState);
       setActiveTab('basicInformation');
       setSelectedEmployee(null);
+      setValidationErrors([]);
+      setScrollToField(null);
     }
   }, [isOpen, contractId]);
 
@@ -114,6 +130,36 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
             if (contractData.employee_id) {
               const employeeId = Array.isArray(contractData.employee_id) ? contractData.employee_id[0] : contractData.employee_id;
               await fetchEmployeeDetails(employeeId);
+              
+              // Also ensure the employee is included in the dropdown options
+              const employeeResponse = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                  model: 'hr.employee',
+                  method: 'read',
+                  args: [
+                    [employeeId],
+                    ['id', 'name', 'department_id', 'job_id', 'resource_calendar_id', 'work_email', 'work_phone', 'mobile_phone', 'work_location_id', 'address_id', 'company_id']
+                  ],
+                  kwargs: {}
+                }
+              });
+ 
+              if (!employeeResponse.data.error) {
+                const employeeData = employeeResponse.data.result[0];
+                // Add the current employee to the dropdown options if not already present
+                const currentEmployeeOption = {
+                  id: employeeData.id,
+                  name: employeeData.name,
+                  value: [employeeData.id, employeeData.name]
+                };
+                
+                setDropdownOptions((prev: any) => ({
+                  ...prev,
+                  employees: [currentEmployeeOption, ...prev.employees]
+                }));
+              }
             }
           }
         } catch (error) {
@@ -127,6 +173,72 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
       fetchAllData();
     }
   }, [isOpen, contractId]);
+
+  // Handle scrolling to field with error
+  useEffect(() => {
+    if (scrollToField) {
+      const scrollToElement = () => {
+        let targetRef: React.RefObject<any> | null = null;
+        
+        switch (scrollToField) {
+          case 'Contract Name':
+            targetRef = contractNameRef;
+            break;
+          case 'Employee':
+            targetRef = employeeRef;
+            break;
+          case 'Start Date':
+            targetRef = startDateRef;
+            break;
+          case 'End Date':
+          case 'End Date must be after Start Date':
+            targetRef = endDateRef;
+            break;
+          case 'Job Position':
+            targetRef = jobPositionRef;
+            break;
+          case 'Contract Type':
+            targetRef = contractTypeRef;
+            break;
+          case 'Monthly Wage':
+            targetRef = monthlyWageRef;
+            break;
+          case 'Salary Structure':
+            targetRef = salaryStructureRef;
+            break;
+          case 'Schedule Pay':
+            targetRef = schedulePayRef;
+            break;
+          case 'Working Hours':
+            targetRef = workingHoursRef;
+            break;
+        }
+        
+        if (targetRef?.current) {
+          targetRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+          
+          // Focus the field if it's an input
+          if (targetRef.current.focus) {
+            targetRef.current.focus();
+          }
+          
+          // Add a subtle shake animation to draw attention
+          targetRef.current.style.animation = 'shake 0.5s ease-in-out';
+          setTimeout(() => {
+            if (targetRef?.current) {
+              targetRef.current.style.animation = '';
+            }
+          }, 500);
+        }
+      };
+      
+      // Small delay to ensure the DOM is updated
+      setTimeout(scrollToElement, 100);
+    }
+  }, [scrollToField]);
 
   const fetchEmployees = async () => {
     try {
@@ -446,11 +558,60 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validation
-    if (!form.name || !form.employee_id || !form.date_start || !form.wage || !form.resource_calendar_id) {
-      toast.error('Please fill in all required fields.');
+    // Validation for required fields
+    const requiredFields = [];
+    
+    // Basic Information validation
+    if (!form.name) requiredFields.push('Contract Name');
+    if (!form.employee_id) requiredFields.push('Employee');
+    if (!form.date_start) requiredFields.push('Start Date');
+    if (!form.date_end) requiredFields.push('End Date');
+    
+    // Date validation - ensure end_date is not earlier than start_date
+    if (form.date_start && form.date_end && new Date(form.date_end) <= new Date(form.date_start)) {
+      requiredFields.push('End Date must be after Start Date');
+    }
+    
+    // Job Details validation
+    if (!form.job_id) requiredFields.push('Job Position');
+    if (!form.contract_type_id) requiredFields.push('Contract Type');
+    
+    // Compensation validation
+    if (!form.wage || parseFloat(form.wage as string) <= 0) requiredFields.push('Monthly Wage');
+    if (!form.struct_id) requiredFields.push('Salary Structure');
+    if (!form.schedule_pay) requiredFields.push('Schedule Pay');
+    
+    // Schedule validation
+    if (!form.resource_calendar_id) requiredFields.push('Working Hours');
+    
+    if (requiredFields.length > 0) {
+      setValidationErrors(requiredFields);
+      
+      // Determine which tab contains the first error field and switch to it
+      const firstErrorField = requiredFields[0];
+      let targetTab = 'basicInformation';
+      
+      if (['Job Position', 'Contract Type'].includes(firstErrorField)) {
+        targetTab = 'jobDetails';
+      } else if (['Monthly Wage', 'Salary Structure', 'Schedule Pay'].includes(firstErrorField)) {
+        targetTab = 'compensation';
+      } else if (['Working Hours'].includes(firstErrorField)) {
+        targetTab = 'schedule';
+      }
+      
+      // Switch to the correct tab
+      setActiveTab(targetTab);
+      
+      // Small delay to ensure tab switch completes before scrolling
+      setTimeout(() => {
+        setScrollToField(firstErrorField);
+      }, 150);
       return;
     }
+    
+    // Clear validation errors if all required fields are filled
+    setValidationErrors([]);
+    setScrollToField(null);
 
     setSaving(true);
     try {
@@ -536,6 +697,13 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
+      <style jsx>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+      `}</style>
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
@@ -594,23 +762,37 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
               <div className="col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Contract Name *</label>
                 <input
+                  ref={contractNameRef}
                   type="text"
                   value={form.name || ''}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    validationErrors.includes('Contract Name') 
+                      ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
+                      : 'border-gray-300'
+                  }`}
                   placeholder="Enter contract name"
                   required
                 />
+                {validationErrors.includes('Contract Name') && (
+                  <p className="text-xs text-red-600 mt-1">Contract Name is required</p>
+                )}
               </div>
               <div className="col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee *</label>
-                <CommonSelect
-                  fieldKey="employee_id"
-                  label="Employee"
-                  value={form.employee_id}
-                  options={dropdownOptions.employees}
-                  onChange={handleInputChange}
-                />
+                <div ref={employeeRef}>
+                  <CommonSelect
+                    fieldKey="employee_id"
+                    label="Employee"
+                    value={form.employee_id}
+                    options={dropdownOptions.employees}
+                    onChange={handleInputChange}
+                    hasError={validationErrors.includes('Employee')}
+                  />
+                </div>
+                {validationErrors.includes('Employee') && (
+                  <p className="text-xs text-red-600 mt-1">Employee is required</p>
+                )}
                 {dropdownOptions.employees.length === 0 && (
                   <p className="text-xs text-orange-600 mt-1">
                     No available employees. All employees already have active contracts.
@@ -636,15 +818,21 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
             {/* Second row: Job Position, Start Date, End Date (with right padding for icon) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pr-20 sm:pr-24">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Job Position</label>
-                <CommonSelect
-                  fieldKey="job_id"
-                  label="Job Position"
-                  value={form.job_id}
-                  options={dropdownOptions.jobs}
-                  onChange={handleInputChange}
-                  disabled={!!selectedEmployee} // Readonly when employee is selected
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Job Position *</label>
+                <div ref={jobPositionRef}>
+                  <CommonSelect
+                    fieldKey="job_id"
+                    label="Job Position"
+                    value={form.job_id}
+                    options={dropdownOptions.jobs}
+                    onChange={handleInputChange}
+                    disabled={!!selectedEmployee} // Readonly when employee is selected
+                    hasError={validationErrors.includes('Job Position')}
+                  />
+                </div>
+                {validationErrors.includes('Job Position') && (
+                  <p className="text-xs text-red-600 mt-1">Job Position is required</p>
+                )}
                 {selectedEmployee && (
                   <p className="text-xs text-gray-500 mt-1">Auto-filled from employee data</p>
                 )}
@@ -652,21 +840,37 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label>
                 <input
+                  ref={startDateRef}
                   type="date"
                   value={form.date_start || ''}
                   onChange={(e) => handleInputChange('date_start', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    validationErrors.includes('Start Date') 
+                      ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
+                      : 'border-gray-300'
+                  }`}
                   required
                 />
+                {validationErrors.includes('Start Date') && (
+                  <p className="text-xs text-red-600 mt-1">Start Date is required</p>
+                )}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+              <div ref={endDateRef}>
+                <label className="block text-sm font-medium text-gray-700 mb-1">End Date *</label>
                 <input
                   type="date"
                   value={form.date_end || ''}
                   onChange={(e) => handleInputChange('date_end', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    validationErrors.includes('End Date') || validationErrors.includes('End Date must be after Start Date') ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  required
                 />
+                {(validationErrors.includes('End Date') || validationErrors.includes('End Date must be after Start Date')) && (
+                  <p className="text-xs text-red-600 mt-1">
+                    {validationErrors.includes('End Date must be after Start Date') ? 'End Date must be after Start Date' : 'End Date is required'}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -768,14 +972,20 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Contract Type</label>
-                      <CommonSelect
-                        fieldKey="contract_type_id"
-                        label="Contract Type"
-                        value={form.contract_type_id}
-                        options={dropdownOptions.contractTypes}
-                        onChange={handleInputChange}
-                      />
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Contract Type *</label>
+                      <div ref={contractTypeRef}>
+                        <CommonSelect
+                          fieldKey="contract_type_id"
+                          label="Contract Type"
+                          value={form.contract_type_id}
+                          options={dropdownOptions.contractTypes}
+                          onChange={handleInputChange}
+                          hasError={validationErrors.includes('Contract Type')}
+                        />
+                      </div>
+                      {validationErrors.includes('Contract Type') && (
+                        <p className="text-xs text-red-600 mt-1">Contract Type is required</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -807,23 +1017,37 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                       <div className="relative">
                         <span className="absolute left-3 top-2.5 text-gray-500">$</span>
                         <input
+                          ref={monthlyWageRef}
                           type="number"
                           value={form.wage || ''}
                           onChange={(e) => handleInputChange('wage', e.target.value)}
-                          className="w-full border border-gray-300 rounded-md pl-8 pr-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className={`w-full border rounded-md pl-8 pr-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                            validationErrors.includes('Monthly Wage') 
+                              ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
+                              : 'border-gray-300'
+                          }`}
                           placeholder="0.00"
                           step="0.01"
                           min="0"
                           required
                         />
+                        {validationErrors.includes('Monthly Wage') && (
+                          <p className="text-xs text-red-600 mt-1">Monthly Wage is required and must be greater than 0</p>
+                        )}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Schedule Pay</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Schedule Pay *</label>
                       <select
+                        ref={schedulePayRef}
                         value={form.schedule_pay || ''}
                         onChange={(e) => handleInputChange('schedule_pay', e.target.value)}
-                        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                          validationErrors.includes('Schedule Pay') 
+                            ? 'border-red-500 focus:ring-red-500 focus:border-red-500' 
+                            : 'border-gray-300'
+                        }`}
+                        required
                       >
                         <option value="">Select Schedule</option>
                         <option value="monthly">Monthly</option>
@@ -832,16 +1056,25 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                         <option value="quarterly">Quarterly</option>
                         <option value="yearly">Yearly</option>
                       </select>
+                      {validationErrors.includes('Schedule Pay') && (
+                        <p className="text-xs text-red-600 mt-1">Schedule Pay is required</p>
+                      )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Salary Structure</label>
-                      <CommonSelect
-                        fieldKey="struct_id"
-                        label="Salary Structure"
-                        value={form.struct_id}
-                        options={dropdownOptions.salaryStructures}
-                        onChange={handleInputChange}
-                      />
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Salary Structure *</label>
+                      <div ref={salaryStructureRef}>
+                        <CommonSelect
+                          fieldKey="struct_id"
+                          label="Salary Structure"
+                          value={form.struct_id}
+                          options={dropdownOptions.salaryStructures}
+                          onChange={handleInputChange}
+                          hasError={validationErrors.includes('Salary Structure')}
+                        />
+                      </div>
+                      {validationErrors.includes('Salary Structure') && (
+                        <p className="text-xs text-red-600 mt-1">Salary Structure is required</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -868,14 +1101,20 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Working Hours *</label>
-                      <CommonSelect
-                        fieldKey="resource_calendar_id"
-                        label="Working Hours"
-                        value={form.resource_calendar_id}
-                        options={dropdownOptions.calendars}
-                        onChange={handleInputChange}
-                        disabled={!!selectedEmployee} // Readonly when employee is selected
-                      />
+                      <div ref={workingHoursRef}>
+                        <CommonSelect
+                          fieldKey="resource_calendar_id"
+                          label="Working Hours"
+                          value={form.resource_calendar_id}
+                          options={dropdownOptions.calendars}
+                          onChange={handleInputChange}
+                          disabled={!!selectedEmployee} // Readonly when employee is selected
+                          hasError={validationErrors.includes('Working Hours')}
+                        />
+                      </div>
+                      {validationErrors.includes('Working Hours') && (
+                        <p className="text-xs text-red-600 mt-1">Working Hours is required</p>
+                      )}
                       {selectedEmployee && (
                         <p className="text-xs text-gray-500 mt-1">Auto-filled from employee data</p>
                       )}

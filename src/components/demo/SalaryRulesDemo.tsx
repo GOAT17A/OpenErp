@@ -49,7 +49,8 @@ const SalaryRulesDemo: React.FC = () => {
       <SalaryRuleTable
         data={salaryRules}
         loading={loading}
-        onRefresh={handleRefresh}
+        onSalaryRuleCreated={handleRefresh}
+        onSalaryRuleUpdated={handleRefresh}
       />
 
       <ToastContainer position="top-right" />

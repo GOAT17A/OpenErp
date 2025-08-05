@@ -1,4 +1,5 @@
 import React from 'react';
+import './CommonSelect.scss';
 
 type OptionType = {
   id: string | number;
@@ -13,6 +14,8 @@ type CommonSelectProps = {
   onChange: (fieldKey: string, value: any) => void;
   hideNoneOption?: boolean;
   isMulti?: boolean;
+  disabled?: boolean;
+  className?: string;
 };
 
 const CommonSelect: React.FC<CommonSelectProps> = ({
@@ -23,6 +26,8 @@ const CommonSelect: React.FC<CommonSelectProps> = ({
   onChange,
   hideNoneOption = false,
   isMulti = false,
+  disabled = false,
+  className = '',
 }) => {
     let selectedValue: any = isMulti ? [] : '';
 
@@ -57,19 +62,24 @@ const CommonSelect: React.FC<CommonSelectProps> = ({
   };
 
   return (
+    <div className="common-select">
+      <div className="select-container">
         <select
-      value={selectedValue || (isMulti ? [] : '')}
-      onChange={handleChange}
-      multiple={isMulti}
-      className="border p-2 rounded w-full bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-    >
-      {!hideNoneOption && <option value="">-- None --</option>}
-      {options.map(option => (
-        <option key={option.id} value={option.id}>
-          {option.name}
-        </option>
-      ))}
-    </select>
+          value={selectedValue || (isMulti ? [] : '')}
+          onChange={handleChange}
+          multiple={isMulti}
+          disabled={disabled}
+          className={`${className}`}
+        >
+          {!hideNoneOption && <option value="">-- None --</option>}
+          {options.map(option => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
   );
 };
 

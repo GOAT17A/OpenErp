@@ -149,7 +149,7 @@ export const fetchManagers = async () => {
 
 export const fetchWorkLocations = async () => {
   const res = await axiosInstance.post('/web/dataset/call_kw/hr.work.location', {
-    jsonrpc: '2.0', method: 'call', params: { model: 'hr.work.location', method: 'search_read', args: [], kwargs: { fields: ['id', 'name'] } }
+    jsonrpc: '2.0', method: 'call', params: { model: 'hr.work.location', method: 'search_read', args: [], kwargs: { fields: ['id', 'name', 'address_id'] } }
   });
   return res.data.result || [];
 };

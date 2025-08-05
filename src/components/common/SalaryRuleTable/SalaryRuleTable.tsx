@@ -111,6 +111,8 @@ const SalaryRuleTable: React.FC<SalaryRuleTableProps> = ({
         isOpen={isFormOpen}
         onClose={handleFormClose}
         salaryRuleId={selectedSalaryRuleId as any}
+        onSalaryRuleCreated={handleSalaryRuleCreated}
+        onSalaryRuleUpdated={handleSalaryRuleUpdated}
       />
     </div>
   );

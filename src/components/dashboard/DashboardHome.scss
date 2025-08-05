@@ -43,16 +43,17 @@
 
 .dashboard-home__modules {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: flex-start;
+  align-items: flex-start;
   flex-wrap: wrap;
   margin-bottom: 0.5rem;
   width: 100%;
+  gap: 1rem; 
 }
 
 .dashboard-home__module {
-  flex: 0 1 auto;
-  min-width: 140px;
-  max-width: 180px;
+  flex: 0 0 auto;
+  width: 160px;
   background: #fff;
   border: 1px solid #eaeaea;
   border-radius: 12px;
@@ -60,8 +61,8 @@
   padding: 1.2rem 0.8rem 0.8rem 0.8rem;
   text-align: center;
   transition: all 0.2s ease;
+  min-height: 150px;
   cursor: pointer;
-  margin: 0.5rem;
   
   &:hover {
     border: 1.5px solid #a0b4e6;

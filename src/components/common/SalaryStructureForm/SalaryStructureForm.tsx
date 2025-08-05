@@ -45,6 +45,7 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
   const [ruleCategories, setRuleCategories] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'basicInformation' | 'salaryRules'>('basicInformation');
   const [rulesLoading, setRulesLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<{[key: string]: string}>({});
 
   // Load existing structure data when editing
   useEffect(() => {
@@ -85,6 +86,9 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
   useEffect(() => {
     const loadData = async () => {
       if (!isOpen) return;
+      
+      // Clear validation errors when form opens
+      setValidationErrors({});
       
       try {
         setLoading(true);
@@ -127,6 +131,31 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
 
   const handleInputChange = (key: string, value: any) => {
     setForm(prev => ({ ...prev, [key]: value }));
+    // Clear validation error for this field when user starts typing
+    if (validationErrors[key]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[key];
+        return newErrors;
+      });
+    }
+  };
+
+  const validateBasicInformation = () => {
+    const errors: {[key: string]: string} = {};
+
+    // Name validation
+    if (!form.name || form.name.trim() === '') {
+      errors.name = 'Name is required';
+    }
+
+    // Code validation
+    if (!form.code || form.code.trim() === '') {
+      errors.code = 'Code is required';
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleRuleSelection = (ruleId: number, selected: boolean) => {
@@ -147,8 +176,10 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.name || !form.code) {
-      toast.error('Name and Code are required.');
+    // Validate Basic Information tab
+    if (!validateBasicInformation()) {
+      setActiveTab('basicInformation');
+      toast.error('Please fix the validation errors in Basic Information tab.');
       return;
     }
 
@@ -204,6 +235,12 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
     { id: 'salaryRules', label: 'Salary Rules' },
   ];
 
+  const handleTabChange = (tabId: string) => {
+    setActiveTab(tabId as any);
+    // Clear validation errors when switching tabs
+    setValidationErrors({});
+  };
+
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
@@ -221,7 +258,10 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
             )}
           </div>
           <button
-            onClick={onClose}
+            onClick={() => {
+              setValidationErrors({});
+              onClose();
+            }}
             className="text-gray-400 hover:text-gray-600 text-xl font-bold"
           >
             ×
@@ -245,7 +285,7 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'border-blue-500 text-blue-600'
@@ -275,10 +315,15 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
                       type="text"
                       value={form.name}
                       onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        validationErrors.name ? 'border-red-500' : 'border-gray-300'
+                      }`}
                       placeholder="Enter structure name"
                       required
                     />
+                    {validationErrors.name && (
+                      <p className="mt-1 text-sm text-red-600">{validationErrors.name}</p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Code *</label>
@@ -286,10 +331,15 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
                       type="text"
                       value={form.code}
                       onChange={(e) => handleInputChange('code', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        validationErrors.code ? 'border-red-500' : 'border-gray-300'
+                      }`}
                       placeholder="Enter structure code"
                       required
                     />
+                    {validationErrors.code && (
+                      <p className="mt-1 text-sm text-red-600">{validationErrors.code}</p>
+                    )}
                   </div>
                 </div>
 
@@ -400,7 +450,10 @@ const SalaryStructureForm: React.FC<SalaryStructureFormProps> = ({
           <div className="flex items-center justify-end gap-4 p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                setValidationErrors({});
+                onClose();
+              }}
               className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
               Cancel

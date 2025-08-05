@@ -9,6 +9,35 @@ import employeeicon from '../../assets/Login/Employeeicon.svg';
 import accountingicon from '../../assets/Login/Accontingicon.svg';
 import businessLogo from '../../assets/company/businessLogo.jpeg'
 
+interface ModuleFeature {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+const moduleFeatures: ModuleFeature[] = [
+  {
+    icon: cpficon,
+    title: 'CPF',
+    description: 'Central Provident Fund Management'
+  },
+  {
+    icon: employeeicon,
+    title: 'Employee',
+    description: 'HR Management & Payroll Processing'
+  },
+  {
+    icon: accountingicon,
+    title: 'Finance & Accounting',
+    description: 'Financial Records & Tax Reporting'
+  },
+  {
+    icon: cpficon,
+    title: 'Inventory Management',
+    description: 'Inventory Management & Tracking'
+  }
+];
+
 interface LoginPageProps {
   onLogin: () => void;
 }
@@ -49,6 +78,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
   return (
     <div className="login-page">
+      {/* Business Logo in top right corner */}
+      <div className="login-page__business-logo">
+        <img src={businessLogo} alt="Business Logo" />
+      </div>
+      
       <div className="login-page__left">                
         <div className="login-page__hero">
           <h2>KIPTRACK – The Smart Business Platform for SMEs</h2>
@@ -61,41 +95,19 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         </div>
 
         <div className="login-page__features">
-          <div className="login-page__feature">
-            <div className="login-page__feature-icon">
-              <div className="login-page__feature-circle">
-                <img src={cpficon} alt="CPF" />
+          {moduleFeatures.map((feature, index) => (
+            <div className="login-page__feature" key={index}>
+              <div className="login-page__feature-icon">
+                <div className="login-page__feature-circle">
+                  <img src={feature.icon} alt={feature.title} />
+                </div>
+              </div>
+              <div className="login-page__feature-content">
+                <h3>{feature.title}</h3> 
+                <p>{feature.description}</p>
               </div>
             </div>
-            <div className="login-page__feature-content">
-              <h4>CPF</h4>
-              <p>Central Provident Fund <br />Management</p>
-            </div>
-          </div>
-
-          <div className="login-page__feature">
-            <div className="login-page__feature-icon">
-              <div className="login-page__feature-circle">
-                <img src={employeeicon} alt="Employee" />
-              </div>
-            </div>
-            <div className="login-page__feature-content">
-              <h4>Employee</h4>
-              <p>HR Management & Payroll Processing</p>
-            </div>
-          </div>
-
-          <div className="login-page__feature">
-            <div className="login-page__feature-icon">
-              <div className="login-page__feature-circle">
-                <img src={accountingicon} alt="Accounting" />
-              </div>
-            </div>
-            <div className="login-page__feature-content">
-              <h4>Finance & Accounting</h4>
-              <p>Financial Records & Tax Reporting</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -148,7 +160,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </form>
 
           <div className="login-page__footer">
-            <span>Manage Database | Powered by KIPTRACK</span>
+            {/* <span>Manage Database | Powered by KIPTRACK</span> */}
           </div>
         </div>
       </div>

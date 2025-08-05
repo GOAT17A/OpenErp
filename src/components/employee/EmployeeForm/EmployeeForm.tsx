@@ -4,6 +4,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import CommonSelect from '../../common/CommnSelect/CommonSelect';
 import Breadcrumb from '../../common/Breadcrumb/Breadcrumb';
+import axiosInstance from '../../../services/axiosInstance';
 import {
   createEmployee,
   updateEmployee,
@@ -178,11 +179,37 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     departments: [], jobs: [], managers: [], coaches: [], workLocations: [], addresses: [], calendars: [], companies: [], users: [], citizenshipCountries: [], tags: [], states: [],
   });
   const workPermitFileInputRef = useRef<HTMLInputElement>(null);
-
+  const [validationErrors, setValidationErrors] = useState<{[key: string]: string}>({});
+  const [scrollToField, setScrollToField] = useState<string | null>(null);
+  const [addressManuallySelected, setAddressManuallySelected] = useState(false);
+  
+  // Refs for scrolling to fields
+  const nameRef = useRef<HTMLInputElement>(null);
+  const birthdayRef = useRef<HTMLInputElement>(null);
+  const genderRef = useRef<HTMLSelectElement>(null);
+  const countryIdRef = useRef<HTMLDivElement>(null);
+  const cpfAccountNumberRef = useRef<HTMLInputElement>(null);
+  const sgResidencyStatusRef = useRef<HTMLDivElement>(null);
+  const prStartDateRef = useRef<HTMLInputElement>(null);
+  const cpfContributionOptionRef = useRef<HTMLSelectElement>(null);
+  const employeeTypeRef = useRef<HTMLSelectElement>(null);
+  const badgeIdRef = useRef<HTMLDivElement>(null);
 
 
   useEffect(() => {
     if (isOpen) {
+      // Clear validation errors when form opens
+      setValidationErrors({});
+      
+      // Reset form to initial state when opening for new employee
+      if (!employeeId) {
+        setForm(initialFormState);
+        setWorkPermitFileName('');
+        setExistingWorkPermitDoc(null);
+        setActiveTab('workInformation');
+        setAddressManuallySelected(false);
+      }
+      
       const fetchAllData = async () => {
         setLoading(true);
       try {
@@ -199,10 +226,15 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
             setExistingWorkPermitDoc(employeeData.has_work_permit);
             setWorkPermitFileName('work_permit_document.pdf');
           }
+
+          // Set default CPF contribution option for existing SPR employees
+          if (employeeData.sg_residency_status === 'spr' && !employeeData.cpf_contribution_option) {
+            setForm(prev => ({ ...prev, cpf_contribution_option: 'G/G' }));
+          }
         }
       } catch (error) {
         toast.error('Failed to load initial data.');
-        console.error(error);
+        console.error(error); 
       } finally {
         setLoading(false);
       }
@@ -212,8 +244,151 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     }
   }, [isOpen, employeeId]);
 
+  // Auto-set default CPF contribution option when user selects SPR
+  useEffect(() => {
+    if (form.sg_residency_status === 'spr' && !form.cpf_contribution_option) {
+      setForm(prev => ({ ...prev, cpf_contribution_option: 'G/G' }));
+    }
+  }, [form.sg_residency_status]);
+
+  // Auto-populate Work Address when Work Location is selected
+  useEffect(() => {
+    if (form.work_location_id && dropdownOptions.workLocations.length > 0 && !addressManuallySelected) {
+      const selectedWorkLocation = dropdownOptions.workLocations.find(
+        (location: any) => (Array.isArray(form.work_location_id) ? form.work_location_id[0] : form.work_location_id) === location.id
+      );
+      
+      if (selectedWorkLocation && selectedWorkLocation.address_id && selectedWorkLocation.address_id[0]) {
+        // Find the corresponding address in the addresses list
+        const correspondingAddress = dropdownOptions.addresses.find(
+          (address: any) => address.id === selectedWorkLocation.address_id[0]
+        );
+        
+        if (correspondingAddress) {
+          setForm(prev => ({ 
+            ...prev, 
+            address_id: [correspondingAddress.id, correspondingAddress.name] 
+          }));
+        }
+      }
+    } else if (!form.work_location_id) {
+      // Clear Work Address when Work Location is cleared
+      setForm(prev => ({ 
+        ...prev, 
+        address_id: '' 
+      }));
+      setAddressManuallySelected(false);
+    }
+  }, [form.work_location_id, dropdownOptions.workLocations, dropdownOptions.addresses, addressManuallySelected]);
+
+  // Reset form when employeeId changes (switching between new and edit modes)
+  useEffect(() => {
+    if (isOpen && !employeeId) {
+      setForm(initialFormState);
+      setWorkPermitFileName('');
+      setExistingWorkPermitDoc(null);
+      setActiveTab('workInformation');
+      setValidationErrors({});
+      setScrollToField(null);
+      setAddressManuallySelected(false);
+    }
+  }, [employeeId, isOpen]);
+
+  // Handle scrolling to field with error
+  useEffect(() => {
+    if (scrollToField) {
+      const scrollToElement = () => {
+        let targetRef: React.RefObject<any> | null = null;
+        
+        switch (scrollToField) {
+          case 'name':
+            targetRef = nameRef;
+            break;
+          case 'birthday':
+            targetRef = birthdayRef;
+            break;
+          case 'gender':
+            targetRef = genderRef;
+            break;
+          case 'country_id':
+            targetRef = countryIdRef;
+            break;
+          case 'cpf_account_number':
+            targetRef = cpfAccountNumberRef;
+            break;
+          case 'sg_residency_status':
+            targetRef = sgResidencyStatusRef;
+            break;
+          case 'pr_start_date':
+            targetRef = prStartDateRef;
+            break;
+          case 'cpf_contribution_option':
+            targetRef = cpfContributionOptionRef;
+            break;
+          case 'employee_type':
+            targetRef = employeeTypeRef;
+            break;
+          case 'barcode':
+            targetRef = badgeIdRef;
+            break;
+        }
+        
+        if (targetRef?.current) {
+          targetRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+          
+          // Focus the field if it's an input
+          if (targetRef.current.focus) {
+            targetRef.current.focus();
+          }
+          
+          // Add a subtle shake animation to draw attention
+          targetRef.current.style.animation = 'shake 0.5s ease-in-out';
+          setTimeout(() => {
+            if (targetRef?.current) {
+              targetRef.current.style.animation = '';
+            }
+          }, 500);
+        }
+      };
+      
+      // Small delay to ensure the DOM is updated
+      setTimeout(scrollToElement, 100);
+    }
+  }, [scrollToField]);
+
   const handleInputChange = (key: string, value: any) => {
     setForm(prev => ({ ...prev, [key]: value }));
+    
+    // Track when address is manually selected
+    if (key === 'address_id' && value) {
+      setAddressManuallySelected(true);
+    }
+    
+    // Clear validation error for this field when user starts typing
+    if (validationErrors[key]) {
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[key];
+        return newErrors;
+      });
+    }
+  };
+
+  const handleGenerateBadgeId = () => {
+    try {
+      // Generate a random barcode following the Odoo pattern: '041' + 9 random digits
+      const randomDigits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join('');
+      const generatedBadgeId = '041' + randomDigits;
+      
+      setForm(prev => ({ ...prev, barcode: generatedBadgeId }));
+      toast.success('Badge ID generated successfully!');
+    } catch (error: any) {
+      console.error('Failed to generate badge ID:', error);
+      toast.error('Failed to generate Badge ID');
+    }
   };
 
 
@@ -274,11 +449,119 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     }
   };
 
+  const validatePersonalInformation = () => {
+    const errors: {[key: string]: string} = {};
+
+    // Birthday validation
+    if (!form.birthday) {
+      errors.birthday = 'Birthday is required';
+    } else {
+      const birthday = new Date(form.birthday);
+      const today = new Date();
+      if (birthday > today) {
+        errors.birthday = 'Birthday cannot be in the future';
+      }
+    }
+
+    // Gender validation
+    if (!form.gender) {
+      errors.gender = 'Gender is required';
+    }
+
+    // Nationality validation
+    if (!form.country_id) {
+      errors.country_id = 'Nationality is required';
+    }
+
+    // Singapore-specific validations
+    const singaporeCountry = dropdownOptions.citizenshipCountries?.find((c: any) => c.name.toLowerCase().includes('singapore'));
+    const isSingapore = singaporeCountry && form.country_id && (Array.isArray(form.country_id) ? form.country_id[0] : form.country_id) == singaporeCountry.id;
+
+    if (isSingapore) {
+      // CPF Account Number validation for Singapore
+      if (!form.cpf_account_number) {
+        errors.cpf_account_number = 'CPF Account Number is required for Singapore nationals';
+      } else if (!/^\d{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
+        errors.cpf_account_number = 'CPF Account Number must be 9 digits';
+      }
+
+      // Singapore Residency Status validation
+      if (!form.sg_residency_status) {
+        errors.sg_residency_status = 'Singapore Residency Status is required';
+      }
+
+      // PR Granted Date validation for SPR
+      if (form.sg_residency_status === 'spr' && !form.pr_start_date) {
+        errors.pr_start_date = 'PR Granted Date is required for Singapore Permanent Residents';
+      } else if (form.sg_residency_status === 'spr' && form.pr_start_date) {
+        const prDate = new Date(form.pr_start_date);
+        const today = new Date();
+        if (prDate > today) {
+          errors.pr_start_date = 'PR Granted Date cannot be in the future';
+        }
+      }
+
+      // SPR Contribution Option validation for SPR
+      if (form.sg_residency_status === 'spr' && !form.cpf_contribution_option) {
+        errors.cpf_contribution_option = 'SPR Contribution Option is required for Singapore Permanent Residents';
+      }
+    }
+
+    setValidationErrors(errors);
+    
+    // If there are errors, scroll to the first one
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = Object.keys(errors)[0];
+      setScrollToField(firstErrorField);
+    }
+    
+    return Object.keys(errors).length === 0;
+  };
+
+  const validateHRSettings = () => {
+    const errors: {[key: string]: string} = {};
+
+    // Employee Type validation
+    if (!form.employee_type) {
+      errors.employee_type = 'Employee Type is required';
+    }
+
+    // Badge ID validation
+    if (!form.barcode) {
+      errors.barcode = 'Badge ID is required. Please generate one.';
+    }
+
+    setValidationErrors(errors);
+    
+    // If there are errors, scroll to the first one
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = Object.keys(errors)[0];
+      setScrollToField(firstErrorField);
+    }
+    
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.birthday) {
-      toast.error('Birthday is required.');
+    
+    // Validate Personal Information tab
+    if (!validatePersonalInformation()) {
       setActiveTab('personalInformation');
+      // Small delay to ensure tab switch completes before scrolling
+      setTimeout(() => {
+        // The scroll will be handled by the validatePersonalInformation function
+      }, 150);
+      return;
+    }
+
+    // Validate HR Settings tab
+    if (!validateHRSettings()) {
+      setActiveTab('hrSettings');
+      // Small delay to ensure tab switch completes before scrolling
+      setTimeout(() => {
+        // The scroll will be handled by the validateHRSettings function
+      }, 150);
       return;
     }
 
@@ -383,6 +666,22 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     { id: 'hrSettings', label: 'HR Settings' },
   ];
 
+  const handleTabChange = (tabId: string) => {
+    setActiveTab(tabId);
+    // Clear validation errors when switching tabs
+    setValidationErrors({});
+  };
+
+  const handleClose = () => {
+    setValidationErrors({});
+    setForm(initialFormState);
+    setWorkPermitFileName('');
+    setExistingWorkPermitDoc(null);
+    setActiveTab('workInformation');
+    setAddressManuallySelected(false);
+    onClose();
+  };
+
   if (!isOpen) return <></>;
 
   // Check if Singapore is selected as nationality
@@ -391,6 +690,13 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
+      <style jsx>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+      `}</style>
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
@@ -422,7 +728,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
               </span>
             </div>
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="text-gray-400 hover:text-gray-600 text-xl font-bold"
             >
               ×
@@ -486,6 +792,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
               <div className="col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee's Name</label>
                 <input
+                  ref={nameRef}
                   type="text"
                   value={form.name || ''}
                   onChange={(e) => handleInputChange('name', e.target.value)}
@@ -572,7 +879,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                   className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${activeTab === tab.id
                       ? 'border-blue-500 text-blue-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -611,7 +918,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Work Address</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Work Address
+                        {form.work_location_id && form.address_id && (
+                          <span className="ml-2 text-xs text-blue-600 font-normal">
+                            (Auto-filled from Work Location)
+                          </span>
+                        )}
+                      </label>
                       <CommonSelect
                         fieldKey="address_id"
                         label="Work Address"
@@ -715,25 +1029,37 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Birthday *</label>
                     <input
+                      ref={birthdayRef}
                       type="date"
                       value={form.birthday || ''}
                       onChange={(e) => handleInputChange('birthday', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        validationErrors.birthday ? 'border-red-500' : 'border-gray-300'
+                      }`}
                       required
                     />
+                    {validationErrors.birthday && (
+                      <p className="mt-1 text-sm text-red-600">{validationErrors.birthday}</p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
                     <select
+                      ref={genderRef}
                       value={form.gender || ''}
                       onChange={(e) => handleInputChange('gender', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        validationErrors.gender ? 'border-red-500' : 'border-gray-300'
+                      }`}
                     >
                       <option value="">Select Gender</option>
                       <option value="male">Male</option>
                       <option value="female">Female</option>
                       <option value="other">Other</option>
                     </select>
+                    {validationErrors.gender && (
+                      <p className="mt-1 text-sm text-red-600">{validationErrors.gender}</p>
+                    )}
                   </div>
                 </div>
 
@@ -914,13 +1240,18 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">Nationality (Country)</label>
-                          <CommonSelect
-                            fieldKey="country_id"
-                            label="Nationality (Country)"
-                            value={form.country_id}
-                            options={dropdownOptions.citizenshipCountries}
-                            onChange={handleInputChange}
-                          />
+                          <div ref={countryIdRef} className={validationErrors.country_id ? 'border border-red-500 rounded-md' : ''}>
+                            <CommonSelect
+                              fieldKey="country_id"
+                              label="Nationality (Country)"
+                              value={form.country_id}
+                              options={dropdownOptions.citizenshipCountries}
+                              onChange={handleInputChange}
+                            />
+                          </div>
+                          {validationErrors.country_id && (
+                            <p className="mt-1 text-sm text-red-600">{validationErrors.country_id}</p>
+                          )}
                         </div>
                         
                         {/* Singapore-specific fields */}
@@ -928,7 +1259,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                           <>
                             <div>
                               <label className="block text-sm font-medium text-gray-700 mb-1">Singapore Residency Status</label>
-                              <div className="flex items-center gap-6 mt-2">
+                              <div ref={sgResidencyStatusRef} className={`flex items-center gap-6 mt-2 ${validationErrors.sg_residency_status ? 'border border-red-500 rounded-md p-2' : ''}`}>
                                 <label className="flex items-center gap-2">
                                   <input
                                     type="radio"
@@ -945,47 +1276,74 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                                     name="sg_residency_status"
                                     value="spr"
                                     checked={form.sg_residency_status === 'spr'}
-                                    onChange={() => handleInputChange('sg_residency_status', 'spr')}
+                                    onChange={() => {
+                                      handleInputChange('sg_residency_status', 'spr');
+                                      // Set default CPF contribution option for SPR
+                                      if (!form.cpf_contribution_option) {
+                                        handleInputChange('cpf_contribution_option', 'G/G');
+                                      }
+                                    }}
                                   />
                                   <span>Singapore Permanent Resident (SPR)</span>
                                 </label>
                               </div>
+                              {validationErrors.sg_residency_status && (
+                                <p className="mt-1 text-sm text-red-600">{validationErrors.sg_residency_status}</p>
+                              )}
                             </div>
                             
                             {form.sg_residency_status === 'spr' && (
                               <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">PR Granted Date</label>
                                 <input
+                                  ref={prStartDateRef}
                                   type="date"
                                   value={form.pr_start_date || ''}
                                   onChange={(e) => handleInputChange('pr_start_date', e.target.value)}
-                                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                                    validationErrors.pr_start_date ? 'border-red-500' : 'border-gray-300'
+                                  }`}
                                 />
+                                {validationErrors.pr_start_date && (
+                                  <p className="mt-1 text-sm text-red-600">{validationErrors.pr_start_date}</p>
+                                )}
                               </div>
                             )}
                             
                             <div>
                               <label className="block text-sm font-medium text-gray-700 mb-1">CPF Account Number</label>
                               <input
+                                ref={cpfAccountNumberRef}
                                 type="text"
                                 value={form.cpf_account_number || ''}
                                 onChange={(e) => handleInputChange('cpf_account_number', e.target.value)}
-                                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                                  validationErrors.cpf_account_number ? 'border-red-500' : 'border-gray-300'
+                                }`}
                                 placeholder="Enter CPF Account Number"
                               />
+                              {validationErrors.cpf_account_number && (
+                                <p className="mt-1 text-sm text-red-600">{validationErrors.cpf_account_number}</p>
+                              )}
                             </div>
                             
                             {form.sg_residency_status === 'spr' && (
                               <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">SPR Contribution Option</label>
                                 <select
+                                  ref={cpfContributionOptionRef}
                                   value={form.cpf_contribution_option || 'G/G'}
                                   onChange={(e) => handleInputChange('cpf_contribution_option', e.target.value)}
-                                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                                    validationErrors.cpf_contribution_option ? 'border-red-500' : 'border-gray-300'
+                                  }`}
                                 >
                                   <option value="G/G">Graduated/Graduated (Default)</option>
                                   <option value="F/G">Full Employer/Graduated Employee</option>
                                 </select>
+                                {validationErrors.cpf_contribution_option && (
+                                  <p className="mt-1 text-sm text-red-600">{validationErrors.cpf_contribution_option}</p>
+                                )}
                               </div>
                             )}
                           </>
@@ -1273,11 +1631,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                 <h3 className="text-lg font-semibold text-gray-800 mb-4">HR Settings</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Employee Type</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Employee Type *</label>
                     <select
+                      ref={employeeTypeRef}
                       value={form.employee_type || ''}
                       onChange={(e) => handleInputChange('employee_type', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        validationErrors.employee_type ? 'border-red-500' : 'border-gray-300'
+                      }`}
                     >
                       <option value="">Select Type</option>
                       <option value="employee">Employee</option>
@@ -1285,6 +1646,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                       <option value="trainee">Trainee</option>
                       <option value="contractor">Contractor</option>
                     </select>
+                    {validationErrors.employee_type && (
+                      <p className="mt-1 text-sm text-red-600">{validationErrors.employee_type}</p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">PIN</label>
@@ -1296,15 +1660,32 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                       placeholder="Enter PIN"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Barcode</label>
-                    <input
-                      type="text"
-                      value={form.barcode || ''}
-                      onChange={(e) => handleInputChange('barcode', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter Barcode"
-                    />
+                  <div ref={badgeIdRef}>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Badge ID *</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={form.barcode || ''}
+                        onChange={(e) => handleInputChange('barcode', e.target.value)}
+                        className={`flex-1 border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                          validationErrors.barcode ? 'border-red-500' : 'border-gray-300'
+                        }`}
+                        placeholder="Enter Badge ID"
+                        readOnly
+                      />
+                      {!form.barcode && (
+                        <button
+                          type="button"
+                          onClick={handleGenerateBadgeId}
+                          className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors"
+                        >
+                          Generate
+                        </button>
+                      )}
+                    </div>
+                    {validationErrors.barcode && (
+                      <p className="text-xs text-red-600 mt-1">{validationErrors.barcode}</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1315,7 +1696,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
           <div className="flex items-center justify-end gap-4 p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
               Cancel
