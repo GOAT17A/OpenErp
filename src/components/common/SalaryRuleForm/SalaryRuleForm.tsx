@@ -710,9 +710,9 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null, onSalaryRuleCrea
               onClick={() => {
                 // Reset form when canceling
                 setForm({
-                  name: '',
+                  name: '',  
                   code: '',
-                  category_id: '',
+                  category_id: '',  
                   register_id: '',
                   sequence: '',
                   condition_select: 'none',

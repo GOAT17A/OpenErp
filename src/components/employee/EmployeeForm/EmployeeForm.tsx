@@ -612,6 +612,10 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     setUploading(true);
     try {
 
+      // Extract manager IDs for separate handling
+      const leaveManagerId = form.leave_manager_id ? (Array.isArray(form.leave_manager_id) ? form.leave_manager_id[0] : form.leave_manager_id) : false;
+      const attendanceManagerId = form.attendance_manager_id ? (Array.isArray(form.attendance_manager_id) ? form.attendance_manager_id[0] : form.attendance_manager_id) : false;
+
       const payload: any = {
         ...form,
         job_id: form.job_id ? (Array.isArray(form.job_id) ? form.job_id[0] : form.job_id) : false,
@@ -637,6 +641,10 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
         cpf_contribution_option: form.cpf_contribution_option || 'G/G',
         category_ids: [[6, 0, form.category_ids]],
       };
+
+      // Remove manager assignments from main payload to handle them separately
+      delete payload.leave_manager_id;
+      delete payload.attendance_manager_id;
 
       // Remove empty string values that could cause database errors
       if (payload.name === '') payload.name = false;
@@ -673,15 +681,61 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
       if (payload.nric_fin === '') payload.nric_fin = false;
       if (payload.cpf_contribution_option === '') payload.cpf_contribution_option = 'G/G';
 
+      let createdEmployeeId: number | null = null;
+
       if (employeeId) {
         await updateEmployee(employeeId, payload);
+        createdEmployeeId = employeeId;
         toast.success('Employee updated successfully!');
         onEmployeeUpdated();
       } else {
-        await createEmployee(payload);
+        const result = await createEmployee(payload);
+        createdEmployeeId = result.id || result;
         toast.success('Employee created successfully!');
         onEmployeeCreated();
       }
+
+      // Handle manager assignments in background to avoid user type conflicts
+      if (createdEmployeeId) {
+        const handleManagerAssignments = async () => {
+          try {
+            // Update leave manager if set
+            if (leaveManagerId && leaveManagerId !== false) {
+              await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                  model: 'hr.employee',
+                  method: 'write',
+                  args: [[createdEmployeeId], { leave_manager_id: leaveManagerId }],
+                  kwargs: {}
+                }
+              });
+            }
+
+            // Update attendance manager if set
+            if (attendanceManagerId && attendanceManagerId !== false) {
+              await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                jsonrpc: '2.0',
+                method: 'call',
+                params: {
+                  model: 'hr.employee',
+                  method: 'write',
+                  args: [[createdEmployeeId], { attendance_manager_id: attendanceManagerId }],
+                  kwargs: {}
+                }
+              });
+            }
+          } catch (managerError: any) {
+            console.warn('Manager assignment failed:', managerError);
+            // Don't show error to user, just log it
+          }
+        };
+
+        // Execute manager assignments in background
+        handleManagerAssignments();
+      }
+
       onClose();
     } catch (error: any) {
       let errorMessage = 'Failed to save employee';

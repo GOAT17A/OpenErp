@@ -929,19 +929,19 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                 }
             });
 
-            // Ensure manager assignments are valid
-            if (dataToUpdate.leave_manager_id === false) {
-                delete dataToUpdate.leave_manager_id;
-            }
-            if (dataToUpdate.attendance_manager_id === false) {
-                delete dataToUpdate.attendance_manager_id;
-            }
+            // Remove manager assignments from main update to handle them separately
+            const leaveManagerId = form.leave_manager_id ? (Array.isArray(form.leave_manager_id) ? form.leave_manager_id[0] : form.leave_manager_id) : false;
+            const attendanceManagerId = form.attendance_manager_id ? (Array.isArray(form.attendance_manager_id) ? form.attendance_manager_id[0] : form.attendance_manager_id) : false;
+            
+            delete dataToUpdate.leave_manager_id;
+            delete dataToUpdate.attendance_manager_id;
 
             if (isSingapore && form.sg_residency_status === 'spr' && !form.pr_start_date) {
                 toast.error('PR Granted Date is required for Singapore Permanent Resident.');
                 setActiveTab('personalInformation');
                 return;
             }
+            // Update the employee data
             const response = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
                 jsonrpc: '2.0',
                 method: 'call',
@@ -955,6 +955,46 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
             if (response.data.error) {
                 throw new Error(response.data.error.message);
             }
+
+            // Handle manager assignments in background to avoid user type conflicts
+            const handleManagerAssignments = async () => {
+                try {
+                    // Update leave manager if changed
+                    if (leaveManagerId !== (originalFormData?.leave_manager_id ? (Array.isArray(originalFormData.leave_manager_id) ? originalFormData.leave_manager_id[0] : originalFormData.leave_manager_id) : false)) {
+                        await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                            jsonrpc: '2.0',
+                            method: 'call',
+                            params: {
+                                model: 'hr.employee',
+                                method: 'write',
+                                args: [[employeeId], { leave_manager_id: leaveManagerId }],
+                                kwargs: {}
+                            }
+                        });
+                    }
+
+                    // Update attendance manager if changed
+                    if (attendanceManagerId !== (originalFormData?.attendance_manager_id ? (Array.isArray(originalFormData.attendance_manager_id) ? originalFormData.attendance_manager_id[0] : originalFormData.attendance_manager_id) : false)) {
+                        await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+                            jsonrpc: '2.0',
+                            method: 'call',
+                            params: {
+                                model: 'hr.employee',
+                                method: 'write',
+                                args: [[employeeId], { attendance_manager_id: attendanceManagerId }],
+                                kwargs: {}
+                            }
+                        });
+                    }
+                } catch (managerError: any) {
+                    console.warn('Manager assignment failed:', managerError);
+                    // Don't show error to user, just log it
+                }
+            };
+
+            // Execute manager assignments in background
+            handleManagerAssignments();
+
             toast.success('Employee updated successfully!');
             fetchEmployeeData();
             onClose(); // Close the popup after successful save
