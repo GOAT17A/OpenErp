@@ -655,8 +655,8 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                 if (form.cpf_account_number !== originalFormData.cpf_account_number) {
                     if (!form.cpf_account_number) {
                         errors.cpf_account_number = 'CPF Account Number is required for Singapore nationals';
-                    } else if (!/^\d{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
-                        errors.cpf_account_number = 'CPF Account Number must be 9 digits';
+                    } else if (!/^[A-Za-z0-9]{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
+                        errors.cpf_account_number = 'CPF Account Number must be 9 characters (letters and numbers)';
                     }
                 }
 
@@ -699,14 +699,48 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
     const validateHRSettings = () => {
         const errors: {[key: string]: string} = {};
 
-        // Only validate if the field has been changed from original data
-        if (originalFormData && form.employee_type !== originalFormData.employee_type && !form.employee_type) {
+        // Employee Type validation - always required
+        if (!form.employee_type) {
             errors.employee_type = 'Employee Type is required';
         }
 
-        // Badge ID validation - only if changed and empty
-        if (originalFormData && form.barcode !== originalFormData.barcode && !form.barcode) {
+        // Badge ID validation - always required
+        if (!form.barcode) {
             errors.barcode = 'Badge ID is required. Please generate one.';
+        }
+
+        setValidationErrors(errors);
+        
+        // If there are errors, scroll to the first one
+        if (Object.keys(errors).length > 0) {
+            const firstErrorField = Object.keys(errors)[0];
+            setScrollToField(firstErrorField);
+        }
+        
+        return Object.keys(errors).length === 0;
+    };
+
+    const validateWorkInformation = () => {
+        const errors: {[key: string]: string} = {};
+
+        // Work Location validation - always required
+        if (!form.work_location_id) {
+            errors.work_location_id = 'Work Location is required';
+        }
+
+        // Time Off Approver validation - always required
+        if (!form.leave_manager_id) {
+            errors.leave_manager_id = 'Time Off Approver is required';
+        }
+
+        // Attendance Approver validation - always required
+        if (!form.attendance_manager_id) {
+            errors.attendance_manager_id = 'Attendance Approver is required';
+        }
+
+        // Working Hours validation - always required
+        if (!form.resource_calendar_id) {
+            errors.resource_calendar_id = 'Working Hours is required';
         }
 
         setValidationErrors(errors);
@@ -796,6 +830,16 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
             // Small delay to ensure tab switch completes before scrolling
             setTimeout(() => {
                 // The scroll will be handled by the validatePersonalInformation function
+            }, 150);
+            return;
+        }
+
+        // Validate Work Information tab
+        if (!validateWorkInformation()) {
+            setActiveTab('workInformation');
+            // Small delay to ensure tab switch completes before scrolling
+            setTimeout(() => {
+                // The scroll will be handled by the validateWorkInformation function
             }, 150);
             return;
         }
@@ -1161,7 +1205,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                 <div className="space-y-4">
                                     <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Location</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div>
+                                        {/* <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-1">Work Address</label>
                                             <CommonSelect
                                                 fieldKey="address_id"
@@ -1170,9 +1214,9 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 options={dropdownOptions.addresses}
                                                 onChange={handleInputChange}
                                             />
-                                        </div>
+                                        </div> */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Work Location</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Work Location *</label>
                                             <CommonSelect
                                                 fieldKey="work_location_id"
                                                 label="Work Location"
@@ -1180,6 +1224,9 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 options={dropdownOptions.workLocations}
                                                 onChange={handleInputChange}
                                             />
+                                            {validationErrors.work_location_id && (
+                                                <p className="mt-1 text-sm text-red-600">{validationErrors.work_location_id}</p>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -1188,7 +1235,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                     <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Approvers</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Time Off</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Time Off Approver *</label>
                                             <CommonSelect
                                                 fieldKey="leave_manager_id"
                                                 label="Time Off Approver"
@@ -1196,9 +1243,12 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 options={dropdownOptions.users}
                                                 onChange={handleInputChange}
                                             />
+                                            {validationErrors.leave_manager_id && (
+                                                <p className="mt-1 text-sm text-red-600">{validationErrors.leave_manager_id}</p>
+                                            )}
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Attendance</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Attendance Approver *</label>
                                             <CommonSelect
                                                 fieldKey="attendance_manager_id"
                                                 label="Attendance Approver"
@@ -1206,6 +1256,9 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 options={dropdownOptions.users}
                                                 onChange={handleInputChange}
                                             />
+                                            {validationErrors.attendance_manager_id && (
+                                                <p className="mt-1 text-sm text-red-600">{validationErrors.attendance_manager_id}</p>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -1214,7 +1267,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                     <h4 className="flex items-center gap-2 text-md font-medium text-gray-700">Schedule</h4>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Working Hour</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Working Hours *</label>
                                             <CommonSelect
                                                 fieldKey="resource_calendar_id"
                                                 label="Working Hours"
@@ -1222,6 +1275,9 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 options={dropdownOptions.calendars}
                                                 onChange={handleInputChange}
                                             />
+                                            {validationErrors.resource_calendar_id && (
+                                                <p className="mt-1 text-sm text-red-600">{validationErrors.resource_calendar_id}</p>
+                                            )}
                                         </div>
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
@@ -1837,7 +1893,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                 <h3 className="text-lg font-semibold text-gray-800 mb-4">HR Settings</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Employee Type</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Employee Type *</label>
                                         <select
                                             value={form.employee_type || ''}
                                             onChange={e => handleInputChange('employee_type', e.target.value)}
@@ -1854,10 +1910,6 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                         {validationErrors.employee_type && (
                                             <p className="mt-1 text-sm text-red-600">{validationErrors.employee_type}</p>
                                         )}
-                                        {/* Debug info */}
-                                        <div className="text-xs text-gray-500 mt-1">
-                                            Debug: form.employee_type = "{form.employee_type}"
-                                        </div>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">PIN</label>
@@ -1876,7 +1928,9 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 type="text"
                                                 value={form.barcode || ''}
                                                 onChange={e => handleInputChange('barcode', e.target.value)}
-                                                className="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                className={`flex-1 border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                                                    validationErrors.barcode ? 'border-red-500' : 'border-gray-300'
+                                                }`}
                                                 placeholder="Enter Badge ID"
                                                 readOnly
                                             />
@@ -1884,14 +1938,14 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                                 <button
                                                     type="button"
                                                     onClick={handleGenerateBadgeId}
-                                                    className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors"
+                                                    className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-800 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 transition-colors"
                                                 >
                                                     Generate
                                                 </button>
                                             )}
                                         </div>
-                                        {!form.barcode && (
-                                            <p className="text-xs text-red-600 mt-1">Badge ID is required. Please generate one.</p>
+                                        {validationErrors.barcode && (
+                                            <p className="mt-1 text-sm text-red-600">{validationErrors.barcode}</p>
                                         )}
                                     </div>
                                 </div>
@@ -1906,14 +1960,14 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
                                 setValidationErrors({});
                                 onClose();
                             }}
-                            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-6 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-800 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {saving ? 'Saving...' : 'Save Changes'}
                         </button>

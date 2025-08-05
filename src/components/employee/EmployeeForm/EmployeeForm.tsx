@@ -481,15 +481,15 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
       // CPF Account Number validation for Singapore
       if (!form.cpf_account_number) {
         errors.cpf_account_number = 'CPF Account Number is required for Singapore nationals';
-      } else if (!/^\d{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
-        errors.cpf_account_number = 'CPF Account Number must be 9 digits';
+      } else if (!/^[A-Za-z0-9]{9}$/.test(form.cpf_account_number.replace(/\s/g, ''))) {
+        errors.cpf_account_number = 'CPF Account Number must be 9 characters (letters and numbers)';
       }
 
       // Singapore Residency Status validation
       if (!form.sg_residency_status) {
         errors.sg_residency_status = 'Singapore Residency Status is required';
       }
-
+ 
       // PR Granted Date validation for SPR
       if (form.sg_residency_status === 'spr' && !form.pr_start_date) {
         errors.pr_start_date = 'PR Granted Date is required for Singapore Permanent Residents';
@@ -542,6 +542,40 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
     return Object.keys(errors).length === 0;
   };
 
+  const validateWorkInformation = () => {
+    const errors: {[key: string]: string} = {};
+
+    // Work Location validation
+    if (!form.work_location_id) {
+      errors.work_location_id = 'Work Location is required';
+    }
+
+    // Time Off Approver validation
+    if (!form.leave_manager_id) {
+      errors.leave_manager_id = 'Time Off Approver is required';
+    }
+
+    // Attendance Approver validation
+    if (!form.attendance_manager_id) {
+      errors.attendance_manager_id = 'Attendance Approver is required';
+    }
+
+    // Working Hours validation
+    if (!form.resource_calendar_id) {
+      errors.resource_calendar_id = 'Working Hours is required';
+    }
+
+    setValidationErrors(errors);
+    
+    // If there are errors, scroll to the first one
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = Object.keys(errors)[0];
+      setScrollToField(firstErrorField);
+    }
+    
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -551,6 +585,16 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
       // Small delay to ensure tab switch completes before scrolling
       setTimeout(() => {
         // The scroll will be handled by the validatePersonalInformation function
+      }, 150);
+      return;
+    }
+
+    // Validate Work Information tab
+    if (!validateWorkInformation()) {
+      setActiveTab('workInformation');
+      // Small delay to ensure tab switch completes before scrolling
+      setTimeout(() => {
+        // The scroll will be handled by the validateWorkInformation function
       }, 150);
       return;
     }
@@ -917,7 +961,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                     Location
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
+                    {/* <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Work Address
                         {form.work_location_id && form.address_id && (
@@ -933,9 +977,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         options={dropdownOptions.addresses}
                         onChange={handleInputChange}
                       />
-                    </div>
+                    </div> */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Work Location</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Work Location *</label>
                       <CommonSelect
                         fieldKey="work_location_id"
                         label="Work Location"
@@ -943,6 +987,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         options={dropdownOptions.workLocations}
                         onChange={handleInputChange}
                       />
+                      {validationErrors.work_location_id && (
+                        <p className="mt-1 text-sm text-red-600">{validationErrors.work_location_id}</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -957,7 +1004,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Time Off ?</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Time Off Approver *</label>
                       <CommonSelect
                         fieldKey="leave_manager_id"
                         label="Time Off Approver"
@@ -965,9 +1012,12 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         options={dropdownOptions.users}
                         onChange={handleInputChange}
                       />
+                      {validationErrors.leave_manager_id && (
+                        <p className="mt-1 text-sm text-red-600">{validationErrors.leave_manager_id}</p>
+                      )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Attendance ?</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Attendance Approver *</label>
                       <CommonSelect
                         fieldKey="attendance_manager_id"
                         label="Attendance Approver"
@@ -975,6 +1025,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         options={dropdownOptions.users}
                         onChange={handleInputChange}
                       />
+                      {validationErrors.attendance_manager_id && (
+                        <p className="mt-1 text-sm text-red-600">{validationErrors.attendance_manager_id}</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -989,7 +1042,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Working Hour ?</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Working Hours *</label>
                       <CommonSelect
                         fieldKey="resource_calendar_id"
                         label="Working Hours"
@@ -997,6 +1050,9 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         options={dropdownOptions.calendars}
                         onChange={handleInputChange}
                       />
+                      {validationErrors.resource_calendar_id && (
+                        <p className="mt-1 text-sm text-red-600">{validationErrors.resource_calendar_id}</p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Timezone ?</label>
@@ -1667,7 +1723,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         type="text"
                         value={form.barcode || ''}
                         onChange={(e) => handleInputChange('barcode', e.target.value)}
-                        className={`flex-1 border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        className={`flex-1 border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 ${
                           validationErrors.barcode ? 'border-red-500' : 'border-gray-300'
                         }`}
                         placeholder="Enter Badge ID"
@@ -1677,7 +1733,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
                         <button
                           type="button"
                           onClick={handleGenerateBadgeId}
-                          className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors"
+                          className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-800 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 transition-colors"
                         >
                           Generate
                         </button>
@@ -1697,14 +1753,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({ isOpen, onClose, employeeId
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={uploading}
-              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-800 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {uploading ? 'Saving...' : (employeeId ? 'Update Employee' : 'Create Employee')}
             </button>

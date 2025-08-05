@@ -573,7 +573,8 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
     }
     
     // Job Details validation
-    if (!form.job_id) requiredFields.push('Job Position');
+    // Only require job_id if no employee is selected (employee would auto-fill this)
+    if (!form.job_id && !form.employee_id) requiredFields.push('Job Position');
     if (!form.contract_type_id) requiredFields.push('Contract Type');
     
     // Compensation validation
@@ -582,7 +583,8 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
     if (!form.schedule_pay) requiredFields.push('Schedule Pay');
     
     // Schedule validation
-    if (!form.resource_calendar_id) requiredFields.push('Working Hours');
+    // Only require resource_calendar_id if no employee is selected (employee would auto-fill this)
+    if (!form.resource_calendar_id && !form.employee_id) requiredFields.push('Working Hours');
     
     if (requiredFields.length > 0) {
       setValidationErrors(requiredFields);
@@ -697,13 +699,15 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
-      <style jsx>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-5px); }
-          75% { transform: translateX(5px); }
-        }
-      `}</style>
+      <style dangerouslySetInnerHTML={{
+        __html: `
+          @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+          }
+        `
+      }} />
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
@@ -712,8 +716,8 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
               {contractId ? 'Edit Contract' : 'Create New Contract'}
             </h2>
             {saving && (
-              <div className="flex items-center gap-2 text-sm text-blue-600">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+              <div className="flex items-center gap-2 text-sm text-blue-800">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-800"></div>
                 <span>Saving...</span>
               </div>
             )}
@@ -787,7 +791,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                     value={form.employee_id}
                     options={dropdownOptions.employees}
                     onChange={handleInputChange}
-                    hasError={validationErrors.includes('Employee')}
                   />
                 </div>
                 {validationErrors.includes('Employee') && (
@@ -800,7 +803,10 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                 )}
               </div>
               <div className="col-span-1">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Department
+                  {!selectedEmployee && <span className="text-red-500">*</span>}
+                </label>
                 <CommonSelect
                   fieldKey="department_id"
                   label="Department"
@@ -818,7 +824,10 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
             {/* Second row: Job Position, Start Date, End Date (with right padding for icon) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pr-20 sm:pr-24">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Job Position *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Job Position
+                  {!selectedEmployee && <span className="text-red-500">*</span>}
+                </label>
                 <div ref={jobPositionRef}>
                   <CommonSelect
                     fieldKey="job_id"
@@ -827,7 +836,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                     options={dropdownOptions.jobs}
                     onChange={handleInputChange}
                     disabled={!!selectedEmployee} // Readonly when employee is selected
-                    hasError={validationErrors.includes('Job Position')}
                   />
                 </div>
                 {validationErrors.includes('Job Position') && (
@@ -980,7 +988,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                           value={form.contract_type_id}
                           options={dropdownOptions.contractTypes}
                           onChange={handleInputChange}
-                          hasError={validationErrors.includes('Contract Type')}
                         />
                       </div>
                       {validationErrors.includes('Contract Type') && (
@@ -1069,7 +1076,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                           value={form.struct_id}
                           options={dropdownOptions.salaryStructures}
                           onChange={handleInputChange}
-                          hasError={validationErrors.includes('Salary Structure')}
                         />
                       </div>
                       {validationErrors.includes('Salary Structure') && (
@@ -1100,7 +1106,10 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Working Hours *</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Working Hours
+                        {!selectedEmployee && <span className="text-red-500">*</span>}
+                      </label>
                       <div ref={workingHoursRef}>
                         <CommonSelect
                           fieldKey="resource_calendar_id"
@@ -1109,7 +1118,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
                           options={dropdownOptions.calendars}
                           onChange={handleInputChange}
                           disabled={!!selectedEmployee} // Readonly when employee is selected
-                          hasError={validationErrors.includes('Working Hours')}
                         />
                       </div>
                       {validationErrors.includes('Working Hours') && (
@@ -1137,10 +1145,10 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-800 focus:ring-2 focus:ring-blue-800 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? 'Saving...' : (contractId ? 'Update Contract' : 'Create Contract')}
-            </button>
+            </button>  
           </div>
         </form>
       </div>

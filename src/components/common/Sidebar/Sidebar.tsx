@@ -206,7 +206,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
                 className="sidebar__action sidebar__action--logout"
                 onClick={() => {
                   authService.logout();
-                  window.location.href = '/login';
+                  window.location.href = '/';
                 }}
               >
                 <span role="img" aria-label="Logout">🚪</span>

@@ -68,20 +68,20 @@ const DashboardHome: React.FC<DashboardHomeProps> = ({ onModuleSelect }) => {
     if (key) {
       if (key === 'crm-specific') {
         // Open specific CRM URL
-        const crmUrl = `${REDIRECT_URL}/web#action=426&model=crm.lead&view_type=kanban&cids=1&menu_id=275`;
+        const crmUrl = `${REDIRECT_URL}/web#action=381&model=crm.lead&view_type=kanban&cids=1&menu_id=240`;
         window.open(crmUrl, '_blank');
       } else if (key === 'sales-specific') {
         // Open specific Sales URL
-        const salesUrl = `${REDIRECT_URL}/web#action=567&model=sale.order&view_type=list&cids=1&menu_id=365`;
+        const salesUrl = `${REDIRECT_URL}/web#action=609&model=sale.order&view_type=list&cids=1&menu_id=373`;
         window.open(salesUrl, '_blank');
       } else if (key === 'inventory-specific') {
         // Open specific Inventory URL
-        const inventoryUrl = `${REDIRECT_URL}/web#action=653&model=stock.picking.type&view_type=kanban&cids=1&menu_id=403`;
+        const inventoryUrl = `${REDIRECT_URL}/web#action=488&model=stock.picking.type&view_type=kanban&cids=1&menu_id=267`;
         window.open(inventoryUrl, '_blank');
       } else if (key === 'expense-specific') {
         // Open specific Expense URL
-        const expenseUrl = `${REDIRECT_URL}/web#action=681&model=hr.expense&view_type=list&cids=1&menu_id=450`;
-        window.open(expenseUrl, '_blank');
+        const expenseUrl = `${REDIRECT_URL}/web#action=645&model=hr.expense&view_type=list&cids=1&menu_id=412`;
+        window.open(expenseUrl, '_blank'); 
       } else if (key.startsWith('odoo-')) {
         // Redirect to Odoo's native UI
         const odooModule = key.replace('odoo-', '');
