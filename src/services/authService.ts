@@ -11,13 +11,15 @@ export interface LoginCredentials {
   password: string;
 }
 
+import { DB_NAME } from '../constants/config';
 class AuthService {
   private currentUser: User | null = null;
   private isAuthenticated = false;
 
   async login(credentials: LoginCredentials & { db?: string }): Promise<User> {
     // credentials: { email, password, db }
-    const db = credentials.db || 'myodoo17_6';
+    // const db = credentials.db || 'myodoo17_6';
+    const db = credentials.db || DB_NAME;
     const login = credentials.email;
     const password = credentials.password;
     try {

@@ -17,7 +17,9 @@ interface ToastProps {
 
 const Toast: React.FC<ToastProps> = ({ toast, onClose }) => {
   const getIcon = () => {
+    console.log(toast.type);
     switch (toast.type) {
+    
       case 'success':
         return <CheckCircle size={20} />;
       case 'error':
@@ -27,9 +29,29 @@ const Toast: React.FC<ToastProps> = ({ toast, onClose }) => {
       case 'info':
         return <Info size={20} />;
       default:
-        return <Info size={20} />;
-    }
+        return <Info size={20} />;  
+    };
+
   };
+
+
+  const getMessage = () => {
+    switch (toast.type) {
+      case 'success':
+        return toast.message?.replace("Odoo Server Error", "Server Error");
+      case 'error':
+          return toast.message?.replace("Odoo Server Error", "Server Error");
+        case 'warning':
+          return toast.message?.replace("Odoo Server Error", "Server Error");
+        case 'info':
+          return toast.message?.replace("Odoo Server Error", "Server Error");
+        default:
+          return toast.message?.replace("Odoo Server Error", "Server Error");
+      }
+    };
+
+
+
 
   React.useEffect(() => {
     const duration = toast.duration || 5000;
@@ -48,7 +70,7 @@ const Toast: React.FC<ToastProps> = ({ toast, onClose }) => {
       <div className="toast__content">
         <div className="toast__title">{toast.title}</div>
         {toast.message && (
-          <div className="toast__message">{toast.message}</div>
+          <div className="toast__message">{getMessage()}</div>
         )}
       </div>
       <button 

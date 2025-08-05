@@ -115,6 +115,7 @@ const Dashboard: React.FC = () => {
   const renderContent = () => {
     switch (activeSection) {
       case 'dashboard':
+        return <div><DashboardHome onModuleSelect={handleSectionChange} /></div>;
       case '/':
         return <div><DashboardHome onModuleSelect={handleSectionChange} /></div>;
       case 'reporting':

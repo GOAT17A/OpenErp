@@ -999,7 +999,7 @@ const EmployeeDetails: React.FC<EmployeeDetailsProps> = ({ employeeId, isOpen, o
             fetchEmployeeData();
             onClose(); // Close the popup after successful save
         } catch (error: any) {
-            toast.error(error.message || 'Failed to save employee');
+            toast.error('Failed to save employee');
         } finally {
             setSaving(false);
         }

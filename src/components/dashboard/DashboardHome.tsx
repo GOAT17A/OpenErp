@@ -14,8 +14,8 @@ import ExpenseIcon from '../../components/assets/dashboardhome/ExpenseIcon.png'
 const modules = [
   { icon: EmployeeIcon, label: 'Employee', desc: 'HR Management & Employee Records' },
   { icon: ContractIcon, label: 'Contracts', desc: 'Employee Contract Lifecycle Management' },
-  { icon: AttendanceIcon, label: 'Attendance', desc: 'Time Tracking & Leave Management' },
-  { icon: PayrollIcon, label: 'Payroll', desc: 'Salary Processing & Tax Reporting' },
+  { icon: AttendanceIcon, label: 'Attendance', desc: 'Time Tracking' },
+  { icon: PayrollIcon, label: 'Payroll', desc: 'Salary Processing' },
   { icon: CpfIcon, label: 'CPF', desc: 'Central Provident Fund Management' }, 
   { icon: CrmIcon, label: 'CRM', desc: 'Customer Relationship Management' },
   { icon: SalesIcon, label: 'Sales', desc: 'Sales Pipeline & Revenue Tracking' },

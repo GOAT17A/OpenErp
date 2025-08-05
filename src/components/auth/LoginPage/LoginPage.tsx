@@ -8,6 +8,10 @@ import logo from '../../assets/company/logo.jpeg'
 import employeeicon from '../../assets/Login/Employeeicon.svg';
 import accountingicon from '../../assets/Login/Accontingicon.svg';
 import businessLogo from '../../assets/company/businessLogo.jpeg'
+import briefcaseicon from '../../assets/Login/Briefcase.svg'
+import calculatoricon from '../../assets/Login/Calculator.svg'
+import handshakeicon from '../../assets/Login/Handshake.svg'
+import inventoryicon from '../../assets/Login/warehouse-inventory.svg'
 
 interface ModuleFeature {
   icon: string;
@@ -15,26 +19,51 @@ interface ModuleFeature {
   description: string;
 }
 
+// const moduleFeatures: ModuleFeature[] = [
+//   {
+//     icon: cpficon,
+//     title: 'CPF',
+//     description: 'Central Provident Fund Management'
+//   },
+//   {
+//     icon: employeeicon,
+//     title: 'Employee',
+//     description: 'HR Management & Payroll Processing'
+//   },
+//   {
+//     icon: accountingicon,
+//     title: 'Finance & Accounting',
+//     description: 'Financial Records & Tax Reporting'
+//   },
+//   {
+//     icon: cpficon,
+//     title: 'Inventory Management',
+//     description: 'Inventory Management & Tracking'
+//   }
+// ];
+
+
+
 const moduleFeatures: ModuleFeature[] = [
   {
-    icon: cpficon,
-    title: 'CPF',
-    description: 'Central Provident Fund Management'
+    icon: handshakeicon,
+    title: 'Customer Relationship Management',
+    description: ''
   },
   {
-    icon: employeeicon,
-    title: 'Employee',
-    description: 'HR Management & Payroll Processing'
+    icon: briefcaseicon,
+    title: 'Human Resource Management',
+    description: ''
   },
   {
-    icon: accountingicon,
+    icon: calculatoricon,
     title: 'Finance & Accounting',
-    description: 'Financial Records & Tax Reporting'
+    description: ''
   },
   {
-    icon: cpficon,
+    icon: inventoryicon,
     title: 'Inventory Management',
-    description: 'Inventory Management & Tracking'
+    description: ''
   }
 ];
 

@@ -53,6 +53,25 @@ export async function fetchEmployees(): Promise<any[]> {
   return response.data.result;
 }
 
+export async function fetchEmployeesData(): Promise<any[]> {
+  const response = await axiosInstance.post('/web/dataset/call_kw', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'hr.employee',
+      method: 'search_read',
+      args: [],
+      kwargs: {
+        fields: [],
+        domain: [['active', '=', true]],
+        order: 'name'
+      }
+    }
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
 export async function fetchSalaryStructures(): Promise<any[]> {
   const response = await axiosInstance.post('/web/dataset/call_kw', {
     jsonrpc: '2.0',

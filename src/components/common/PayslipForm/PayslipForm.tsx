@@ -22,6 +22,7 @@ import {
   getPayslipSalaryRules,
   getContractSalaryRules,
   triggerPayslipOnchange,
+  fetchEmployeesData,
   getPayslipWorkedDays,
 } from '../../../services/payslipApiService';
 import axiosInstance from '../../../services/axiosInstance';
@@ -106,7 +107,7 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
         try {
           console.log('Fetching dropdown data...');
           const [employees, salaryStructures, payslipRuns] = await Promise.all([
-            fetchEmployees(),
+            fetchEmployeesData(),
             fetchSalaryStructures(),
             fetchPayslipRuns(),
           ]);
@@ -116,6 +117,13 @@ const PayslipForm: React.FC<PayslipFormProps> = ({ isOpen, onClose, payslipId, o
             salaryStructures: salaryStructures?.length || 0,
             payslipRuns: payslipRuns?.length || 0
           });
+        
+          console.log('Dropdown data received:', {
+            employees: employees,
+            salaryStructures: salaryStructures,
+            payslipRuns: payslipRuns
+          });
+          
           
           setDropdownOptions({ employees, salaryStructures, payslipRuns });
 

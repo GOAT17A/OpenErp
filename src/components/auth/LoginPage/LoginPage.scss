@@ -189,14 +189,15 @@
   }
   
   &__feature-circle {
+    padding: 10px;
     @include flex-center;
-    width: 40px;
-    height: 40px;
-    background: rgba($white, 0.2);
+    width: 60px;
+    height: 60px;
+    background: rgba($white,1);
     border-radius: 50%;
     font-size: $font-size-2xl;
     backdrop-filter: blur(10px);
-    border: 2px solid rgba($white, 0.3);
+    border: 2px solid rgba($white, 1);
     margin-bottom: $spacing-2;
     
     img {
