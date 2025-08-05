@@ -33,6 +33,7 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null, onSalaryRuleCrea
   const [activeTab, setActiveTab] = useState('basicInformation');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
   const [dropdownOptions, setDropdownOptions] = useState({
     categories: [],
     registers: [],
@@ -129,12 +130,34 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null, onSalaryRuleCrea
     setForm(prev => ({ ...prev, [field]: value }));
   };
 
+  const validateForm = () => {
+    const errors = {};
+    
+    if (!form.name) {
+      errors.name = 'Name is required';
+    }
+    
+    if (!form.code) {
+      errors.code = 'Code is required';
+    }
+    
+    if (!form.category_id) {
+      errors.category_id = 'Category is required';
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Clear previous validation errors
+    setValidationErrors({});
+
     // Validate required fields
-    if (!form.name || !form.code) {
-      toast.error('Name and Code are required fields');
+    if (!validateForm()) {
+      toast.error('Please fill in all required fields');
       return;
     }
 
@@ -305,38 +328,51 @@ const SalaryRuleForm = ({ isOpen, onClose, salaryRuleId = null, onSalaryRuleCrea
 
                 {/* Basic Fields */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Rule Name *</label>
-                    <input
-                      type="text"
-                      value={form.name || ''}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter rule name"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Code *</label>
-                    <input
-                      type="text"
-                      value={form.code || ''}
-                      onChange={(e) => handleInputChange('code', e.target.value)}
-                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Enter code"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                    <CommonSelect
-                      fieldKey="category_id"
-                      label="Category"
-                      value={form.category_id}
-                      options={dropdownOptions.categories}
-                      onChange={handleInputChange}
-                    />
-                  </div>
+                                     <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Rule Name *</label>
+                     <input
+                       type="text"
+                       value={form.name || ''}
+                       onChange={(e) => handleInputChange('name', e.target.value)}
+                       className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                         validationErrors.name ? 'border-red-500' : 'border-gray-300'
+                       }`}
+                       placeholder="Enter rule name"
+                       required
+                     />
+                     {validationErrors.name && (
+                       <p className="text-red-500 text-xs mt-1">{validationErrors.name}</p>
+                     )}
+                   </div>
+                                     <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Code *</label>
+                     <input
+                       type="text"
+                       value={form.code || ''}
+                       onChange={(e) => handleInputChange('code', e.target.value)}
+                       className={`w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                         validationErrors.code ? 'border-red-500' : 'border-gray-300'
+                       }`}
+                       placeholder="Enter code"
+                       required
+                     />
+                     {validationErrors.code && (
+                       <p className="text-red-500 text-xs mt-1">{validationErrors.code}</p>
+                     )}
+                   </div>
+                                                          <div>
+                       <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+                       <CommonSelect
+                         fieldKey="category_id"
+                         label="Category"
+                         value={form.category_id}
+                         options={dropdownOptions.categories}
+                         onChange={handleInputChange}
+                       />
+                       {validationErrors.category_id && (
+                         <p className="text-red-500 text-xs mt-1">{validationErrors.category_id}</p>
+                       )}
+                     </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Contribution Register</label>
                     <CommonSelect
