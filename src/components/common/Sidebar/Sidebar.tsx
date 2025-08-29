@@ -14,9 +14,10 @@ import {
   Home
 } from 'lucide-react';
 import { authService } from '../../../services/authService';
+import { GiReceiveMoney } from "react-icons/gi";
 import './Sidebar.scss';
 import PayslipTable from '../PayslipTable/PayslipTable';
-import { fetchPayslips, Payslip } from '../../../services/payslipApiService';
+import { fetchPayslips, Payslip } from '../../../services/payslipApiService'; 
 
 interface SidebarProps {
   isOpen: boolean;
@@ -78,6 +79,24 @@ const menuItems = [
       { id: 'reporting', label: 'Reporting' }
     ]
   },
+    {
+    id: 'Expense',
+    label: 'Expense',
+    icon: GiReceiveMoney,
+    hasSubmenu: true,
+    submenu: [
+      {
+        id: 'expense-dashboard', label: 'Expense Dashboard'
+      },
+      {
+        id: 'expense-report', label: 'Expense Report'
+      },  
+      {
+        id: 'expense-category', label: 'Expense Categories'
+      },
+
+    ]
+  }
   // {
   //   id: 'debug',
   //   label: 'Debug',

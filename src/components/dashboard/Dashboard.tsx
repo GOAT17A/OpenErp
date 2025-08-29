@@ -22,6 +22,9 @@ import AttendanceTable from '../attendance/AttendanceTable';
 import { fetchAttendance, Attendance } from '../../services/attendanceApiService';
 import OdooApiTest from '../debug/OdooApiTest';
 import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
+import ExpenseList from '../expense/expense_dashboard/ExpenseList';
+import ExpenseReportPage from '../expense/Expense_report/ExpenseReportPage';
+import ExpenseCategories from '../expense/expenseCategories/expenseCategories';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -37,6 +40,8 @@ const Dashboard: React.FC = () => {
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
+  const [loadingExpenseDashboard, setLoadingExpenseDashboard] = useState(false);
+
 
   React.useEffect(() => {
     if (activeSection === 'pay-slip') {
@@ -64,6 +69,8 @@ const Dashboard: React.FC = () => {
       fetchAttendance()
         .then(data => setAttendance(data))
         .finally(() => setLoadingAttendance(false));
+    } else if (activeSection == 'expense') {
+      setLoadingExpenseDashboard(true)
     }
   }, [activeSection]);
 
@@ -121,39 +128,49 @@ const Dashboard: React.FC = () => {
       case 'reporting':
         return <CPFReporting />;
       case 'attendance':
-        return <AttendanceTable data={attendance} loading={loadingAttendance}  />;
+        return <AttendanceTable data={attendance} loading={loadingAttendance} />;
       case 'configuration':
         return <CPFConfiguration />;
       case 'employee-list':
         return <Employee onNavigate={handleEmployeeNavigate} />;
       case 'department':
         return <Department />;
-             case 'pay-slip':
-         return (
-           <div>
-             <PayslipTable 
-               data={payslips} 
-               loading={loadingPayslips}
-               onPayslipCreated={() => {
-                 setLoadingPayslips(true);
-                 fetchPayslips()
-                   .then(data => setPayslips(data))
-                   .finally(() => setLoadingPayslips(false));
-               }}
-               onPayslipUpdated={() => {
-                 setLoadingPayslips(true);
-                 fetchPayslips()
-                   .then(data => setPayslips(data))
-                   .finally(() => setLoadingPayslips(false));
-               }}
-             />
-           </div>
-         );
+      case 'employee-list':
+        return <Employee onNavigate={handleEmployeeNavigate} />;
+      case 'department':
+        return <Department />;
+        case 'expense-dashboard':
+          return <ExpenseList/>;
+        case 'expense-report':
+          return <ExpenseReportPage/>
+        case 'expense-category':
+          return <ExpenseCategories />
+      case 'pay-slip':
+        return (
+          <div>
+            <PayslipTable
+              data={payslips}
+              loading={loadingPayslips}
+              onPayslipCreated={() => {
+                setLoadingPayslips(true);
+                fetchPayslips()
+                  .then(data => setPayslips(data))
+                  .finally(() => setLoadingPayslips(false));
+              }}
+              onPayslipUpdated={() => {
+                setLoadingPayslips(true);
+                fetchPayslips()
+                  .then(data => setPayslips(data))
+                  .finally(() => setLoadingPayslips(false));
+              }}
+            />
+          </div>
+        );
       case 'salary-rule-categories':
         return (
           <div>
-            <SalaryRuleCategoryTable 
-              data={salaryRuleCategories} 
+            <SalaryRuleCategoryTable
+              data={salaryRuleCategories}
               loading={loadingSalaryRuleCategories}
               onCategoryCreated={() => {
                 setLoadingSalaryRuleCategories(true);
@@ -173,8 +190,8 @@ const Dashboard: React.FC = () => {
       case 'salary-rules':
         return (
           <div>
-            <SalaryRuleTable 
-              data={salaryRules} 
+            <SalaryRuleTable
+              data={salaryRules}
               loading={loadingSalaryRules}
               onSalaryRuleCreated={() => {
                 setLoadingSalaryRules(true);
@@ -191,15 +208,15 @@ const Dashboard: React.FC = () => {
             />
           </div>
         );
-      case 'work-location': 
+      case 'work-location':
         return <WorkLocation />;
-      case 'contracts':  
+      case 'contracts':
         return <Contract />;
       case 'salary-structures':
         return (
           <div>
-            <SalaryStructureTable 
-              data={salaryStructures} 
+            <SalaryStructureTable
+              data={salaryStructures}
               loading={loadingSalaryStructures}
               onStructureCreated={() => {
                 setLoadingSalaryStructures(true);
@@ -216,11 +233,11 @@ const Dashboard: React.FC = () => {
             />
           </div>
         );
-             case 'batch-payslip':
-         return <BatchPayslip />;
-       case 'api-test':
-         return <OdooApiTest />;
-       default:
+      case 'batch-payslip':
+        return <BatchPayslip />;
+      case 'api-test':
+        return <OdooApiTest />;
+      default:
         return (
           <div className="dashboard__placeholder">
             <h3>{getSectionTitle()}</h3>
@@ -234,17 +251,17 @@ const Dashboard: React.FC = () => {
   return (
     <div className="dashboard">
       {/* Header - Always visible at the top */}
-      <Header 
+      <Header
         title={getSectionTitle()}
         isSidebarOpen={isSidebarOpen}
         onMenuToggle={handleToggleSidebar}
         breadcrumbItems={breadcrumbItems}
         onBreadcrumbNavigate={handleSectionChange}
       />
-      
+
       {/* Main content area with sidebar and content */}
       <div className="dashboard__main-container">
-        <Sidebar 
+        <Sidebar
           isOpen={isSidebarOpen}
           onClose={() => setSidebarOpen(false)}
           activeSection={activeSection}
