@@ -122,12 +122,11 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
   }
 
   const sheet = response.data.result[0];
-
   if (!sheet) return null;
 
-  // Fetch expense line details
   const lineIds = sheet.expense_line_ids;
   if (lineIds.length > 0) {
+    // Fetch expense lines
     const expenseLineRes = await axiosInstance.post('/web/dataset/call_kw/hr.expense', {
       jsonrpc: "2.0",
       method: "call",
@@ -144,7 +143,6 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
             "tax_ids",
             "total_amount_currency",
             "total_amount",
-            // "price_total",
             "price_unit",
             "currency_id",
             "quantity",
@@ -159,7 +157,40 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
       throw new Error(expenseLineRes.data.error.message);
     }
 
-    sheet.expense_line_ids = expenseLineRes.data.result;
+    const expenseLines = expenseLineRes.data.result;
+
+    // Collect all unique tax_ids
+    const allTaxIds = [...new Set(expenseLines.flatMap((l: any) => l.tax_ids))];
+
+    let taxes: any[] = [];
+    if (allTaxIds.length > 0) {
+      // Fetch tax details
+      const taxRes = await axiosInstance.post('/web/dataset/call_kw/account.tax', {
+        jsonrpc: "2.0",
+        method: "call",
+        params: {
+          model: "account.tax",
+          method: "search_read",
+          args: [[["id", "in", allTaxIds]]],
+          kwargs: {
+            fields: ["id", "name", "amount", "amount_type"]
+          }
+        }
+      });
+
+      if (taxRes.data.error) {
+        throw new Error(taxRes.data.error.message);
+      }
+
+      taxes = taxRes.data.result;
+    }
+
+    // Attach tax details to each expense line
+    const taxMap = Object.fromEntries(taxes.map((t: any) => [t.id, t]));
+    sheet.expense_line_ids = expenseLines.map((line: any) => ({
+      ...line,
+      tax_details: line.tax_ids.map((id: number) => taxMap[id]).filter(Boolean)
+    }));
   } else {
     sheet.expense_line_ids = [];
   }

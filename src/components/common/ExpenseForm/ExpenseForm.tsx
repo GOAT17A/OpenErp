@@ -268,10 +268,10 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
   }
 
   // Disable all inputs if not draft
-  const isReadOnly = !["draft"].includes(String(expenseState).toLowerCase());
+  // const isReadOnly = !["draft"].includes(String(expenseState).toLowerCase());
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[40] flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
@@ -322,7 +322,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 placeholder="E.g lunch with customer"
                 required
-                disabled={isReadOnly}
+                // disabled={isReadOnly}
               />
             </div>
 
@@ -339,7 +339,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 }
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 placeholder="Enter total expense"
-                disabled={isReadOnly}
+                // disabled={isReadOnly}
               />
             </div>
 
@@ -356,7 +356,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                     value={form.product_id}
                     options={dropdownOptions.categories}
                     onChange={handleInputChange}
-                    isDisabled={isReadOnly}
+                    // isDisabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -372,7 +372,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                     value={form.tax_ids}
                     options={dropdownOptions.tax}
                     onChange={handleInputChange}
-                    isDisabled={isReadOnly}
+                    // isDisabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -388,7 +388,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 value={form.date}
                 onChange={(e) => handleInputChange("date", e.target.value)}
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                disabled={isReadOnly}
+                // disabled={isReadOnly}
               />
             </div>
 
@@ -405,7 +405,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                     value={form.employee_id}
                     options={dropdownOptions.employees}
                     onChange={handleInputChange}
-                    isDisabled={isReadOnly}
+                    // isDisabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -420,7 +420,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                   value={form.company_id}
                   options={dropdownOptions.companies}
                   onChange={handleInputChange}
-                  isDisabled={isReadOnly}
+                  // isDisabled={isReadOnly}
                 />
               </div>
             </div>

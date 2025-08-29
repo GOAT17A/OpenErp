@@ -113,7 +113,7 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
     <div className="fixed inset-0 z-40 flex items-center justify-center">
       <div className="absolute inset-0 bg-black bg-opacity-30 backdrop-blur-sm z-30" />
       <div className="relative z-40 flex items-center justify-center w-full h-full">
-  <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-auto p-0 flex flex-col max-h-[88vh] overflow-y-auto">
+        <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-auto p-0 flex flex-col max-h-[88vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between px-8 pt-8 pb-4 border-b border-gray-100">
             <h2 className="text-2xl font-semibold text-gray-900">Expense Report Summary</h2>
@@ -224,7 +224,7 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
           </div>
           {/* Refuse Modal */}
           {showRefuseModal && (
-<div className="fixed inset-0 z-[9999] flex items-center justify-center">
+            <div className="fixed inset-0 z-[9999] flex items-center justify-center">
               <div className="absolute inset-0 bg-black bg-opacity-30 backdrop-blur-sm z-[9998]" onClick={onClose} />
               <div className="relative z-[9999] flex items-center justify-center w-full h-full">
                 <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200">
@@ -300,12 +300,12 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
                         <td className="px-4 py-2 border">{line.product_id?.[1]}</td>
                         <td className="px-4 py-2 border">{line.name}</td>
                         <td className="px-4 py-2 border">
-                          {line.tax_ids?.length > 0
-                            ? line.tax_ids.map((tax: any) => tax[1]).join(", ")
+                          {line.tax_details?.length > 0
+                            ? line.tax_details.map((t: any) => `${t.name}`)
                             : "—"}
                         </td>
-                        <td className="px-4 py-2 border">S$ {line.total_amount_currency?.toFixed(2) || "0.00"}</td>
-                        <td className="px-4 py-2 border">S$ {line.total_amount?.toFixed(2) || "0.00"}</td>
+                        <td className="px-4 py-2 border">$ {line.total_amount_currency?.toFixed(2) || "0.00"}</td>
+                        <td className="px-4 py-2 border">$ {line.total_amount?.toFixed(2) || "0.00"}</td>
                         {/* <td className="px-4 py-2 border text-center">×</td> */}
                       </tr>
                     ))

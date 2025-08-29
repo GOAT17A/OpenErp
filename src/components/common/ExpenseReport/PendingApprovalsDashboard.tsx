@@ -39,6 +39,7 @@ const PendingApprovalsDashboard: React.FC<PendingApprovalsDashboardProps> = ({ o
       await approveExpenseReport(resId);
       toast.success("Expense report approved!");
       await loadActivities();
+      setShowRefuseModal(false);
     } catch (err) {
       toast.error("Failed to approve expense report.");
     } finally {

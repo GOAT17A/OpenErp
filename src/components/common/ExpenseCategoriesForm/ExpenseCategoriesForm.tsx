@@ -10,6 +10,7 @@ import {
   fetchTax
 } from '../../../services/expenseCategoriesApiService';
 import CommonSelect from '../../common/CommnSelect/CommonSelect';
+import CommonSelectTax from '../CommnSelect/CommonSelectTax';
 //import { data } from 'react-router-dom';
 
 
@@ -313,7 +314,7 @@ console.log("thi is the categories from rawCategories --->>> ",rawCategories)
                Purchase Tax *
               </label>
               <div ref={taxRef}>
-                <CommonSelect
+                <CommonSelectTax
                   fieldKey="supplier_taxes_id"
                   label="Purchase Tax"
                   value={form.supplier_taxes_id}

@@ -25,6 +25,7 @@ import BatchPayslip from '../common/BatchPayslip/BatchPayslip';
 import ExpenseList from '../expense/expense_dashboard/ExpenseList';
 import ExpenseReportPage from '../expense/Expense_report/ExpenseReportPage';
 import ExpenseCategories from '../expense/expenseCategories/expenseCategories';
+import PendingExpenseApprovals from '../common/ExpenseReport/PendingExpenseApprovals';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -144,7 +145,9 @@ const Dashboard: React.FC = () => {
         case 'expense-report':
           return <ExpenseReportPage/>
         case 'expense-category':
-          return <ExpenseCategories />
+        return <ExpenseCategories />
+      case 'expense-approvals': 
+        return <PendingExpenseApprovals />
       case 'pay-slip':
         return (
           <div>

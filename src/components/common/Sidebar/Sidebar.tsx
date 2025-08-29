@@ -94,6 +94,9 @@ const menuItems = [
       {
         id: 'expense-category', label: 'Expense Categories'
       },
+      {
+        id: 'expense-approvals', label: 'Expense Approvals'
+      }
 
     ]
   }

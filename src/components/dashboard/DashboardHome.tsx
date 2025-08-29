@@ -52,7 +52,7 @@ const moduleKeyMap: Record<string, string> = {
   'CRM': 'crm-specific',
   'Sales': 'sales-specific',
   'Inventory': 'inventory-specific',
-  'Expense': 'expense-specific',
+  'Expense': 'expense-dashboard',
 };
 
 const taskKeyMap: Record<string, string> = {
@@ -78,11 +78,13 @@ const DashboardHome: React.FC<DashboardHomeProps> = ({ onModuleSelect }) => {
         // Open specific Inventory URL
         const inventoryUrl = `${REDIRECT_URL}/web#action=488&model=stock.picking.type&view_type=kanban&cids=1&menu_id=267`;
         window.open(inventoryUrl, '_blank');
-      } else if (key === 'expense-specific') {
-        // Open specific Expense URL
-        const expenseUrl = `${REDIRECT_URL}/web#action=645&model=hr.expense&view_type=list&cids=1&menu_id=412`;
-        window.open(expenseUrl, '_blank'); 
-      } else if (key.startsWith('odoo-')) {
+      }
+      // else if (key === 'expense-specific') {
+      //   // Open specific Expense URL
+      //   const expenseUrl = `${REDIRECT_URL}/web#action=645&model=hr.expense&view_type=list&cids=1&menu_id=412`;
+      //   window.open(expenseUrl, '_blank'); 
+      // }
+      else if (key.startsWith('odoo-')) {
         // Redirect to Odoo's native UI
         const odooModule = key.replace('odoo-', '');
         const odooUrl = `${window.location.origin}/web#action=menu&model=${odooModule}`;

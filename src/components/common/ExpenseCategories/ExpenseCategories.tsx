@@ -58,7 +58,7 @@ const ExpenseCategoriesTable: React.FC<ExpenseCategoryProps> = ({
   };
 
   const columns = [
-    { key: 'id', title: 'ID', sortable: true },
+    // { key: 'id', title: 'ID', sortable: true },
     { key: 'name', title: 'Name', sortable: true },
     { key: 'default_code', title: 'Reference', sortable: true },
     { key: 'description', title: 'Description', sortable: true },

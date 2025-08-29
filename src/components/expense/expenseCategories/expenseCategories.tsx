@@ -21,18 +21,30 @@ const ExpenseCategories: React.FC = () => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const expenseCategoriesResponse = await fetchExpenseCategory();
-      console.log("this is expense categories response ", expenseCategoriesResponse);
-      setExpenseData(expenseCategoriesResponse);
-    } catch (error) {
-      console.log("error in ExpenseCategories  ", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchData = async () => {
+  try {
+    setLoading(true);
+    const expenseCategoriesResponse = await fetchExpenseCategory();
+
+    const sanitizedData = expenseCategoriesResponse.map((item: any) => ({
+      ...item,
+      description: typeof item.description === "string"
+        ? item.description.replace(/<\/?[^>]+(>|$)/g, "") // Strip HTML tags
+        : "", // fallback if false or null
+    }));
+
+    setExpenseData(sanitizedData);
+  } catch (error) {
+    console.log("error in ExpenseCategories  ", error);
+  } finally {
+    setLoading(false);
+  }
+};
+  
+  const handleOnCreate = () => {
+    fetchData();
+  }
+
 
   const columns = [
     { key: 'id', title: 'ID', sortable: true },
@@ -51,6 +63,7 @@ const ExpenseCategories: React.FC = () => {
       rowKey={(row: ExpenseCategory) => row.id}
       loading={loading}
       className="expense-table"
+      onCategoryCreated={handleOnCreate}
     />
   );
 };
