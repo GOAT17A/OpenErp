@@ -192,7 +192,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   if (!form.name) errors.push("Description");
   if (!form.product_id) errors.push("Category");
-  if (!form.tax_ids || form.tax_ids.length === 0) errors.push("Tax");
+  // if (!form.tax_ids || form.tax_ids.length === 0) errors.push("Tax");
   if (!form.employee_id) errors.push("Employee");
 
   // ✅ New validation: amount >= 1
