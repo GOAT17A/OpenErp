@@ -13,6 +13,7 @@ import {
 } from "../../../services/expenseApiService";
 import CommonSelect from "../CommnSelect/CommonSelect";
 import CommonSelectTax from "../CommnSelect/CommonSelectTax";
+import { useToast } from "../../../contexts/ToastContext";
 
 interface ExpenseFormProps {
   isOpen: boolean;
@@ -57,6 +58,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
 
   // Add state to track expense status
   const [expenseState, setExpenseState] = useState<string>(status || "");
+  const { showError, showSuccess } = useToast();
 
 
   const [loading, setLoading] = useState(false);
@@ -116,7 +118,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
             tax_ids: [],
             employee_id: "",
             date: "",
-            company_id: "",
+            company_id: 1,
           });
         }
       } catch (err) {
@@ -182,37 +184,40 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
 
-    console.log("this is form ", form);
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    if (!form.name || !form.product_id) {
-      toast.error("Name and Category are required.");
-      return;
-    }
+  const errors: string[] = [];
 
-    setSaving(true);
-    try {
-      // const payload = {
-      //       name: form.name,
-      //       product_id: form.product_id,
-      //       total_amount_currency: form.total_amount_currency,
-      //       tax_ids:
-      //         form.tax_ids && Array.isArray(form.tax_ids) && form.tax_ids.length > 0
-      //           ? [[6, 0, form.tax_ids]] // ✅ correct many2many format
-      //           : [],
-      //       employee_id: form.employee_id,
-      //       date: form.date,
-      //       company_id: form.company_id || false,
-      //     };
+  if (!form.name) errors.push("Description");
+  if (!form.product_id) errors.push("Category");
+  if (!form.tax_ids || form.tax_ids.length === 0) errors.push("Tax");
+  if (!form.employee_id) errors.push("Employee");
 
-      const payload = {
-        name: form.name,
-        product_id: form.product_id,
-        total_amount_currency: form.total_amount_currency,
-        tax_ids: form.tax_ids
-          ? [
+  // ✅ New validation: amount >= 1
+  const amount = Number(form.total_amount_currency);
+  if (!amount || amount < 1) {
+    errors.push("Amount (must be at least 1)");
+  }
+
+  if (errors.length > 0) {
+    showError(
+      "Validation Failed",
+      `Please fill the required fields: ${errors.join(", ")}.`
+    );
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const payload = {
+      name: form.name,
+      product_id: form.product_id,
+      total_amount_currency: amount, // ensure it's numeric
+      tax_ids: form.tax_ids
+        ? [
             [
               6,
               0,
@@ -221,36 +226,36 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 : [form.tax_ids],
             ],
           ]
-          : [],
-        employee_id: form.employee_id,
-        date: form.date,
-        company_id: form.company_id || false,
-      };
+        : [],
+      employee_id: form.employee_id,
+      date: form.date,
+      company_id: form.company_id || 1,
+    };
 
-      console.log("Payload to submit:", payload);
-
-      if (expenseId) {
-        await updateExpenseForm(expenseId, payload);
-        toast.success("Expense Form updated successfully!");
-        onExpenseUpdated();
-      } else {
-        await createexpenseForm(payload);
-        toast.success("New Expense has been created successfully!");
-        onExpenseCreated();
-      }
-
-      onClose();
-    } catch (error: any) {
-      console.error("Error saving expense:", error);
-      const errorMessage =
-        error.response?.payload?.error?.payload?.message ||
-        error.message ||
-        "Failed to save Expense Form";
-      toast.error(errorMessage);
-    } finally {
-      setSaving(false);
+    if (expenseId) {
+      await updateExpenseForm(expenseId, payload);
+      showSuccess("Expense Updated", "Expense form updated successfully.");
+      onExpenseUpdated();
+    } else {
+      await createexpenseForm(payload);
+      showSuccess("Expense Created", "New expense has been added.");
+      onExpenseCreated();
     }
-  };
+
+    onClose();
+  } catch (error: any) {
+    console.error("Error saving expense:", error);
+    const errorMessage =
+      error.response?.payload?.error?.payload?.message ||
+      error.message ||
+      "Failed to save Expense Form";
+
+    showError("Save Failed", errorMessage);
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   if (!isOpen) return null;
 
@@ -420,7 +425,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({
                   value={form.company_id}
                   options={dropdownOptions.companies}
                   onChange={handleInputChange}
-                  // isDisabled={isReadOnly}
+                  disabled={true}
                 />
               </div>
             </div>
