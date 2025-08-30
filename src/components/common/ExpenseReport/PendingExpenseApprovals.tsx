@@ -75,38 +75,40 @@ const PendingExpenseApprovals: React.FC = () => {
   }, []);
 
   const columns = [
-    { key: "res_name", title: "Report Name", sortable: true },
-    { key: "date_deadline", title: "Deadline", sortable: true },
-    {
-      key: "action",
-      title: "Action",
-      render: (row: any) => (
-        <div className="flex gap-2 justify-center">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleApprove(row.res_id);
-            }}
-            disabled={globalLoading}
-            className="px-3 py-1 bg-sky-800 text-white rounded-md disabled:opacity-50"
-          >
-            Approve
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenRefuse(row.res_id);
-            }}
-            disabled={globalLoading}
-            className="px-3 py-1 bg-red-600 text-white rounded-md disabled:opacity-50"
-          >
-            Refuse
-          </button>
-        </div>
-      ),
-      sortable: false,
-    },
-  ];
+  { key: "res_name", title: "Report Name", sortable: true },
+  { key: "date_deadline", title: "Deadline", sortable: true },
+  {
+    key: "action",
+    title: "Action",
+    className: "text-right",   
+    render: (row: any) => (
+      <div className="flex gap-2 ">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleApprove(row.res_id);
+          }}
+          disabled={globalLoading}
+          className="px-3 py-1 bg-sky-800 text-white rounded-md disabled:opacity-50"
+        >
+          Approve
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpenRefuse(row.res_id);
+          }}
+          disabled={globalLoading}
+          className="px-3 py-1 bg-red-600 text-white rounded-md disabled:opacity-50"
+        >
+          Refuse
+        </button>
+      </div>
+    ),
+    sortable: false,
+  },
+];
+
 
   return (
     <div className="p-6 relative">

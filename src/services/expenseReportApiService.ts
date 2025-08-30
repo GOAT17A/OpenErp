@@ -124,9 +124,37 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
   const sheet = response.data.result[0];
   if (!sheet) return null;
 
+  // 🔎 Fetch manager info from employee
+  if (sheet.employee_id) {
+    const employeeId = sheet.employee_id[0];
+    const empRes = await axiosInstance.post('/web/dataset/call_kw/hr.employee', {
+      jsonrpc: "2.0",
+      method: "call",
+      params: {
+        model: "hr.employee",
+        method: "search_read",
+        args: [[["id", "=", employeeId]]],
+        kwargs: {
+          fields: ["id", "name", "parent_id", "parent_id", "parent_id", "work_email", "parent_id"] // safe redundancy
+        }
+      }
+    });
+
+    if (empRes.data.error) {
+      throw new Error(empRes.data.error.message);
+    }
+
+    const employee = empRes.data.result[0];
+    if (employee && employee.parent_id) {
+      sheet.manager_id = employee.parent_id; // will look like [id, "Manager Name"]
+    } else {
+      sheet.manager_id = null;
+    }
+  }
+
+  // ⬇️ Your existing expense line + tax fetching logic continues…
   const lineIds = sheet.expense_line_ids;
   if (lineIds.length > 0) {
-    // Fetch expense lines
     const expenseLineRes = await axiosInstance.post('/web/dataset/call_kw/hr.expense', {
       jsonrpc: "2.0",
       method: "call",
@@ -164,7 +192,6 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
 
     let taxes: any[] = [];
     if (allTaxIds.length > 0) {
-      // Fetch tax details
       const taxRes = await axiosInstance.post('/web/dataset/call_kw/account.tax', {
         jsonrpc: "2.0",
         method: "call",
@@ -185,7 +212,6 @@ export async function fetchExpenseReportById(id: number): Promise<any> {
       taxes = taxRes.data.result;
     }
 
-    // Attach tax details to each expense line
     const taxMap = Object.fromEntries(taxes.map((t: any) => [t.id, t]));
     sheet.expense_line_ids = expenseLines.map((line: any) => ({
       ...line,

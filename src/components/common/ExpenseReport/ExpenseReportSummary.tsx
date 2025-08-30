@@ -6,8 +6,7 @@ import {
   postJournalEntriesExpenseReport,
   refuseExpenseReport,
 } from "../../../services/expenseReportApiService";
-// import { toast } from "react-toastify";
-import { useToast } from '../../../contexts/ToastContext';
+import { useToast } from "../../../contexts/ToastContext";
 
 interface ExpenseReportSummaryProps {
   id: number | null;
@@ -30,8 +29,8 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
   const [showRefuseModal, setShowRefuseModal] = useState(false);
   const [refuseReason, setRefuseReason] = useState("");
   const { showSuccess, showError } = useToast();
-  const [loading, setLoading] = useState(false)
   const [submitToManager, setSubmitToManager] = useState(false);
+  const [postingJournal, setPostingJournal] = useState(false);
 
 
 
@@ -55,18 +54,17 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
 
   const handleSubmitToManager = async () => {
     try {
-      setSubmitToManager(true)
+      setSubmitToManager(true);
       await submitExpenseReport(report.id);
       const updated = await fetchExpenseReportById(report.id);
       setReport(updated);
-      // alert("Expense report submitted to manager!");
-      showSuccess("Expense report submitted to manager!")
-      onCategoryCreated();
-      onClose()
+      showSuccess("Expense report submitted to manager!");
+      onCategoryCreated?.();
+      onClose();
     } catch (error) {
       showError("Failed to submit expense report.");
     } finally {
-      setSubmitToManager(false)
+      setSubmitToManager(false);
     }
   };
 
@@ -83,12 +81,15 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
 
   const handlePostJournalEntries = async () => {
     try {
+      setPostingJournal(true);
       await postJournalEntriesExpenseReport(report.id);
       const updated = await fetchExpenseReportById(report.id);
       setReport(updated);
-      alert("Journal entries posted!");
+      showSuccess("Journal entries posted!");
     } catch (error) {
-      alert("Failed to post journal entries.");
+      showError("Failed to post journal entries.");
+    } finally {
+      setPostingJournal(false);
     }
   };
 
@@ -116,7 +117,9 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
         <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-auto p-0 flex flex-col max-h-[88vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between px-8 pt-8 pb-4 border-b border-gray-100">
-            <h2 className="text-2xl font-semibold text-gray-900">Expense Report Summary</h2>
+            <h2 className="text-2xl font-semibold text-gray-900">
+              Expense Report Summary
+            </h2>
             <button
               onClick={onClose}
               className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 text-xl font-bold transition"
@@ -128,22 +131,6 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
 
           {/* Actions */}
           <div className="flex ml-5">
-            {/* {report.state === "submit" && (
-              <>
-                <button
-                  className="px-4 py-2 bg-sky-800 text-white rounded-md"
-                  onClick={handleApprove}
-                >
-                  Approve
-                </button>
-                <button
-                  className="px-4 py-2 bg-sky-800 text-white rounded-md"
-                  onClick={() => setShowRefuseModal(true)}
-                >
-                  Refuse
-                </button>
-              </>
-            )} */}
             {report.state === "draft" && (
               <button
                 className="px-4 py-2 bg-sky-800 text-white rounded-md flex items-center gap-2 disabled:opacity-50"
@@ -159,23 +146,32 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
                   "Submit to Manager"
                 )}
               </button>
-
-
             )}
             {report.state === "approve" && (
               <button
-                className="px-4 py-2 bg-sky-800 text-white rounded-md"
+                className="px-4 py-2 bg-sky-800 text-white rounded-md flex items-center gap-2 disabled:opacity-50"
                 onClick={handlePostJournalEntries}
+                disabled={postingJournal}
               >
-                Post Journal Entries
+                {postingJournal ? (
+                  <>
+                    <div className="ml-4 animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    <span>Posting...</span>
+                  </>
+                ) : (
+                  "Post Journal Entries"
+                )}
               </button>
             )}
+
           </div>
 
           {/* Report Info */}
-          <div className="  px-8 pt-4 pb-2">
-            <div className="flex items-center space-x-4 mb-2">
-              <div className="text-xl font-bold text-gray-800">{report.name}</div>
+          <div className="px-8 pt-4 pb-2">
+            <div className="flex items-center space-x-4 mb-2 justify-between">
+              <div className="text-xl font-bold text-gray-800">
+                {report.name}
+              </div>
               <div>
                 <span
                   className="inline-block px-3 py-1 rounded-full text-white text-sm font-semibold"
@@ -205,7 +201,6 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
               </div>
             </div>
 
-
             <div className="grid grid-cols-2 gap-6 mb-2 text-gray-700">
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -213,58 +208,26 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
                   <span className="font-semibold">Employee:</span>
                   <span>{report.employee_id?.[1]}</span>
                 </div>
-                <div><span className="font-semibold">Paid By:</span> Employee (to reimburse)</div>
-                <div><span className="font-semibold">Journal:</span> Vendor Bills</div>
+                <div>
+                  <span className="font-semibold">Paid By:</span> Employee (to
+                  reimburse)
+                </div>
+                <div>
+                  <span className="font-semibold">Journal:</span> Vendor Bills
+                </div>
               </div>
               <div>
-                <div><span className="font-semibold">Company:</span> {report.company_id?.[1]}</div>
-                <div><span className="font-semibold">Manager:</span> —</div>
+                <div>
+                  <span className="font-semibold">Company:</span>{" "}
+                  {report.company_id?.[1]}
+                </div>
+                <div>
+                  <span className="font-semibold">Manager:</span>{" "}
+                  {report.manager_id?.[1] || "—"}
+                </div>
               </div>
             </div>
           </div>
-          {/* Refuse Modal */}
-          {showRefuseModal && (
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-              <div className="absolute inset-0 bg-black bg-opacity-30 backdrop-blur-sm z-[9998]" onClick={onClose} />
-              <div className="relative z-[9999] flex items-center justify-center w-full h-full">
-                <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200">
-                  <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Expense Report Summary</h2>
-                  <button
-                    onClick={() => setShowRefuseModal(false)}
-                    className="w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 text-xl font-bold transition"
-                    aria-label="Close"
-                  >
-                    x
-                  </button>
-                </div>
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Reason <span className="text-purple-600">?</span></label>
-                  <input
-                    type="text"
-                    value={refuseReason}
-                    onChange={e => setRefuseReason(e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                    placeholder="Enter reason for refusal"
-                  />
-                </div>
-                <div className="flex gap-4 justify-end mt-6">
-                  <button
-                    onClick={handleRefuse}
-                    disabled={refusing || !refuseReason.trim()}
-                    className="px-4 py-2 bg-sky-800 text-white rounded-md"
-                  >
-                    {refusing ? 'Refusing...' : 'Refuse'}
-                  </button>
-                  <button
-                    onClick={() => setShowRefuseModal(false)}
-                    className="px-6 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 font-semibold transition"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Tabs */}
           <div className="px-8 border-b mb-2">
@@ -289,7 +252,6 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
                     <th className="px-4 py-2 border">Taxes</th>
                     <th className="px-4 py-2 border">Subtotal (Currency)</th>
                     <th className="px-4 py-2 border">Subtotal</th>
-                    {/* <th className="px-4 py-2 border text-center">×</th>  */}
                   </tr>
                 </thead>
                 <tbody>
@@ -297,21 +259,29 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
                     report.expense_line_ids.map((line: any) => (
                       <tr key={line.id} className="text-gray-800">
                         <td className="px-4 py-2 border">{line.date}</td>
-                        <td className="px-4 py-2 border">{line.product_id?.[1]}</td>
+                        <td className="px-4 py-2 border">
+                          {line.product_id?.[1]}
+                        </td>
                         <td className="px-4 py-2 border">{line.name}</td>
                         <td className="px-4 py-2 border">
                           {line.tax_details?.length > 0
                             ? line.tax_details.map((t: any) => `${t.name}`)
                             : "—"}
                         </td>
-                        <td className="px-4 py-2 border">$ {line.total_amount_currency?.toFixed(2) || "0.00"}</td>
-                        <td className="px-4 py-2 border">$ {line.total_amount?.toFixed(2) || "0.00"}</td>
-                        {/* <td className="px-4 py-2 border text-center">×</td> */}
+                        <td className="px-4 py-2 border">
+                          $ {line.total_amount_currency?.toFixed(2) || "0.00"}
+                        </td>
+                        <td className="px-4 py-2 border">
+                          $ {line.total_amount?.toFixed(2) || "0.00"}
+                        </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={7} className="text-center text-gray-400 py-4">
+                      <td
+                        colSpan={7}
+                        className="text-center text-gray-400 py-4"
+                      >
                         No expense lines found.
                       </td>
                     </tr>
@@ -326,11 +296,15 @@ const ExpenseReportSummary: React.FC<ExpenseReportSummaryProps> = ({
             <div className="w-full max-w-md text-gray-700">
               <div className="flex justify-between py-1">
                 <span>Untaxed Amount:</span>
-                <span className="font-semibold">S$ {report.untaxed_amount?.toFixed(2) || "0.00"}</span>
+                <span className="font-semibold">
+                  S$ {report.untaxed_amount?.toFixed(2) || "0.00"}
+                </span>
               </div>
               <div className="flex justify-between py-1">
                 <span>Taxes:</span>
-                <span className="font-semibold">S$ {report.total_tax_amount?.toFixed(2) || "0.00"}</span>
+                <span className="font-semibold">
+                  S$ {report.total_tax_amount?.toFixed(2) || "0.00"}
+                </span>
               </div>
               <div className="flex justify-between py-1 border-t mt-2 pt-2">
                 <span className="text-lg font-bold">Total:</span>

@@ -123,13 +123,13 @@ const ExpenseReportPage: React.FC = () => {
           Expense Report
         </h3>
 
-        <button
+        {/* <button
           className="px-4 py-2 bg-sky-800 text-white rounded-md text-sm sm:text-base max-w-full"
           onClick={() => setShowPendingApprovals(true)}
           type="button"
         >
           Pending Approvals
-        </button>
+        </button> */}
       </div>
 
 
@@ -145,7 +145,7 @@ const ExpenseReportPage: React.FC = () => {
         />
       </div>
 
-      {showPendingApprovals && (
+      {/* {showPendingApprovals && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div
             className="absolute inset-0 bg-black bg-opacity-40 backdrop-blur-sm"
@@ -159,7 +159,7 @@ const ExpenseReportPage: React.FC = () => {
             <PendingApprovalsDashboard onClose={handleOnClose} />
           </div>
         </div>
-      )}
+      )} */}
 
       {showSummary && selectedReportId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
