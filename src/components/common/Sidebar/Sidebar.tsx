@@ -99,7 +99,20 @@ const menuItems = [
       }
 
     ]
+  },
+  {
+    id:'project',
+    label: 'Project',
+    icon: MapPin,
+    hasSubmenu: true,
+    submenu: [
+      { id: 'projects', label: 'Projects' },
+      { id: 'my-tasks', label: 'My Tasks' },
+      { id: 'all-task', label: 'All Task' }
+      
+    ]
   }
+
   // {
   //   id: 'debug',
   //   label: 'Debug',

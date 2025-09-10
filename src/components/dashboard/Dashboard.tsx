@@ -26,6 +26,9 @@ import ExpenseList from '../expense/expense_dashboard/ExpenseList';
 import ExpenseReportPage from '../expense/Expense_report/ExpenseReportPage';
 import ExpenseCategories from '../expense/expenseCategories/expenseCategories';
 import PendingExpenseApprovals from '../common/ExpenseReport/PendingExpenseApprovals';
+import ProjectList from '../project/ProjectList';
+import TaskList from '../task/TaskList';
+import AllTaskList from '../alltask/allTaskList';
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -42,6 +45,7 @@ const Dashboard: React.FC = () => {
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const breadcrumbItems = useBreadcrumb(activeSection);
   const [loadingExpenseDashboard, setLoadingExpenseDashboard] = useState(false);
+  const [loadingProject, setLoadingProject] = useState(false);
 
 
   React.useEffect(() => {
@@ -72,6 +76,12 @@ const Dashboard: React.FC = () => {
         .finally(() => setLoadingAttendance(false));
     } else if (activeSection == 'expense') {
       setLoadingExpenseDashboard(true)
+    }
+    else if (activeSection =='project'){
+      setLoadingProject(true)
+    }
+    else if(activeSection == 'task'){
+      setLoadingProject(true)
     }
   }, [activeSection]);
 
@@ -148,6 +158,12 @@ const Dashboard: React.FC = () => {
         return <ExpenseCategories />
       case 'expense-approvals': 
         return <PendingExpenseApprovals />
+      case 'projects':
+        return <ProjectList />;
+      case 'my-tasks':
+        return <TaskList />
+      case 'all-task':
+        return <AllTaskList />
       case 'pay-slip':
         return (
           <div>
