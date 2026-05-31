@@ -1,0 +1,32 @@
+@import '../../styles/variables.scss';
+
+.team-pipeline-btn {
+	background: $primary-color;
+	color: #fff;
+	border: 1px solid $primary-color;
+	padding: 6px 14px;
+	font-size: 13px;
+	font-weight: 600;
+	border-radius: 8px;
+	cursor: pointer;
+	line-height: 1.1;
+	box-shadow: 0 1px 2px rgba(15,23,42,0.08);
+	transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.team-pipeline-btn:hover {
+	background: $primary-dark;
+	border-color: $primary-dark;
+	box-shadow: 0 4px 10px -2px rgba(21,101,192,0.35);
+	transform: translateY(-1px);
+}
+.team-pipeline-btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(15,23,42,0.18); }
+
+.team-mini-chart { position:relative; width:100%; }
+.team-mini-chart__baseline { position:absolute; left:0; right:0; bottom:0; height:1px; background:#e2e8f0; }
+.team-mini-chart__bars { position:absolute; inset:0; display:flex; gap:6px; align-items:flex-end; padding:0 2px; }
+.team-mini-chart__bar { background:linear-gradient(180deg, $primary-light 0%, $primary-color 100%); border-radius:4px; transition:height .3s ease, background .3s ease; }
+.team-mini-chart__bar:hover { background:linear-gradient(180deg, lighten($primary-light, 5%) 0%, $primary-color 90%); }
+
+@media (prefers-reduced-motion: reduce) { .team-mini-chart__bar { transition:none; } }
+
+@media (max-width: 640px) { .team-pipeline-btn { width:100%; text-align:center; } }

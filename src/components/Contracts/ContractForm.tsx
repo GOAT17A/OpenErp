@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import CommonSelect from '../common/CommnSelect/CommonSelect';
 import Breadcrumb from '../common/Breadcrumb/Breadcrumb';
 import axiosInstance from '../../services/axiosInstance';
+import './ContractForm.css';
 
 // Type definitions
 interface ContractFormProps {
@@ -63,7 +64,7 @@ const initialFormState: ContractFormState = {
   struct_id: '',
 };
 
-const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId, onContractCreated, onContractUpdated }) => {
+const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId, onContractUpdated }) => {
   const [form, setForm] = useState<ContractFormState>(initialFormState);
   const [activeTab, setActiveTab] = useState('basicInformation');
   const [loading, setLoading] = useState(false);
@@ -179,7 +180,7 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
     if (scrollToField) {
       const scrollToElement = () => {
         let targetRef: React.RefObject<any> | null = null;
-        
+
         switch (scrollToField) {
           case 'Contract Name':
             targetRef = contractNameRef;
@@ -213,29 +214,18 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
             targetRef = workingHoursRef;
             break;
         }
-        
+
         if (targetRef?.current) {
-          targetRef.current.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-          });
-          
-          // Focus the field if it's an input
-          if (targetRef.current.focus) {
-            targetRef.current.focus();
-          }
-          
-          // Add a subtle shake animation to draw attention
-          targetRef.current.style.animation = 'shake 0.5s ease-in-out';
+          targetRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (targetRef.current.focus) targetRef.current.focus();
+          // Toggle a CSS class that defines the shake animation
+          targetRef.current.classList.add('shake-anim');
           setTimeout(() => {
-            if (targetRef?.current) {
-              targetRef.current.style.animation = '';
-            }
+            if (targetRef?.current) targetRef.current.classList.remove('shake-anim');
           }, 500);
         }
       };
-      
-      // Small delay to ensure the DOM is updated
+
       setTimeout(scrollToElement, 100);
     }
   }, [scrollToField]);
@@ -699,15 +689,6 @@ const ContractForm: React.FC<ContractFormProps> = ({ isOpen, onClose, contractId
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-transparent backdrop-blur-sm">
-      <style dangerouslySetInnerHTML={{
-        __html: `
-          @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-          }
-        `
-      }} />
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden mx-4 my-4 sm:mx-8 sm:my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">

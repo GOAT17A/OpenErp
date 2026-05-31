@@ -1,0 +1,270 @@
+.kanban-lead-card.dragging-source {
+  opacity: 0.35;
+  filter: grayscale(0.3) brightness(0.92);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12), 0 0 0 2px #2980b9 inset;
+  border: 1.5px dashed #2980b9 !important;
+}
+
+.dragging {
+  opacity: 0.9 !important;
+  transform: scale(1.03);
+}
+
+.drag-image {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  border: 2px solid #2980b9;
+  border-radius: 11px;
+  background: #fff;
+  padding: 12px 16px;
+  opacity: 0.95;
+  font-family: inherit;
+}
+
+/* Smooth placeholder spacing: reserve space where a card is lifted */
+.kanban-lead-card.dragging-source::after {
+  content: '';
+  display: block;
+  height: 4px;
+}
+
+.kanban-stage-leads {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c7d6 transparent;
+  padding-right: 6px;
+}
+.kanban-stage-leads::-webkit-scrollbar {
+  width: 8px;
+}
+.kanban-stage-leads::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 8px;
+}
+.kanban-stage-leads::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #d0dae4 0%, #b7c4d1 100%);
+  border-radius: 8px;
+}
+.kanban-stage-leads::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c1ccd6 0%, #aab8c5 100%);
+}
+
+/* Responsive CRM Pipeline Layout */
+.crm-pipeline-root {
+  min-height: 100vh;
+  background: #f5f6fa;
+  display: flex;
+  flex-direction: column;
+}
+.crm-pipeline-root.in-modal { background: transparent; }
+.crm-pipeline-surface {
+  margin: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crm-pipeline-surface.in-modal {
+  margin: 12px 16px;
+  padding: 16px;
+  height: calc(100% - 24px);
+  overflow: hidden;
+}
+.crm-pipeline-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; }
+.crm-pipeline-header.in-modal { margin-bottom:16px; }
+
+/* Stages container now always uses responsive grid */
+.crm-stages-scroll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 30px;
+  padding: 8px 0 24px 0;
+  overflow: hidden; /* prevent horizontal scroll */
+  width: 100%;
+}
+.crm-stages-scroll.in-modal { padding:4px 4px 16px 4px; height:calc(100% - 70px); }
+
+.crm-stage {
+  background: linear-gradient(135deg, #f8fafc 80%, #eaf1fb 100%);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 5px 16px 0 rgba(41,128,185,0.08);
+  border: 1.5px solid #2980b933;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width: 0; /* allow shrinking in grid */
+  transition: box-shadow .2s, border-color .2s;
+}
+.crm-stage.folded { /* override previous fixed width */
+  width:auto; /* shrink to content */
+  min-width:120px; /* keep a sensible minimum */
+}
+/* Remove pseudo-element extra + (was causing duplicate plus). Delete previous ::before rule by overriding */
+.crm-stage.folded::before { content:none !important; display:none !important; }
+/* Keep striped background (::after) but ensure long pill stays inside */
+.crm-stage.folded::after { left:0; right:0; }
+/* Ensure stage name pill doesn’t overflow */
+.crm-stage.folded > div:first-child > div:first-child { max-width:100%; }
+/* New collapsed styling improvements */
+.crm-stage.folded {
+  padding:12px 14px; /* tighter */
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  min-height:120px; /* ensure visible container */
+  position:relative;
+}
+.crm-stage.folded .kanban-stage-leads { display:none !important; }
+.crm-stage.folded::after { /* subtle placeholder grid background lines */
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(45deg, rgba(255,255,255,0) 0 6px, rgba(0,0,0,0.03) 6px 12px);
+  opacity:0.35;
+  border-radius:inherit;
+  pointer-events:none;
+}
+/* Empty stage (not folded) placeholder */
+.crm-stage.empty:not(.folded) .kanban-stage-leads::before {
+  content:'Drop lead here';
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:absolute;
+  inset:0;
+  color:#5d6d7e;
+  font-size:13px;
+  font-weight:500;
+  font-style:italic;
+  letter-spacing:.5px;
+  border:2px dashed #b3c4d6;
+  border-radius:10px;
+  background:linear-gradient(135deg,#fafcfe 0%,#f0f6fc 100%);
+}
+/* Dropping highlight even when folded */
+.crm-stage.folded.drag-target { border-color:#2980b9; box-shadow:0 0 0 2px #2980b94d, 0 6px 14px rgba(41,128,185,.25); }
+
+/* Drop area to ensure height for receiving when empty (non folded) */
+.kanban-stage-leads { position:relative; }
+.kanban-stage-leads:empty { min-height:120px; }
+.kanban-stage-leads { height: calc(100 * var(--vh, 1vh) - 330px); }
+.kanban-stage-leads.in-modal { height: calc(78vh - 160px); }
+
+/* Adjust heights for very short viewports */
+@media (max-height: 760px) {
+  .kanban-stage-leads { height: calc(100 * var(--vh, 1vh) - 300px); }
+  .crm-stage { max-height: calc(100 * var(--vh, 1vh) - 160px); }
+}
+
+/* Tablet breakpoint */
+@media (max-width: 1200px) {
+  .crm-stages-scroll { gap:24px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+.crm-view-switch {
+  display: inline-flex;
+  border: 1px solid #2980b9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f4f8fb;
+  box-shadow: 0 2px 8px #e6e6e6;
+}
+.crm-vs-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 6px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2980b9;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background .18s, color .18s;
+  position: relative;
+}
+.crm-vs-btn + .crm-vs-btn {
+  border-left: 1px solid #2980b9;
+}
+.crm-vs-btn:hover:not(.active) {
+  background: #eaf3fa;
+}
+.crm-vs-btn.active {
+  background: #2980b9;
+  color: #fff;
+}
+.crm-vs-btn:focus-visible {
+  outline: 2px solid #1d5f8c;
+  outline-offset: -2px;
+}
+/* iPad Pro portrait (1024px) & similar */
+@media (max-width: 1050px) and (min-width: 901px) {
+  .crm-stage { width: clamp(240px, 30vw, 340px); }
+  .crm-pipeline-header { flex-wrap: wrap; gap: 20px; }
+}
+/* Small tablets */
+@media (max-width: 900px) {
+  .crm-pipeline-header { flex-direction:column; align-items:flex-start; gap:12px; }
+  .crm-stage { width: clamp(220px, 44vw, 340px); }
+}
+/* iPad Mini landscape ~ 768-900 range is covered above; refine for 780-820 for better 2-col grid widths */
+@media (max-width: 820px) and (min-width: 641px) {
+  .crm-stage { width: clamp(240px, 42vw, 360px); }
+}
+/* Phones */
+@media (max-width: 640px) {
+  .crm-pipeline-surface { margin:0; border-radius:0; box-shadow:none; padding:16px 12px 40px; }
+  .crm-stages-scroll { gap:16px; }
+  .crm-stage { width: 82vw; padding:14px 14px 16px; }
+  .kanban-stage-leads { height: calc(100 * var(--vh, 1vh) - 280px); }
+  .crm-pipeline-header { margin-bottom:12px; }
+  .crm-pipeline-header span[style] { font-size:30px !important; }
+}
+
+/* Table view responsive tweaks - target Ant Table wrapper when present in this component scope */
+.crm-pipeline-surface .ant-table-wrapper { width:100%; overflow-x:auto; }
+.crm-pipeline-surface .ant-table { min-width:780px; }
+@media (max-width: 900px) {
+  .crm-pipeline-surface .ant-table { min-width:660px; }
+}
+@media (max-width: 640px) {
+  .crm-pipeline-surface .ant-table { min-width:600px; font-size:12px; }
+  .crm-pipeline-surface .ant-table th, .crm-pipeline-surface .ant-table td { padding:6px 8px; }
+}
+
+/* Sidebar collapsed support: assume body has class 'sidebar-collapsed' toggled by layout */
+body.sidebar-collapsed .crm-pipeline-surface { margin-left: 72px; transition: margin .25s; }
+body.sidebar-collapsed .crm-pipeline-surface.in-modal { margin-left:16px; }
+
+/* ==== Responsive Grid Mode for Narrow Screens (wrap Kanban columns) ==== */
+/* Since grid is now default, only tweak breakpoints */
+@media (max-width: 1100px) {
+  .crm-stages-scroll { gap:24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .kanban-stage-leads { height: auto !important; max-height: none !important; }
+}
+@media (max-width: 820px) {
+  .crm-stages-scroll { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+}
+@media (max-width: 640px) {
+  .crm-stages-scroll { grid-template-columns: 1fr; gap: 18px; }
+  .crm-stage { width: 100% !important; }
+  .kanban-stage-leads { height: auto !important; }
+}
+/* Ultra narrow phones */
+@media (max-width: 400px) {
+  .crm-stage { padding: 12px 12px 14px; }
+  .kanban-lead-card { padding: 14px !important; }
+  .crm-pipeline-header span[style] { font-size: 26px !important; }
+}
+
+/* High-density displays: improve scroll performance by reducing shadow complexity */
+@media (max-width: 900px) and (pointer: coarse) {
+  .crm-stage, .kanban-lead-card { box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+}
+
+/* Landscape phones: ensure grid uses 2 columns if space allows */
+@media (max-width: 820px) and (orientation: landscape) and (min-width: 640px) {
+  .crm-stages-scroll { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}

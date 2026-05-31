@@ -1,0 +1,117 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.report-leave-type {
+  padding: 2rem;
+  max-width: 1600px;
+  margin: 0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:1.5rem;
+}
+
+.report-leave-type__card {
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  padding:1.25rem 1.5rem 1.75rem;
+  overflow:visible; /* allow internal horizontal scroll containers to show */
+}
+
+.report-leave-type__table-wrapper { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.report-leave-type__table-wrapper .common-table { width:100%; table-layout:auto; }
+.report-leave-type__table-wrapper .common-table th,
+.report-leave-type__table-wrapper .common-table td { white-space:normal; word-break:break-word; line-height:1.25; }
+
+/* Top summary table column width hints */
+.report-leave-type__table-wrapper .common-table th:nth-child(1){min-width:160px;}
+.report-leave-type__table-wrapper .common-table th:nth-child(2){width:120px;}
+.report-leave-type__table-wrapper .common-table th:nth-child(3){width:140px;}
+
+/* Nested detail table spacing & scroll */
+.report-leave-type__details { margin:0 0 1.25rem; padding:0.25rem 0 0; }
+.report-leave-type__details .nested-scroll{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.report-leave-type__details .common-table { font-size:14px; table-layout:fixed; width:100%; }
+.report-leave-type__details .common-table th, .report-leave-type__details .common-table td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.report-leave-type__details .common-table th:nth-child(1){width:160px;} /* Employee */
+.report-leave-type__details .common-table th:nth-child(2){width:105px;} /* Days */
+.report-leave-type__details .common-table th:nth-child(3){width:125px;} /* Hours */
+.report-leave-type__details .common-table th:nth-child(4){width:120px;} /* Leave Type */
+.report-leave-type__details .common-table th:nth-child(5){width:110px;} /* Start */
+.report-leave-type__details .common-table th:nth-child(6){width:110px;} /* End */
+.report-leave-type__details .common-table th:nth-child(7){width:110px;} /* Status */
+.report-leave-type__details .common-table th:nth-child(8){width:220px;} /* Description */
+.report-leave-type__details .common-table td.description-cell { max-width:200px; overflow:hidden; text-overflow:ellipsis; }
+.report-leave-type__details .common-table td.description-cell.expanded { white-space:normal; overflow:visible; text-overflow:clip; }
+.report-leave-type__details .common-table td.employee-cell { max-width:160px; overflow:hidden; text-overflow:ellipsis; }
+.report-leave-type__details .common-table td.status-cell { width:110px; }
+
+/* Status pill reuse */
+.status-pill { color:#fff; padding:4px 10px; border-radius:18px; font-size:0.7rem; font-weight:600; min-width:70px; text-align:center; display:inline-block; }
+
+/* Breakpoints mimic other dashboards */
+@media (max-width: 991px){
+  /* Hide Hours column in nested table */
+  .report-leave-type__details table thead th:nth-child(3),
+  .report-leave-type__details table tbody td:nth-child(3){display:none;}
+}
+@media (max-width: 840px){
+  /* Hide Number of Hours summary column */
+  .report-leave-type__table-wrapper table thead th:nth-child(3),
+  .report-leave-type__table-wrapper table tbody td:nth-child(3){display:none;}
+}
+@media (max-width: 767px){
+  .report-leave-type { padding:1.5rem 1.25rem; }
+  /* Hide Requests summary column */
+  .report-leave-type__table-wrapper table thead th:nth-child(4),
+  .report-leave-type__table-wrapper table tbody td:nth-child(4){display:none;}
+  /* In nested table hide Start Date (5th) */
+  .report-leave-type__details table thead th:nth-child(5),
+  .report-leave-type__details table tbody td:nth-child(5){display:none;}
+}
+@media (max-width: 640px){
+  .report-leave-type { padding:1.25rem 1rem; }
+  /* Hide Description in nested table (last col) */
+  .report-leave-type__details table thead th:last-child,
+  .report-leave-type__details table tbody td:last-child{display:none;}
+}
+@media (max-width:720px){
+  /* Hide Description sooner */
+  .report-leave-type__details table thead th:nth-child(8),
+  .report-leave-type__details table tbody td:nth-child(8){display:none;}
+}
+@media (max-width:640px){
+  /* Already hiding description via earlier rule; also hide End Date */
+  .report-leave-type__details table thead th:nth-child(6),
+  .report-leave-type__details table tbody td:nth-child(6){display:none;}
+}
+@media (max-width:560px){
+  /* Hide Start Date */
+  .report-leave-type__details table thead th:nth-child(5),
+  .report-leave-type__details table tbody td:nth-child(5){display:none;}
+  /* Hide Leave Type */
+  .report-leave-type__details table thead th:nth-child(4),
+  .report-leave-type__details table tbody td:nth-child(4){display:none;}
+  /* Allow wrapping for Employee to shrink further */
+  .report-leave-type__details .common-table th:nth-child(1),
+  .report-leave-type__details .common-table td:nth-child(1){white-space:normal;}
+}
+@media (max-width:480px){
+  /* Hide Hours */
+  .report-leave-type__details table thead th:nth-child(3),
+  .report-leave-type__details table tbody td:nth-child(3){display:none;}
+}
+@media (max-width:420px){
+  /* Hide Days (leave only Employee & Status) */
+  .report-leave-type__details table thead th:nth-child(2),
+  .report-leave-type__details table tbody td:nth-child(2){display:none;}
+}
+@media (max-width:520px){
+  /* Hide Request Type nested table */
+  .report-leave-type__details table thead th:nth-child(4),
+  .report-leave-type__details table tbody td:nth-child(4){display:none;}
+  .report-leave-type__table-wrapper .common-table { font-size:12px; }
+}
+@media (max-width:420px){
+  .status-pill { font-size:0.65rem; padding:3px 8px; }
+}

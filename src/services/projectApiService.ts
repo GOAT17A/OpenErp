@@ -1,5 +1,4 @@
 
-
 import axiosInstance from './axiosInstance';
 
 export interface Project {
@@ -163,6 +162,40 @@ export async function updateProject(projectId: number, payload: Record<string, a
       model: 'project.project',
       method: 'write',
       args: [[projectId], payload],
+      kwargs: {}
+    },
+    id: Date.now()
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result;
+}
+
+// Fetch a single project by ID, including account_id
+export async function fetchProjectById(projectId: number) {
+  const response = await axiosInstance.post('/web/dataset/call_kw/project.project', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'project.project',
+      method: 'search_read',
+      args: [[['id', '=', projectId]], ['id', 'name', 'account_id']],
+      kwargs: {}
+    },
+    id: Date.now()
+  });
+  if (response.data.error) throw new Error(response.data.error.message);
+  return response.data.result && response.data.result[0];
+}
+
+// Create an analytic account and return its ID
+export async function createAnalyticAccount(name: string, planId: number): Promise<number> {
+  const response = await axiosInstance.post('/web/dataset/call_kw/account.analytic.account', {
+    jsonrpc: '2.0',
+    method: 'call',
+    params: {
+      model: 'account.analytic.account',
+      method: 'create',
+      args: [{ name, plan_id: planId }],
       kwargs: {}
     },
     id: Date.now()

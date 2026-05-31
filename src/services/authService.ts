@@ -12,6 +12,7 @@ export interface LoginCredentials {
 }
 
 import { DB_NAME } from '../constants/config';
+import axiosInstance from './axiosInstance';
 class AuthService {
   private currentUser: User | null = null;
   private isAuthenticated = false;
@@ -23,7 +24,7 @@ class AuthService {
     const login = credentials.email;
     const password = credentials.password;
     try {
-      const response = await (await import('./axiosInstance')).default.post('/web/session/authenticate', {
+      const response = await axiosInstance.post('/web/session/authenticate', {
         jsonrpc: '2.0',
         method: 'call',
         params: {

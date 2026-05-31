@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchTasks, Task } from '../../services/taskApiService';
+import { authService } from '../../services/authService';
 import TaskTable from '../common/TaskTable/TaskTable';
 
 const TaskList: React.FC = () => {
@@ -21,8 +22,10 @@ const TaskList: React.FC = () => {
   const fetchTaskList = async () => {
     setLoading(true);
     try {
-      const taskListResponse = await fetchTasks();
-      setTaskData(taskListResponse);
+  const user = authService.getCurrentUser();
+  let userId = user && user.id ? parseInt(user.id, 10) : null;
+  const taskListResponse = await fetchTasks(userId || undefined);
+  setTaskData(taskListResponse);
     } catch (error) {
       // handle error as needed
     } finally {

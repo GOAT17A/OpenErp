@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { dataService, CPFConfiguration as ICPFConfiguration, Employee } from '../../../services/dataService';
 import { Edit, Trash2, Check } from 'lucide-react';
 import { useToast } from '../../../contexts/ToastContext';
+import { fetchCPFContributionRates } from '../../../services/cpfApiService';
 import Table from '../../common/Table/Table';
 import './CPFConfiguration.scss';
 
@@ -31,7 +32,6 @@ const CPFConfiguration: React.FC = () => {
     setLoading(true);
     try {
       // Fetch CPF rates from Odoo
-      const { fetchCPFContributionRates } = await import('../../../services/cpfApiService');
       const rates = await fetchCPFContributionRates();
       setCpfRates(rates);
       // Extract unique residency_status values for tabs

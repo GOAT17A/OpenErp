@@ -22,7 +22,7 @@ const ExpenseList: React.FC = () => {
    const [loading, setLoading] = useState(false);
 
   const handleOnCreate = () => {
-  // console.log("Expense Created - Refresh the list");
+  // console.log("Expense Created - Refresh the list")
   fetchExpenseList()
   }
   

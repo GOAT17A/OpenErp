@@ -1,0 +1,169 @@
+@import '../../styles/variables.scss';
+
+.partner-form {
+  .ant-form-item-label > label { color: #334155; font-weight: 500; }
+  .ant-input, .ant-select-selector { border-radius: 8px; }
+  .ant-input:focus, .ant-select-focused .ant-select-selector { box-shadow: 0 0 0 2px rgba($primary-color, 0.16); border-color: $primary-color; }
+  .ant-input.error { border-color: #dc2626 !important; box-shadow: 0 0 0 1px #dc2626 !important; }
+  .ant-input.error:focus { box-shadow: 0 0 0 2px rgba(220,38,38,0.35) !important; }
+  .ant-btn-primary { background: $primary-color; border-color: $primary-color; }
+  .ant-btn-primary:hover, .ant-btn-primary:focus { background: $primary-dark; border-color: $primary-dark; }
+  .ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar { background: $primary-color; }
+  /* ensure internal grids collapse gracefully */
+  .grid { width:100%; }
+}
+
+.contacts-tab {
+  .contacts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+
+    .title {
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .add-btn {
+      border-radius: 8px;
+      background: #fff;
+      border-color: #e2e8f0;
+
+      &:hover, &:focus {
+        color: $primary-color;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 3px rgba($primary-color, 0.12);
+      }
+    }
+  }
+
+  .empty {
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .child-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .child-card {
+    padding: 12px;
+    border: 1px solid #e9eef5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(12,26,75,0.04);
+
+    &--draft {
+      border-style: dashed;
+      background: #fafcff;
+    }
+
+    .child-line1 {
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+    }
+    .child-sep { color: #475569; }
+    .child-role { color: #0f172a; }
+
+    .child-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .meta-item { color: #64748b; }
+    }
+
+    .title-tag {
+      margin-top: 8px;
+      border: none;
+      background: #f5f7fb;
+      color: #46556a;
+    }
+  }
+
+  .type-badge {
+    font-size: 11px;
+    line-height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+
+    &.type-contact { background: #eef4ff; color: #1d4ed8; border-color: #dbeafe; }
+    &.type-invoice { background: #fff7ed; color: #c2410c; border-color: #ffedd5; }
+    &.type-delivery { background: #ecfeff; color: #0e7490; border-color: #cffafe; }
+    &.type-other { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+  }
+
+  .draft-actions {
+    margin-top: 8px;
+  }
+}
+
+.logo-uploader {
+  display: grid;
+  grid-template-columns: 80px minmax(200px, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  .logo-preview {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+    .placeholder { color: #94a3b8; font-size: 12px; }
+  }
+
+  .logo-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+    
+  .ant-btn { flex: 0 0 auto; }
+  }
+}
+
+@media (max-width: 640px) {
+  .logo-uploader {
+    grid-template-columns: 1fr;
+    .logo-actions { justify-content: flex-start; }
+    .logo-preview { width: 72px; height: 72px; }
+  }
+}
+
+/* Additional responsive tweaks for partner form */
+@media (max-width: 1024px) {
+  .partner-form .grid.grid-cols-1.lg\:grid-cols-2 { grid-template-columns:1fr; }
+}
+@media (max-width: 780px) {
+  .contacts-tab .child-grid { grid-template-columns:1fr; }
+  .partner-form .ant-form-item { margin-bottom:14px; }
+}
+@media (max-width: 520px) {
+  .partner-form { padding-left:0; padding-right:0; }
+  .partner-form .bg-gray-50 { padding:12px !important; }
+  .partner-form h2.text-xl { font-size:1.125rem; }
+  .partner-form .px-6 { padding-left:16px !important; padding-right:16px !important; }
+  .partner-form .p-6 { padding:16px !important; }
+  .partner-form .grid.grid-cols-12 { gap:8px; }
+  .partner-form .grid.grid-cols-12 .col-span-12.sm\:col-span-4 { grid-column: span 12 / span 12; }
+}

@@ -20,7 +20,9 @@ export interface Task {
 
 //fetch api service for my task
 
-export async function fetchTasks(): Promise<Task[]> {
+export async function fetchTasks(userId?: number): Promise<Task[]> {
+  // If userId is provided, filter tasks assigned to that user
+  const domain = userId ? [["user_ids", "in", [userId]]] : [];
   const response = await axiosInstance.post('/web/dataset/call_kw/project.task', {
     jsonrpc: "2.0",
     method: "call",
@@ -28,7 +30,7 @@ export async function fetchTasks(): Promise<Task[]> {
       model: "project.task",
       method: "search_read",
       args: [
-        [],
+        domain,
         [
           "name",
           "project_id",
@@ -42,7 +44,7 @@ export async function fetchTasks(): Promise<Task[]> {
           "tag_ids",
           "stage_id",
           "date_deadline",
-          "allocated_hours" // <-- Added for allocated time
+          "allocated_hours"
         ]
       ],
       kwargs: {

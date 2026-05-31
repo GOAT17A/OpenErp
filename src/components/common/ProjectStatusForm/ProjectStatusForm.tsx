@@ -11,6 +11,7 @@ import {
   fetchProjectManagers,
   fetchProjectTags,
   updateProjectStage,
+  createAnalyticAccount,
 } from '../../../services/projectApiService';
 
 interface ProjectStatusFormProps {
@@ -201,8 +202,12 @@ const ProjectStatusForm: React.FC<ProjectStatusFormProps> = ({
         await updateProject(project.id, payload);
         if (typeof onProjectUpdated === 'function') onProjectUpdated(project.id);
       } else {
-        await createProject(payload);
-        onProjectCreated?.();
+        // --- Create analytic account with default plan_id and assign to project ---
+  const DEFAULT_PLAN_ID = 1; // <-- Set your default plan_id here
+  const analyticAccountId = await createAnalyticAccount(form.name || 'Project Analytic Account', DEFAULT_PLAN_ID);
+  payload.account_id = analyticAccountId;
+  await createProject(payload);
+  onProjectCreated?.();
       }
       onClose();
     } catch (err: any) {

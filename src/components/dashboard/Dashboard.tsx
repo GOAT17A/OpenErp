@@ -29,6 +29,29 @@ import PendingExpenseApprovals from '../common/ExpenseReport/PendingExpenseAppro
 import ProjectList from '../project/ProjectList';
 import TaskList from '../task/TaskList';
 import AllTaskList from '../alltask/allTaskList';
+import TimesheetList from '../Timesheets/TimesheetList';
+import AllTimesheets from '../Timesheets/AllTimesheets';
+import ByEmployeeList from '../Timesheets/Reporting/ByEmployeeList';
+import ByTaskList from '../Timesheets/Reporting/ByTaskList';
+import Pipeline from '../crm/crmdashboard';
+import MyPipeline from '../crm/myPipelineDashboard';
+import MyActivities from '../crm/myActivities';
+import ActivitiesDashboard from '../crm/ActivitiesDashboard';
+import Teams from '../crm/Teams';
+import ForecastReport from '../crm/CrmReportingDashboard';
+import Contacts from '../contacts/ContactsDashboard';
+import MyTimeOffDashboard from '../Time_off/time_off/MyTimeOffDashboard';
+import AllTimeOff from '../Time_off/time_off/time_off_dashboard';
+import MyCalendar from '../Time_off/time_off/TimeOffCalendarDashboard';
+import ManagerialCalendar from '../Time_off/time_off/ManagerialCalendarDashboard';
+import TimeOffReportingByEmployee from '../Time_off/time_off/TimeOffReportingByEmployee';
+import TimeOffReportingByLeaveType from '../Time_off/time_off/TimeOffReportingByLeaveType';
+import AllAllocations from '../Time_off/time_off/AllAllocationsDashboard';
+import MyAllocations from '../Time_off/time_off/MyAllocationsDashboard';
+
+
+
+
 
 const Dashboard: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
@@ -46,6 +69,7 @@ const Dashboard: React.FC = () => {
   const breadcrumbItems = useBreadcrumb(activeSection);
   const [loadingExpenseDashboard, setLoadingExpenseDashboard] = useState(false);
   const [loadingProject, setLoadingProject] = useState(false);
+
 
 
   React.useEffect(() => {
@@ -74,7 +98,8 @@ const Dashboard: React.FC = () => {
       fetchAttendance()
         .then(data => setAttendance(data))
         .finally(() => setLoadingAttendance(false));
-    } else if (activeSection == 'expense') {
+    } 
+    else if (activeSection == 'expense') {
       setLoadingExpenseDashboard(true)
     }
     else if (activeSection =='project'){
@@ -83,6 +108,10 @@ const Dashboard: React.FC = () => {
     else if(activeSection == 'task'){
       setLoadingProject(true)
     }
+    else if(activeSection == 'timesheets'){
+      setLoadingProject(true)
+    }
+       
   }, [activeSection]);
 
   const handleToggleSidebar = () => {
@@ -164,7 +193,18 @@ const Dashboard: React.FC = () => {
         return <TaskList />
       case 'all-task':
         return <AllTaskList />
+      case 'my-timesheets':
+        return <TimesheetList />
+      case 'all-timesheets':
+        return <AllTimesheets />
+      case 'by-employee':
+        return <ByEmployeeList />
+      case 'by-project':
+        return <ByTaskList />
+      
+  
       case 'pay-slip':
+
         return (
           <div>
             <PayslipTable
@@ -254,6 +294,36 @@ const Dashboard: React.FC = () => {
         );
       case 'batch-payslip':
         return <BatchPayslip />;
+      case 'my-timeoff':
+        return <MyTimeOffDashboard />;
+      case 'all-timeoff':
+        return <AllTimeOff />;
+      case 'my-calendar':
+        return <MyCalendar />;
+      case 'all-allocations':
+        return <AllAllocations />;
+      case 'my-allocations':
+        return <MyAllocations />;
+      case 'managerial-calendar':
+        return <ManagerialCalendar />;
+      case 'by-leavetypereport':
+        return <TimeOffReportingByLeaveType />;
+      case 'by-employeereport':
+        return <TimeOffReportingByEmployee />;
+      case 'pipeline':
+        return <Pipeline />;
+      case 'my-pipeline':
+        return <MyPipeline />;
+      case 'activities':
+        return <ActivitiesDashboard />;
+      case 'myactivities':
+        return <MyActivities />;
+      case 'teams':
+        return <Teams />;
+      case 'forecast-report':
+        return <ForecastReport />;
+      case 'contacts':
+        return <Contacts />;
       case 'api-test':
         return <OdooApiTest />;
       default:

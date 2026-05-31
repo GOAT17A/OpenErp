@@ -11,7 +11,11 @@ import {
   Clock,
   MapPin,
   Building,
-  Home
+  ShoppingCart,
+  Home,
+  ContactIcon,
+  ProjectorIcon,
+  CodeIcon
 } from 'lucide-react';
 import { authService } from '../../../services/authService';
 import { GiReceiveMoney } from "react-icons/gi";
@@ -54,6 +58,15 @@ const menuItems = [
     hasSubmenu: true,
     submenu: [
       { id: 'attendance', label: 'Attendance' },
+    ]
+  },
+  {
+    id: 'contacts',
+    label: 'Contacts',
+    icon: ContactIcon,
+    hasSubmenu: true,
+    submenu: [
+      { id: 'contacts', label: 'Contacts' },
     ]
   },
   { 
@@ -111,7 +124,67 @@ const menuItems = [
       { id: 'all-task', label: 'All Task' }
       
     ]
-  }
+  },
+  {
+  id: 'timesheets',
+  label: 'Timesheets',
+  icon: Clock,
+  hasSubmenu: true,
+  submenu: [
+    { id: 'my-timesheets', label: 'My Timesheets' },
+    { id: 'all-timesheets', label: 'All Timesheets' },
+    {
+      id: 'report',
+      label: 'Report',
+      hasSubmenu: true,
+      submenu: [
+        { id: 'by-project', label: 'By Project' },
+        { id: 'by-employee', label: 'By Employee' },
+       
+      ]
+    }
+  ]
+},
+
+  {
+  id: 'crm',
+  label: 'CRM',
+  icon: BarChart3,
+  hasSubmenu: true,
+  submenu: [
+    { id: 'pipeline', label: 'Pipeline' },
+    { id: 'my-pipeline', label: 'My Pipeline' },
+    { id: 'activities', label: 'Activities' },
+    { id: 'myactivities', label: 'My Activities' },
+    { id: 'teams', label: 'Teams' },
+    { id: 'forecast-report', label: 'Forecast Report' },
+  ]
+},
+{
+  id: 'timeoff',
+  label: 'TimeOff',
+  icon: Clock,
+  hasSubmenu: true,
+  submenu: [
+    { id: 'my-timeoff', label: 'My TimeOff' },
+    { id: 'all-timeoff', label: 'All TimeOff' },
+    { id: 'my-calendar', label: 'My Calendar' },
+    { id: 'all-allocations', label: 'All Allocations' },
+    { id: 'my-allocations', label: 'My Allocations' },
+    { id: 'managerial-calendar', label: 'Managerial Calendar' },
+    {
+      id: 'report',
+      label: 'Report',
+      hasSubmenu: true,
+      submenu: [
+        { id: 'by-leavetypereport', label: 'By Leave Type' },
+        { id: 'by-employeereport', label: 'By Employee' },
+       
+      ]
+    }
+  ]
+}
+
 
   // {
   //   id: 'debug',
@@ -190,16 +263,43 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, activeSection, onSec
               {item.hasSubmenu && item.submenu && expandedItems.includes(item.id) && (
                 <div className="sidebar__submenu">
                   {item.submenu.map(subItem => (
-                    <button
-                      key={subItem.id}
-                      className={`sidebar__submenu-item ${activeSection === subItem.id ? 'active' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation(); // Prevent parent onClick from firing
-                        onSectionChange(subItem.id);
-                      }}
-                    >
-                      <span>{subItem.label}</span>
-                    </button>
+                    <div key={subItem.id}>
+                      <button
+                        className={`sidebar__submenu-item ${activeSection === subItem.id ? 'active' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (subItem.hasSubmenu) {
+                            toggleExpanded(subItem.id);
+                          } else {
+                            onSectionChange(subItem.id);
+                          }
+                        }}
+                      >
+                        <span>{subItem.label}</span>
+                        {subItem.hasSubmenu && (
+                          expandedItems.includes(subItem.id) ? 
+                            <ChevronDown size={14} /> : 
+                            <ChevronRight size={14} />
+                        )}
+                      </button>
+                      {/* Nested submenu */}
+                      {subItem.hasSubmenu && subItem.submenu && expandedItems.includes(subItem.id) && (
+                        <div className="sidebar__submenu sidebar__submenu--nested">
+                          {subItem.submenu.map(nestedItem => (
+                            <button
+                              key={nestedItem.id}
+                              className={`sidebar__submenu-item ${activeSection === nestedItem.id ? 'active' : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSectionChange(nestedItem.id);
+                              }}
+                            >
+                              <span>{nestedItem.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               )}

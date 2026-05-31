@@ -1,0 +1,230 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+// Base layout
+.dashboard__section { 
+  padding: 2rem; 
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1600px; // Prevent ultra-wide stretch
+  margin: 0 auto;
+}
+
+.dashboard__header-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+  margin-bottom: 0.5rem; 
+  flex-wrap: wrap; // allow wrapping on narrow widths
+}
+
+.dashboard__section-title { 
+  flex: 1; 
+  font-size: 2rem; 
+  font-weight: 600; 
+  color: #015c8f; 
+  line-height: 1.2;
+}
+
+.dashboard__btn { 
+  font-weight: 600; 
+  border-radius: 4px; 
+  font-size: 16px; 
+  border: none; 
+  cursor: pointer; 
+  padding: 8px 18px; 
+  transition: background 0.2s, color 0.2s; 
+  white-space: nowrap;
+}
+.dashboard__btn-blue { background: #015c8f; color: #fff; }
+.dashboard__btn-blue:hover { background: #01446a; }
+
+.dashboard__card { 
+  background: #fff; 
+  border-radius: 12px; 
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04); 
+  padding: 1.5rem 1.5rem 2rem; 
+  overflow: hidden; 
+}
+
+// Table wrapper for horizontal scroll on narrow devices
+.dashboard__table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+// IMPORTANT: The Table component does NOT apply the passed className to the <table>,
+// it applies it to its outer .common-table__container wrapper. Our earlier rule
+// `.dashboard__table { ... }` therefore never affected the actual table element.
+// We scope overrides to the table inside the wrapper to let it shrink & wrap.
+.dashboard__table-wrapper .common-table { 
+  width: 100%;
+  table-layout: auto; // allow natural shrink
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+// Allow cells to wrap so width can contract instead of forcing horizontal scroll
+.dashboard__table-wrapper .common-table th,
+.dashboard__table-wrapper .common-table td {
+  white-space: normal; // override any inherited nowrap
+  word-break: break-word;
+  line-height: 1.25;
+}
+
+// Constrain first column (Request Name) so it doesn't expand excessively
+.dashboard__table-wrapper .common-table th:nth-child(1),
+.dashboard__table-wrapper .common-table td:nth-child(1) {
+  max-width: 200px;
+}
+
+// Slightly tighten padding on very narrow widths (handles after our main breakpoints)
+@media (max-width: 640px) {
+  .dashboard__table-wrapper .common-table th,
+  .dashboard__table-wrapper .common-table td { padding: 6px 8px; }
+  .dashboard__table-wrapper .common-table th:nth-child(1),
+  .dashboard__table-wrapper .common-table td:nth-child(1) { max-width: 150px; }
+}
+
+// Status pill (replaces inline style)
+.status-pill { 
+  color: #fff; 
+  padding: 4px 12px; 
+  border-radius: 20px; 
+  font-size: 0.75rem; 
+  font-weight: 600; 
+  white-space: nowrap; 
+  display: inline-block; 
+  min-width: 84px; 
+  text-align: center; 
+}
+
+// Modal styles
+.dashboard__modal-overlay { 
+  position: fixed; inset: 0; 
+  width: 100vw; height: 100vh; 
+  background: rgba(0,0,0,0.3); 
+  z-index: 9999; 
+  display: flex; align-items: center; justify-content: center; 
+  padding: 2rem; 
+  box-sizing: border-box; 
+}
+.dashboard__modal { 
+  background: #fff; 
+  border-radius: 16px; 
+  box-shadow: 0 4px 32px rgba(0,0,0,0.12); 
+  padding: 28px 28px 24px; 
+  width: 100%; 
+  max-width: 520px; 
+  position: relative; 
+  display: flex; 
+  flex-direction: column;
+  max-height: min(90vh, 820px);
+}
+.dashboard__modal-title { margin-bottom: 20px; font-weight: 600; font-size: 22px; color: #015c8f; }
+.dashboard__modal-form { display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+.dashboard__modal-field { display: flex; flex-direction: column; gap: 6px; }
+.dashboard__modal-field--row { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 1rem; 
+  align-items: end; 
+}
+/* Inline date range layout */
+.date-range { gap: 6px; }
+.date-range__label { font-weight:500; }
+.date-range__inputs { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.date-range__inputs input[type="date"] { flex:1 1 180px; min-width:160px; }
+.date-range__sep { font-size:.8rem; color:#555; font-weight:600; }
+.dashboard__modal-actions { display: flex; gap: 12px; margin-top: 4px; flex-wrap: wrap; }
+.dashboard__modal-save { background: #015c8f; color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-weight: 600; font-size: 16px; cursor: pointer; }
+.dashboard__modal-save:hover { background: #01446a; }
+.dashboard__modal-discard { background: #f3f3f3; color: #333; border: none; border-radius: 6px; padding: 8px 18px; font-weight: 500; font-size: 16px; cursor: pointer; }
+.dashboard__modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 26px; color: #888; cursor: pointer; line-height: 1; }
+
+// Error message
+.dashboard__error { color: #d32f2f; margin-bottom: 8px; font-size: 0.875rem; }
+
+// Utility adjustments
+input[readonly] { background: #f0f0f0; cursor: not-allowed; }
+
+// Breakpoints
+// Large tablets / small laptops (>= 992px)
+@media (max-width: 1200px) {
+  .dashboard__section-title { font-size: 1.75rem; }
+}
+
+// Tablets landscape (>= 768px and < 992px)
+@media (max-width: 991px) {
+  .dashboard__section { padding: 1.75rem 1.5rem; }
+  .dashboard__section-title { font-size: 1.6rem; }
+  .dashboard__modal { max-width: 500px; }
+  /* Hide Duration (8th) */
+  .dashboard__table-wrapper table thead th:nth-child(8),
+  .dashboard__table-wrapper table tbody td:nth-child(8) { display:none; }
+}
+
+// Tablets portrait / iPad Mini etc (>= 600px and < 768px)
+@media (max-width: 840px) { /* earlier hide to keep inside viewport */
+  /* Hide Days (6th) */
+  .dashboard__table-wrapper table thead th:nth-child(6),
+  .dashboard__table-wrapper table tbody td:nth-child(6) { display:none; }
+}
+@media (max-width: 767px) {
+  .dashboard__section { padding: 1.5rem 1.25rem; }
+  .dashboard__section-title { font-size: 1.5rem; }
+  .dashboard__modal-field--row { grid-template-columns: 1fr; }
+  .dashboard__modal { padding: 24px 20px 20px; max-width: 480px; }
+  .dashboard__btn { font-size: 15px; padding: 7px 16px; }
+  /* Hide End Date (5th) */
+  .dashboard__table-wrapper table thead th:nth-child(5),
+  .dashboard__table-wrapper table tbody td:nth-child(5) { display:none; }
+  .date-range__inputs { flex-direction:column; align-items:stretch; gap:6px; }
+  .date-range__sep { display:none; }
+}
+
+// Small devices / narrow portrait (phones & very small tablets)
+@media (max-width: 640px) { // phone breakpoint
+  .dashboard__section { padding: 1.25rem 1rem; }
+  .dashboard__header-row { flex-direction: column; align-items: stretch; gap: 12px; }
+  .dashboard__section-title { font-size: 1.35rem; }
+  .dashboard__btn { width: 100%; justify-content: center; }
+  .dashboard__modal { max-width: 100%; border-radius: 12px; height: 100%; max-height: 100%; }
+  .dashboard__modal-overlay { padding: 0.75rem; }
+  .dashboard__table-wrapper .common-table { font-size: 12px; }
+  .dashboard__table-wrapper table th, 
+  .dashboard__table-wrapper table td { padding: 6px 8px; }
+  /* Hide Employee (2nd) */
+  .dashboard__table-wrapper table thead th:nth-child(2),
+  .dashboard__table-wrapper table tbody td:nth-child(2) { display:none; }
+}
+@media (max-width: 520px) { /* very narrow */
+  /* Hide Leave Type (3rd) */
+  .dashboard__table-wrapper table thead th:nth-child(3),
+  .dashboard__table-wrapper table tbody td:nth-child(3) { display:none; }
+  /* Ensure remaining columns don't collapse below readability; rely on content & wrapping */
+  .dashboard__table-wrapper .common-table { min-width: 360px; }
+}
+
+// Very small (fallback)
+@media (max-width: 420px) {
+  .dashboard__section-title { font-size: 1.3rem; }
+  .dashboard__modal { padding: 20px 18px 18px; }
+  .status-pill { font-size: 0.7rem; min-width: 70px; }
+}
+
+// Device-specific fine tuning for iPad sizes
+@media (max-width: 1180px) and (min-width: 1024px) { /* iPad Pro landscape */
+  .dashboard__section-title { font-size: 1.85rem; }
+}
+@media (max-width: 1024px) and (min-width: 900px) { /* iPad Air landscape */
+  .dashboard__section-title { font-size: 1.7rem; }
+}
+@media (max-width: 834px) and (min-width: 768px) { /* iPad Pro portrait / Air portrait */
+  .dashboard__section { padding-top: 1.25rem; }
+  .dashboard__section-title { font-size: 1.55rem; }
+}
+@media (max-width: 820px) and (min-width: 768px) { /* iPad Mini landscape close widths */
+  .dashboard__section-title { font-size: 1.5rem; }
+}
